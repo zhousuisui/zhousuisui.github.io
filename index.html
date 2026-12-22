@@ -1332,8 +1332,7 @@ function renderFooter() {
       <div>专注高中同步学习与高考备考 · 让每一份努力都有清晰的路径</div>
     </div>
     <div class="foot-right">
-      <div>备案信息：冀ICP备2026001018号-1<span class="foot-badge">${icon('shield')} 冀公网安备 13060202001018号</span></div>
-      <div>© 2026 星衡高中学习站 版权所有 · 归属地：河北保定</div>
+      <div>© 2026 星衡高中学习站 版权所有</div>
       <div>本站部分视频与资料链接跳转至公开平台，版权归原作者所有</div>
     </div>
   </div>`;
@@ -1436,7 +1435,7 @@ function renderAuth(mode = 'login') {
       </div>
       <div class="auth-stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
     </section>
-    <section class="auth-panel"><div style="width:min(460px,100%)">${authCardHtml()}<div class="auth-foot">备案信息：冀ICP备2026001018号-1 · © 2026 星衡高中学习站 版权所有<br>归属地：河北保定 · 本站为学习辅助站点，资源链接版权归原作者所有</div></div></section>
+    <section class="auth-panel"><div style="width:min(460px,100%)">${authCardHtml()}<div class="auth-foot">© 2026 星衡高中学习站 版权所有<br>本站为学习辅助站点，资源链接版权归原作者所有</div></div></section>
   </div>`;
   bindAuth();
 }
