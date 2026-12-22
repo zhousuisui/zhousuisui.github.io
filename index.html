@@ -1041,6 +1041,36 @@ const diffClass = d => d === '基础' ? 'green' : d === '中档' ? 'blue' : 'ora
 const stageClass = s => s === '同步基础' ? 'teal' : s === '同步提升' ? 'blue' : 'orange';
 const subStyle = sub => { const s = typeof sub === 'string' ? SUBJECT_MAP[sub] : sub; return s ? `--c1:${s.color};--c2:${s.color2};--sc1:${s.color};--sc2:${s.color2};--tc1:${s.color};--tc2:${s.color2};--vc1:${s.color};--vc2:${s.color2};--bc1:${s.color};--bc2:${s.color2}` : ''; };
 
+/* 隐藏线上应用平台注入的“豆包 AI 生成”水印，保留其他平台工具栏 */
+function hidePlatformWatermark() {
+  const css = '.ccm-header-watermark{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;}';
+  const patch = () => {
+    const host = document.getElementById('ccm-html-header-ssr');
+    const root = host && host.shadowRoot;
+    if (!root) return false;
+    let style = root.querySelector('style[data-xh-hide-watermark]');
+    if (!style) {
+      style = document.createElement('style');
+      style.setAttribute('data-xh-hide-watermark', '');
+      style.textContent = css;
+      root.appendChild(style);
+    }
+    if (!host.__xhWmObserver) {
+      host.__xhWmObserver = new MutationObserver(() => {
+        if (!root.querySelector('style[data-xh-hide-watermark]')) root.appendChild(style);
+      });
+      host.__xhWmObserver.observe(root, { childList: true });
+    }
+    return true;
+  };
+  if (patch()) return;
+  const timer = setInterval(() => { if (patch()) clearInterval(timer); }, 200);
+  setTimeout(() => clearInterval(timer), 20000);
+  window.addEventListener('load', patch, { once: true });
+  document.addEventListener('DOMContentLoaded', patch, { once: true });
+}
+hidePlatformWatermark();
+
 function openExternal(url) {
   if (!url) return;
   window.open(url, '_blank', 'noopener,noreferrer');
