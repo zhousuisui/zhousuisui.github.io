@@ -1,0 +1,39 @@
+name: Fix Pages custom domain certificate
+
+on:
+  push:
+    paths:
+      - '.github/workflows/pages-config.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure custom domain and wait for certificate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: zhousuisui/zhousuisui.github.io
+        run: |
+          set -euo pipefail
+          echo "== before =="
+          gh api repos/$REPO/pages || true
+          echo "== set custom domain =="
+          gh api --method PUT repos/$REPO/pages -f cname='www.tiancha.asia'
+          for i in $(seq 1 24); do
+            sleep 15
+            state=$(gh api repos/$REPO/pages --jq '.https_certificate.state // "none"' 2>/dev/null || echo "error")
+            domains=$(gh api repos/$REPO/pages --jq '.https_certificate.domains // [] | join(",")' 2>/dev/null || echo "")
+            echo "attempt $i: cert=$state domains=$domains"
+            if [ "$state" = "approved" ]; then
+              gh api --method PUT repos/$REPO/pages -f cname='www.tiancha.asia' -F https_enforced=true || true
+              break
+            fi
+          done
+          gh api --method POST repos/$REPO/pages/builds || true
+          echo "== after =="
+          gh api repos/$REPO/pages || true
