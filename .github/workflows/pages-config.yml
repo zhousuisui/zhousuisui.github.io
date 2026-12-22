@@ -7,33 +7,36 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
 
 jobs:
   configure:
     runs-on: ubuntu-latest
     steps:
-      - name: Configure custom domain and wait for certificate
+      - uses: actions/checkout@v4
+      - name: Try configure Pages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: zhousuisui/zhousuisui.github.io
         run: |
-          set -euo pipefail
+          set +e
+          exec > >(tee /tmp/pages-debug.log) 2>&1
+          echo "== token identity =="
+          gh api user --jq .login
           echo "== before =="
-          gh api repos/$REPO/pages || true
-          echo "== set custom domain =="
-          gh api --method PUT repos/$REPO/pages -f cname='www.tiancha.asia'
-          for i in $(seq 1 24); do
-            sleep 15
-            state=$(gh api repos/$REPO/pages --jq '.https_certificate.state // "none"' 2>/dev/null || echo "error")
-            domains=$(gh api repos/$REPO/pages --jq '.https_certificate.domains // [] | join(",")' 2>/dev/null || echo "")
-            echo "attempt $i: cert=$state domains=$domains"
-            if [ "$state" = "approved" ]; then
-              gh api --method PUT repos/$REPO/pages -f cname='www.tiancha.asia' -F https_enforced=true || true
-              break
-            fi
-          done
-          gh api --method POST repos/$REPO/pages/builds || true
-          echo "== after =="
-          gh api repos/$REPO/pages || true
+          gh api -i repos/$REPO/pages
+          echo "== put cname =="
+          gh api --method PUT -i repos/$REPO/pages -f cname='www.tiancha.asia'
+          echo "== put https =="
+          gh api --method PUT -i repos/$REPO/pages -f cname='www.tiancha.asia' -F https_enforced=true
+      - name: Save debug log
+        if: always()
+        run: |
+          cp /tmp/pages-debug.log pages-debug.log || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add pages-debug.log
+          git commit -m 'Log GitHub Pages API debug output' || true
+          git pull --rebase || true
+          git push || true
