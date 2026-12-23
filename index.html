@@ -999,6 +999,21 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
   .records-toolbar{width:100%}
 }
 
+/* ---------- 简洁登录页 ---------- */
+.auth-page.auth-simple{display:flex;grid-template-columns:1fr;align-items:center;justify-content:center;min-height:100vh;padding:24px 16px;gap:0}
+.auth-simple-wrap{width:min(420px,100%);display:flex;flex-direction:column;gap:18px}
+.auth-simple-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-family:"Noto Serif SC","Songti SC",serif;font-size:25px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.auth-simple-brand .brand-mark{width:44px;height:44px;border-radius:14px;font-size:21px;flex:none}
+.auth-page.auth-simple .auth-card{width:100%;padding:22px 24px 24px;border-radius:24px}
+.auth-page.auth-simple .auth-tabs{margin-bottom:18px}
+@media (max-width:760px){
+  .auth-page.auth-simple{padding:18px 14px}
+  .auth-simple-wrap{gap:16px}
+  .auth-simple-brand{font-size:23px}
+  .auth-simple-brand .brand-mark{width:40px;height:40px;font-size:19px}
+  .auth-page.auth-simple .auth-card{padding:20px 18px 22px;border-radius:22px}
+}
+
 </style>
 </head>
 <body>
@@ -1521,7 +1536,6 @@ function makeCaptcha() {
   }
 }
 function authCardHtml() {
-  const isLogin = regType !== 'register';
   return `<div class="auth-card">
     <div class="auth-tabs" role="tablist">
       <button type="button" class="${regType === 'login' ? 'active' : ''}" data-auth-tab="login">登录</button>
@@ -1529,18 +1543,12 @@ function authCardHtml() {
     </div>
     <div id="authMsg" class="form-msg" role="alert"></div>
     ${regType === 'login' ? `
-    <h2>欢迎回来</h2>
-    <p class="auth-sub">登录后解锁视频课、电子课本、AI 答疑与学习社区</p>
     <form id="loginForm" novalidate autocomplete="off">
       <label class="field"><span>手机号 / 邮箱</span><input id="loginAccount" name="account" placeholder="输入注册手机号或邮箱" autocomplete="username"></label>
       <label class="field"><span>密码</span><div class="pw-wrap"><input id="loginPassword" name="password" type="password" placeholder="输入登录密码" autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-toggle="loginPassword" aria-label="显示或隐藏密码">${icon('eye')}</button></div></label>
       <label class="agree"><input type="checkbox" id="loginAgree"><span>我已阅读并同意 <button type="button" data-legal="agreement">《用户协议》</button> 与 <button type="button" data-legal="privacy">《隐私政策》</button>，并遵守社区规范。</span></label>
-      <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginSubmit">登录并进入学习站 ${icon('arrow')}</button>
-    </form>
-    <div class="auth-alt"><span>还没有账号？<a href="#/register" data-auth-tab="register">使用邀请码注册</a></span><a href="#/community">先匿名逛逛社区 ${icon('arrow')}</a></div>
-    <div class="auth-public-links"><span>${icon('lock')} 全站学习功能登录后解锁</span><span>社区支持匿名浏览</span></div>` : `
-    <h2>注册学习账号</h2>
-    <p class="auth-sub">填写专属邀请码并完成网页人机验证即可创建账号</p>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginSubmit">登录</button>
+    </form>` : `
     <form id="registerForm" novalidate autocomplete="off">
       <div class="auth-tabs" style="margin-bottom:13px;padding:3px">
         <button type="button" class="${regType === 'register' && regAccountType === 'phone' ? 'active' : ''}" data-regtype="phone" style="padding:6px 10px;font-size:12px">手机号注册</button>
@@ -1553,15 +1561,14 @@ function authCardHtml() {
         <label class="field"><span>确认密码</span><input id="regPassword2" type="password" placeholder="再次输入密码" autocomplete="new-password"></label>
       </div>
       <label class="field"><span>专属邀请码 <em style="font-style:normal;color:#a95a16;font-weight:500">必填</em></span><input id="regInvite" maxlength="4" inputmode="numeric" placeholder="请输入 4 位专属邀请码"></label>
-      <div class="invite-note">本站采用邀请制注册，须填写管理员发放的专属邀请码，无邀请码无法完成注册。</div>
+      <div class="invite-note">邀请制注册，需填写专属邀请码。</div>
       <div class="captcha-row">
         <label class="field" style="margin:0"><span>人机验证</span><input id="regCaptcha" maxlength="4" placeholder="输入右侧验证码" autocomplete="off"></label>
         <div class="captcha-box" style="align-self:end;margin-bottom:13px"><canvas id="captchaCanvas" width="118" height="42" title="点击刷新验证码"></canvas><button type="button" class="captcha-refresh" id="captchaRefresh" title="刷新验证码" aria-label="刷新验证码">${icon('refresh')}</button></div>
       </div>
       <label class="agree"><input type="checkbox" id="regAgree"><span>我已阅读并同意 <button type="button" data-legal="agreement">《用户协议》</button> 与 <button type="button" data-legal="privacy">《隐私政策》</button>，承诺实名信息真实有效。</span></label>
-      <button class="btn btn-primary btn-lg btn-block" type="submit" id="regSubmit">完成注册并登录 ${icon('arrow')}</button>
-    </form>
-    <div class="auth-alt"><span>已有账号？<a href="#/login" data-auth-tab="login">直接登录</a></span><a href="#/community">匿名浏览社区 ${icon('arrow')}</a></div>`}
+      <button class="btn btn-primary btn-lg btn-block" type="submit" id="regSubmit">注册并登录</button>
+    </form>`}
   </div>`;
 }
 let regAccountType = 'phone';
@@ -1569,25 +1576,11 @@ function renderAuth(mode = 'login') {
   document.body.className = 'mode-auth';
   $('#siteHeader').innerHTML = ''; $('#mobileDock').innerHTML = '';
   if (mode === 'register') regType = 'register'; else regType = 'login';
-  const stats = [['9', '高考科目'], [TEACHERS.length + '', 'B 站名师'], [SUBJECTS.reduce((a, s) => a + s.kps.length, 0) + '', '知识点视频'], [QUESTION_BANK.length + '', '题库解析']];
-  $('#app').innerHTML = `<div class="auth-page">
-    <section class="auth-visual">
-      <div class="auth-brand"><span class="brand-mark">衡</span><div><b>星衡 · 高中学习站</b><small>XINGHENG STUDY</small></div></div>
-      <div class="auth-hero">
-        <span class="eyebrow light">${icon('spark')} 为高中生打造的一站式学习工作台</span>
-        <h1>把高中的每一天，<br>学成<em>确定的事</em>。</h1>
-        <p>九科视频课按老师、教材章节与知识点三级归档；站内电子课本点开即读；AI 讲题陪你拆开每一道错题；还有高考资讯、免费资源与同伴社区。</p>
-        <div class="auth-pills">
-          <span class="auth-pill">${icon('video')} 视频课逐条直达</span>
-          <span class="auth-pill">${icon('atom')} 一数专属模块</span>
-          <span class="auth-pill">${icon('book')} 电子课本不跳外链</span>
-          <span class="auth-pill">${icon('spark')} AI 一键讲题</span>
-          <span class="auth-pill">${icon('chat')} 社区匿名可逛</span>
-        </div>
-      </div>
-      <div class="auth-stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-    </section>
-    <section class="auth-panel"><div style="width:min(460px,100%)">${authCardHtml()}<div class="auth-foot">© 2026 星衡高中学习站 版权所有<br>本站为学习辅助站点，资源链接版权归原作者所有</div></div></section>
+  $('#app').innerHTML = `<div class="auth-page auth-simple">
+    <div class="auth-simple-wrap">
+      <div class="auth-simple-brand"><span class="brand-mark">衡</span><b>星衡高中学习站</b></div>
+      ${authCardHtml()}
+    </div>
   </div>`;
   bindAuth();
 }
@@ -1617,10 +1610,10 @@ function bindAuth() {
         setAuthToken(data.token); applySnapshot(data.snapshot); presenceHeartbeat();
         loggedUser = currentUser(); blocked = !!(loggedUser && loggedUser.blocked);
       } catch (err) {
-        if (btn) { btn.disabled = false; btn.textContent = '登录并进入学习站'; }
+        if (btn) { btn.disabled = false; btn.textContent = '登录'; }
         return setAuthMsg(err.message || '登录失败，请稍后重试');
       }
-      if (btn) { btn.disabled = false; btn.textContent = '登录并进入学习站'; }
+      if (btn) { btn.disabled = false; btn.textContent = '登录'; }
     } else {
       const key = account.toLowerCase();
       const u = DB.users.find(x => x.phone === account || (x.email && x.email.toLowerCase() === key));
@@ -1668,7 +1661,7 @@ function bindAuth() {
           makeCaptcha();
           setAuthMsg(err.message || '注册失败，请稍后重试');
         }
-        if (btn) { btn.disabled = false; btn.textContent = '完成注册并登录'; }
+        if (btn) { btn.disabled = false; btn.textContent = '注册并登录'; }
         return;
       }
       const now = Date.now();
