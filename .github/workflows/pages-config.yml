@@ -1,42 +1,16 @@
-name: Fix Pages custom domain certificate
+name: Pages status
 
 on:
-  push:
-    paths:
-      - '.github/workflows/pages-config.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
+  pages: read
 
 jobs:
-  configure:
+  status:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Try configure Pages
+      - name: Show Pages settings
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: zhousuisui/zhousuisui.github.io
-        run: |
-          set +e
-          exec > >(tee /tmp/pages-debug.log) 2>&1
-          echo "== token identity =="
-          gh api user --jq .login
-          echo "== before =="
-          gh api -i repos/$REPO/pages
-          echo "== put cname =="
-          gh api --method PUT -i repos/$REPO/pages -f cname='www.tiancha.asia'
-          echo "== put https =="
-          gh api --method PUT -i repos/$REPO/pages -f cname='www.tiancha.asia' -F https_enforced=true
-      - name: Save debug log
-        if: always()
-        run: |
-          cp /tmp/pages-debug.log pages-debug.log || true
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add pages-debug.log
-          git commit -m 'Log GitHub Pages API debug output' || true
-          git pull --rebase || true
-          git push || true
+        run: gh api repos/zhousuisui/zhousuisui.github.io/pages
