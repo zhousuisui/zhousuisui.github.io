@@ -1124,6 +1124,28 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
 .log-table .log-time{white-space:nowrap;font-size:12px;color:var(--muted)}
 .log-table .log-detail{display:block;max-width:280px;word-break:break-all;line-height:1.55}
 
+/* ---------- 考试成绩单 ---------- */
+.score-panel{padding:20px}
+.score-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.score-toolbar{margin-top:4px}
+.score-toolbar .records-select{max-width:300px}
+.score-toolbar .records-search{width:170px}
+.score-note{display:flex;gap:7px;align-items:flex-start;margin:14px 0 14px;padding:10px 12px;border-radius:11px;background:rgba(255,247,235,.85);border:1px solid rgba(224,148,80,.22);font-size:12px;line-height:1.75;color:#80552e}
+.score-note .ico{flex:0 0 auto;margin-top:3px}
+.scores-table{min-width:1050px}
+.scores-table th,.scores-table td{text-align:center;white-space:nowrap;padding:9px 10px;font-variant-numeric:tabular-nums}
+.scores-table thead tr:first-child th{font-weight:650}
+.scores-table thead tr:nth-child(2) th{font-size:11.5px;font-weight:550;color:var(--muted)}
+.scores-table tbody td:nth-child(2),.scores-table tbody td:nth-child(3){white-space:nowrap}
+.scores-table tbody td:nth-child(1){color:var(--muted);font-weight:600}
+.scores-table .score-total{color:#b4491c;font-size:13.5px}
+@media (max-width:640px){
+  .score-panel{padding:15px}
+  .score-toolbar{width:100%;flex-wrap:wrap}
+  .score-toolbar .records-select{max-width:100%;flex:1 1 100%}
+  .score-toolbar .records-search{flex:1;min-width:0;width:auto}
+}
+
 </style>
 </head>
 <body>
@@ -1422,6 +1444,7 @@ function applySnapshot(snap) {
     comments: Array.isArray(snap.comments) ? snap.comments.slice() : [],
     reports: Array.isArray(snap.reports) ? snap.reports.slice() : [],
     exams: Array.isArray(snap.exams) ? snap.exams.slice() : [],
+    examScores: Array.isArray(snap.examScores) ? snap.examScores.slice() : [],
     loginLogs: Array.isArray(snap.loginLogs) ? snap.loginLogs.slice() : [],
     auditLogs: Array.isArray(snap.auditLogs) ? snap.auditLogs.slice() : [],
     passwordQuota: snap.passwordQuota || null,
@@ -3544,21 +3567,25 @@ function examPartsHtml(e, small = false) {
     return `<span class="exam-part ${has ? 'ok' : 'off'}" title="${has ? esc(e[k + 'Name']) : '暂未上传'}">${icon(has ? 'check' : 'close')} ${m.label}${has ? '' : '未上传'}</span>`;
   }).join('');
 }
+function examScoresFor(examId) {
+  return (DB.examScores || []).filter(s => s.examId === examId).slice().sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0) || (Number(b.total) || 0) - (Number(a.total) || 0));
+}
 function examCardHtml(e) {
   const listenBtn = examHasPart(e, 'listening') ? `<button type="button" class="btn btn-soft btn-sm" data-listen-id="${esc(e.id)}">${icon('play')} 播放听力</button>` : '';
+  const scoreCount = examScoresFor(e.id).length;
   return `<article class="liquid-card exam-card" data-exam-card="${esc(e.id)}">
-    <div class="exam-card-top"><span class="chip blue">${esc(e.subject || '英语')}</span><span class="chip">${examMimeLabel(e.paperMime || e.listeningMime, e.paperName || e.listeningName)}</span></div>
+    <div class="exam-card-top"><span class="chip blue">${esc(e.subject || '英语')}</span><span class="chip">${examMimeLabel(e.paperMime || e.listeningMime, e.paperName || e.listeningName)}</span>${scoreCount ? `<span class="chip orange">${icon('star')} 成绩单 ${scoreCount} 人</span>` : ''}</div>
     <h3>${esc(e.title)}</h3>
     <p>${esc(e.description || '试题、听力与答案已归档，可在线查看或下载打印。')}</p>
     <div class="exam-parts">${examPartsHtml(e)}</div>
     <div class="exam-card-foot"><span>${icon('calendar')} ${fmtDate(e.updatedAt || e.createdAt)} 更新</span><span>${esc(e.uploaderName || '星衡教研组')} 上传</span></div>
-    <div class="exam-card-actions"><a class="btn btn-primary btn-sm" href="#/exam-system/e/${encodeURIComponent(e.id)}">${icon('eye')} 在线查看</a>${listenBtn}</div>
+    <div class="exam-card-actions"><a class="btn btn-primary btn-sm" href="#/exam-system/e/${encodeURIComponent(e.id)}">${icon('eye')} 在线查看</a>${listenBtn}${scoreCount ? `<a class="btn btn-ghost btn-sm" href="#/exam-system/scores?exam=${encodeURIComponent(e.id)}">${icon('star')} 成绩单</a>` : ''}</div>
   </article>`;
 }
 function examSideHtml(active, title, desc, content, actions = '') {
   document.body.className = 'mode-exam';
   $('#siteHeader').innerHTML = ''; $('#mobileDock').innerHTML = '';
-  const links = [['exams', '#/exam-system', '试题与音频', 'doc'], ['records', '#/exam-system/records', '记录表格', 'list']];
+  const links = [['exams', '#/exam-system', '试题与音频', 'doc'], ['scores', '#/exam-system/scores', '成绩单', 'star'], ['records', '#/exam-system/records', '记录表格', 'list']];
   $('#app').innerHTML = `<div class="wrap view"><div class="admin-shell">
     <aside class="admin-side glass">
       <div class="a-brand"><span class="brand-mark" style="background:linear-gradient(140deg,#e78545,#d45b6f)">考</span><div><b>星衡考试系统</b><small>EXAM SYSTEM</small></div></div>
@@ -3680,6 +3707,7 @@ function renderExamRecords() {
   const subjects = ['全部', ...EXAM_SUBJECTS.filter(x => list.some(e => (e.subject || '英语') === x))];
   const rows = list.map((e, i) => {
     const search = [e.title, e.subject, e.paperName, e.listeningName, e.answerName, e.uploaderName].filter(Boolean).join(' ').toLowerCase();
+    const scoreCount = examScoresFor(e.id).length;
     return `<tr data-record-row data-subject="${esc(e.subject || '英语')}" data-search="${esc(search)}">
       <td>${String(i + 1).padStart(2, '0')}</td>
       <td><b class="record-title">${esc(e.title)}</b><small class="record-desc">${esc(e.description || '—')}</small></td>
@@ -3689,7 +3717,7 @@ function renderExamRecords() {
       <td>${examRecordFileHtml(e.answerName)}</td>
       <td>${esc(e.uploaderName || '星衡教研组')}</td>
       <td class="record-time">${fmtDateTime(e.updatedAt || e.createdAt)}</td>
-      <td><div class="a-actions"><a class="btn btn-soft btn-sm" href="#/exam-system/e/${encodeURIComponent(e.id)}">${icon('eye')} 查看</a><button type="button" class="btn btn-ghost btn-sm" data-record-edit="${esc(e.id)}">${icon('edit')} 编辑</button><button type="button" class="btn btn-danger btn-sm" data-record-del="${esc(e.id)}">${icon('trash')} 删除</button></div></td>
+      <td><div class="a-actions"><a class="btn btn-soft btn-sm" href="#/exam-system/e/${encodeURIComponent(e.id)}">${icon('eye')} 查看</a>${scoreCount ? `<a class="btn btn-ghost btn-sm" href="#/exam-system/scores?exam=${encodeURIComponent(e.id)}">${icon('star')} 成绩(${scoreCount})</a>` : ''}<button type="button" class="btn btn-ghost btn-sm" data-record-edit="${esc(e.id)}">${icon('edit')} 编辑</button><button type="button" class="btn btn-danger btn-sm" data-record-del="${esc(e.id)}">${icon('trash')} 删除</button></div></td>
     </tr>`;
   }).join('');
   const content = `<div class="glass a-panel" style="padding:20px">
@@ -3740,6 +3768,80 @@ function renderExamRecords() {
   });
   $$('[data-record-edit]').forEach(b => b.addEventListener('click', () => openExamUploadModal(b.dataset.recordEdit)));
   $$('[data-record-del]').forEach(b => b.addEventListener('click', () => deleteExamRecord(b.dataset.recordDel)));
+}
+function renderExamScores(params) {
+  if (!examCanAccess()) { renderForbidden('当前账号没有考试系统权限', '考试系统仅对超级管理员开放，你仍可正常使用星衡网站的学习功能。'); return; }
+  const all = examListSorted();
+  const scoreExamIds = new Set((DB.examScores || []).map(s => s.examId));
+  const requested = params.get('exam') || '';
+  const chosen = examFind(requested) || all.find(e => scoreExamIds.has(e.id)) || all[0] || null;
+  const scores = chosen ? examScoresFor(chosen.id) : [];
+  const fmtS = v => { const n = Number(v); if (!Number.isFinite(n)) return '—'; return (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, ''); };
+  const avgOf = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+  const totals = scores.map(s => Number(s.total) || 0);
+  const classList = [...new Set(scores.map(s => s.className).filter(Boolean))];
+  const rows = scores.map((s, i) => {
+    const search = [s.studentName, s.className, s.seq].filter(Boolean).join(' ').toLowerCase();
+    return `<tr data-score-row data-search="${esc(search)}">
+      <td>${String(s.seq || i + 1).padStart(2, '0')}</td>
+      <td>${esc(s.className || '—')}</td>
+      <td><b>${esc(s.studentName || '—')}</b></td>
+      <td>${fmtS(s.essay1)}</td><td>${fmtS(s.essay2)}</td><td>${fmtS(s.essayAvg)}</td>
+      <td>${fmtS(s.cont1)}</td><td>${fmtS(s.cont2)}</td><td>${fmtS(s.contAvg)}</td>
+      <td>${fmtS(s.essayTotal)}</td><td>${fmtS(s.objective)}</td>
+      <td><b class="score-total">${fmtS(s.total)}</b></td>
+    </tr>`;
+  }).join('');
+  const statGrid = scores.length ? `<div class="admin-stat-grid exam-stat-grid">
+    <div class="a-stat liquid-card" style="--ac1:#ffd09a;--ac2:#ffb0a8"><small>参考人数</small><b>${scores.length}</b><span>${esc(classList.join('、') || '成绩名单')} · 满分 150</span></div>
+    <div class="a-stat liquid-card" style="--ac1:#9fe3ff;--ac2:#93b1ff"><small>最高总分</small><b>${fmtS(Math.max(...totals))}</b><span>最低 ${fmtS(Math.min(...totals))} 分</span></div>
+    <div class="a-stat liquid-card" style="--ac1:#a6f0dd;--ac2:#8ed8ff"><small>平均总分</small><b>${fmtS(avgOf(totals))}</b><span>按全部参考学生计算</span></div>
+    <div class="a-stat liquid-card" style="--ac1:#d6c4ff;--ac2:#b8a4ff"><small>作文平均合计</small><b>${fmtS(avgOf(scores.map(s => Number(s.essayTotal) || 0)))}</b><span>应用文 + 读后续写平均</span></div>
+  </div>` : '';
+  const content = `${statGrid}
+  <div class="glass a-panel score-panel">
+    <div class="score-head">
+      <div style="min-width:0">
+        <span class="eyebrow orange">${icon('star')} 考试成绩单</span>
+        <h2 style="margin:8px 0 6px;font-size:clamp(19px,2.6vw,25px);line-height:1.35">${chosen ? esc(chosen.title) : '暂无试卷'}</h2>
+        <p class="small muted" style="margin:0">作文两次独立评阅，取两次平均分后计入总分；按名次顺序展示。</p>
+      </div>
+      <div class="records-toolbar score-toolbar">
+        <select id="examScoreSelect" class="records-select" aria-label="选择试卷" ${all.length ? '' : 'disabled'}>${all.map(e => `<option value="${esc(e.id)}" ${chosen && e.id === chosen.id ? 'selected' : ''}>${esc(e.title)}${scoreExamIds.has(e.id) ? '（' + examScoresFor(e.id).length + ' 人）' : '（暂无成绩）'}</option>`).join('')}</select>
+        ${scores.length ? `<input id="examScoreSearch" class="records-search" placeholder="搜索姓名 / 班级" autocomplete="off"><button type="button" class="btn btn-ghost btn-sm" id="examScoresExport">${icon('download')} 导出 CSV</button>` : ''}
+      </div>
+    </div>
+    <div class="score-note">${icon('info')} 应用文满分 15 分、读后续写满分 25 分；“其他客观题 + 语法填空”为第 1—55 题与第 56—65 题合计（满分 110 分）；总分满分 150 分。</div>
+    ${scores.length ? `<div class="a-table-wrap"><table class="a-table scores-table">
+      <thead>
+        <tr><th rowspan="2">序号</th><th rowspan="2">班级</th><th rowspan="2">姓名</th><th colspan="3">应用文（15分）</th><th colspan="3">读后续写（25分）</th><th rowspan="2">作文平均合计</th><th rowspan="2">其他客观题+语法填空</th><th rowspan="2">总分</th></tr>
+        <tr><th>第一次</th><th>第二次</th><th>平均</th><th>第一次</th><th>第二次</th><th>平均</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table></div><div class="records-empty hidden" id="examScoresEmpty">${icon('search')} 没有匹配的学生，换个姓名或班级试试。</div>` : `<div class="exam-empty"><b>这套试卷还没有导入成绩</b><span>${chosen ? '导入成绩后会在这里按名次展示总分、作文与客观题得分。' : '请先在「试题与音频」中上传一套试卷。'}</span></div>`}
+  </div>`;
+  examSideHtml('scores', '成绩单', '查看每套试卷的学生成绩、作文两次评分与总分汇总，可搜索和导出 CSV。', content, `<a class="btn btn-soft btn-sm" href="#/exam-system">${icon('doc')} 试题与音频</a>`);
+  const sel = $('#examScoreSelect');
+  if (sel) sel.addEventListener('change', () => { location.hash = '#/exam-system/scores?exam=' + encodeURIComponent(sel.value); });
+  const search = $('#examScoreSearch'), empty = $('#examScoresEmpty');
+  if (search) search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    $$('[data-score-row]').forEach(tr => { const ok = !q || (tr.dataset.search || '').includes(q); tr.classList.toggle('hidden', !ok); if (ok) shown++; });
+    if (empty) empty.classList.toggle('hidden', shown > 0);
+  });
+  const exp = $('#examScoresExport');
+  if (exp) exp.addEventListener('click', () => {
+    const csvCell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const header = ['序号', '班级', '姓名', '应用文第一次', '应用文第二次', '应用文平均', '读后续写第一次', '读后续写第二次', '读后续写平均', '作文平均合计', '其他客观题+语法填空', '总分'];
+    const data = $$('[data-score-row]').filter(tr => !tr.classList.contains('hidden')).map(tr => $$('td', tr).map(td => td.textContent.trim()));
+    if (!data.length) { toast('当前没有可导出的成绩', 'err'); return; }
+    const csv = '\ufeff' + [header, ...data].map(r => r.map(csvCell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    examDownloadBlob(url, '考试成绩单-' + (chosen ? chosen.title.slice(0, 14) : '星衡') + '-' + todayStr() + '.csv');
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+    toast('已导出 ' + data.length + ' 条成绩', 'ok');
+  });
 }
 function deleteExamRecord(id) {
   const e = examFind(id); if (!e) return;
@@ -4010,8 +4112,9 @@ function renderExamDetail(seg, params) {
   const have = { paper: examHasPart(e, 'paper'), listening: examHasPart(e, 'listening'), answer: examHasPart(e, 'answer') };
   const want = params.get('tab');
   const tab = (want && have[want]) ? want : (have.paper ? 'paper' : (have.listening ? 'listening' : (have.answer ? 'answer' : '')));
+  const scoreCount = examScoresFor(e.id).length;
   const content = `<div class="glass a-panel" style="padding:22px 24px">
-    <div class="exam-detail-nav"><a class="btn btn-ghost btn-sm" href="#/exam-system">${icon('back')} 返回试题与音频</a><a class="btn btn-ghost btn-sm" href="#/exam-system/records">${icon('list')} 记录表格</a></div>
+    <div class="exam-detail-nav"><a class="btn btn-ghost btn-sm" href="#/exam-system">${icon('back')} 返回试题与音频</a>${scoreCount ? `<a class="btn btn-soft btn-sm" href="#/exam-system/scores?exam=${encodeURIComponent(e.id)}">${icon('star')} 成绩单（${scoreCount} 人）</a>` : ''}<a class="btn btn-ghost btn-sm" href="#/exam-system/records">${icon('list')} 记录表格</a></div>
     <div class="exam-detail-head">
       <div style="min-width:0">
         <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"><span class="eyebrow orange">${icon('lock')} 考试系统</span><span class="chip blue">${esc(e.subject || '英语')}</span><span class="chip">${fmtDate(e.updatedAt || e.createdAt)} 更新</span></div>
@@ -4646,6 +4749,7 @@ function renderRoute() {
   if (page === 'exam-system') {
     if (u.role !== 'admin') { renderForbidden('当前账号没有考试系统权限', '考试系统仅对超级管理员开放，你仍可正常使用星衡网站的学习功能。'); window.scrollTo(0, 0); return; }
     if (seg[1] === 'e' && seg[2]) renderExamDetail(seg, params);
+    else if (seg[1] === 'scores') renderExamScores(params);
     else if (seg[1] === 'records') renderExamRecords();
     else renderExamSystem(seg, params);
     window.scrollTo(0, 0); return;
