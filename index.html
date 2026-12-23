@@ -1002,8 +1002,8 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
 /* ---------- 简洁登录页 ---------- */
 .auth-page.auth-simple{display:flex;grid-template-columns:1fr;align-items:center;justify-content:center;min-height:100vh;padding:24px 16px;gap:0}
 .auth-simple-wrap{width:min(420px,100%);display:flex;flex-direction:column;gap:18px}
-.auth-simple-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-family:"Noto Serif SC","Songti SC",serif;font-size:25px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
-.auth-simple-brand .brand-mark{width:44px;height:44px;border-radius:14px;font-size:21px;flex:none}
+.auth-simple-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-family:"Noto Serif SC","Songti SC",serif;font-size:38px;font-weight:800;letter-spacing:.14em;color:var(--ink);text-indent:.14em}
+.auth-simple-brand b{font-weight:800}
 .auth-page.auth-simple .auth-card{width:100%;padding:22px 24px 24px;border-radius:24px}
 .auth-page.auth-simple .auth-tabs{margin-bottom:18px}
 @media (max-width:760px){
@@ -1012,6 +1012,69 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
   .auth-simple-brand{font-size:23px}
   .auth-simple-brand .brand-mark{width:40px;height:40px;font-size:19px}
   .auth-page.auth-simple .auth-card{padding:20px 18px 22px;border-radius:22px}
+}
+
+/* ---------- 滑动拼图人机验证 ---------- */
+.slider-captcha{margin:4px 0 14px;padding:10px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid rgba(15,31,54,.08)}
+.slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:7px}
+.slider-refresh{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:2px 4px;border-radius:7px;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}
+.slider-refresh:hover{color:#244ec7;background:rgba(53,104,238,.07)}
+.slider-refresh .ico{width:13px;height:13px}
+.slider-puzzle{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#dfeaf6;border:1px solid rgba(15,31,54,.06);user-select:none}
+.slider-canvas{display:block;width:100%;height:auto;aspect-ratio:600/224}
+.slider-track{position:relative;margin-top:8px;height:42px;border-radius:12px;background:rgba(15,31,54,.07);border:1px solid rgba(15,31,54,.08);overflow:hidden;user-select:none}
+.slider-fill{position:absolute;left:0;top:0;bottom:0;width:48px;border-radius:11px;background:linear-gradient(90deg,rgba(53,104,238,.10),rgba(53,104,238,.22));pointer-events:none}
+.slider-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 48px;font-size:12px;font-weight:600;color:var(--muted);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slider-handle{position:absolute;left:0;top:0;width:48px;height:42px;border-radius:11px;background:#fff;color:#244ec7;display:grid;place-items:center;cursor:grab;touch-action:none;box-shadow:0 4px 12px -5px rgba(15,31,54,.45);z-index:2;outline:none}
+.slider-handle:active{cursor:grabbing}
+.slider-handle:focus-visible{box-shadow:0 0 0 3px rgba(53,104,238,.28)}
+.slider-handle .ico{width:19px;height:19px}
+.slider-captcha.passed .slider-track{background:rgba(12,122,109,.10);border-color:rgba(12,122,109,.26)}
+.slider-captcha.passed .slider-fill{width:100%!important;background:rgba(12,122,109,.12)}
+.slider-captcha.passed .slider-handle{background:#0c7a6d;color:#fff;transform:translateX(0)!important;left:0;box-shadow:none}
+.slider-captcha.passed .slider-label{color:#0c6b62}
+.slider-captcha.failed .slider-handle{box-shadow:0 0 0 3px rgba(226,92,122,.22);animation:slider-shake .3s ease}
+@keyframes slider-shake{0%,100%{margin-left:0}25%{margin-left:-4px}75%{margin-left:4px}}
+
+/* ---------- 电子课本章节分类 ---------- */
+.tb-head-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+.tb-filter{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:16px;margin-bottom:16px;position:sticky;top:86px;z-index:15}
+.tb-book{margin-bottom:18px;padding:18px 20px;border-radius:22px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow)}
+.tb-book-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.tb-book-head h2{font-family:"Noto Serif SC",serif;font-size:23px;margin:2px 0 0;line-height:1.25}
+.tb-chapter{padding:14px 0 4px;border-top:1px dashed rgba(15,31,54,.10)}
+.tb-chapter:first-child{border-top:0;padding-top:0}
+.tb-chapter-head{margin-bottom:10px}
+.tb-chapter-title{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.tb-chapter-no{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(15,143,130,.10);color:#0a766c;font-size:11px;font-weight:700;flex:none;font-variant-numeric:tabular-nums}
+.tb-chapter-title h3{margin:0;font-size:16px;line-height:1.35}
+.tb-chapter-head p{margin:0;font-size:12.5px;line-height:1.75;color:var(--muted)}
+.tb-chapter-head p b{color:var(--ink2);font-weight:600}
+.tb-lessons{display:flex;flex-direction:column;gap:7px}
+.tb-lesson{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.72);border:1px solid rgba(15,31,54,.06);color:var(--ink);transition:.18s}
+.tb-lesson:hover{transform:translateX(3px);border-color:rgba(53,104,238,.22);background:#fff;color:var(--ink)}
+.tb-lesson-no{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;width:22px}
+.tb-lesson-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.tb-lesson-main b{font-size:13.5px;line-height:1.4;font-weight:600}
+.tb-lesson-main small{font-size:11.5px;line-height:1.5;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-lesson-arrow{flex:none;color:var(--muted);display:grid;place-items:center}
+.tb-lesson-arrow .ico{width:15px;height:15px}
+.toc-book{margin-bottom:12px}
+.toc-book-title{font-size:11px;font-weight:700;letter-spacing:.06em;color:#0a766c;padding:4px 2px 6px;border-bottom:1px solid rgba(15,31,54,.07);margin-bottom:5px}
+.toc-chapter-title{font-size:11px;color:var(--muted);padding:5px 4px 3px;line-height:1.5}
+.toc-item{align-items:center}
+.toc-num{width:20px}
+.toc-diff{font-style:normal;flex:none;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:700;margin-left:auto}
+.toc-diff.green{background:rgba(31,157,97,.11);color:#177b4b}
+.toc-diff.blue{background:rgba(53,104,238,.10);color:#2b55cf}
+.toc-diff.orange{background:rgba(234,135,56,.13);color:#b25e18}
+@media (max-width:760px){
+  .tb-filter{top:72px;padding:8px 10px}
+  .tb-book{padding:14px 13px;border-radius:18px}
+  .tb-book-head h2{font-size:20px}
+  .tb-lesson{padding:9px 10px;gap:8px}
+  .tb-lesson-main small{white-space:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+  .tb-lesson .chip{padding:4px 6px;font-size:10.5px}
 }
 
 </style>
@@ -1506,34 +1569,141 @@ function renderFooter() {
 }
 
 /* ---------- 登录 / 注册 ---------- */
-let captchaCode = '';
 let regType = 'phone';
-function makeCaptcha() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  captchaCode = code; window.__xhCaptcha = code;
-  const cv = $('#captchaCanvas'); if (!cv) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = 118 * dpr; cv.height = 42 * dpr;
-  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const g = ctx.createLinearGradient(0, 0, 118, 42);
-  g.addColorStop(0, '#eef7ff'); g.addColorStop(.55, '#f5f2ff'); g.addColorStop(1, '#edfaf5');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 118, 42);
-  for (let i = 0; i < 5; i++) {
-    ctx.strokeStyle = `rgba(${60 + Math.random() * 90},${90 + Math.random() * 90},${160 + Math.random() * 70},.32)`;
-    ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Math.random() * 118, Math.random() * 42);
-    ctx.bezierCurveTo(Math.random() * 118, Math.random() * 42, Math.random() * 118, Math.random() * 42, Math.random() * 118, Math.random() * 42); ctx.stroke();
+let regAccountType = 'phone';
+const SLIDER_W = 300, SLIDER_H = 112, SLIDER_PIECE = 44, SLIDER_START = 12;
+function roundRectPath(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y); ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr); ctx.arcTo(x, y, x + w, y, rr); ctx.closePath();
+}
+function sliderHtml(id) {
+  return `<div class="slider-captcha" id="${id}">
+    <div class="slider-head"><span>人机验证 · 滑动拼图</span><button type="button" class="slider-refresh" data-slider-refresh aria-label="换一张验证图">${icon('refresh')} 换一张</button></div>
+    <div class="slider-puzzle"><canvas class="slider-canvas" width="600" height="224"></canvas></div>
+    <div class="slider-track"><div class="slider-fill"></div><div class="slider-label">按住滑块，拖动完成拼图</div><div class="slider-handle" role="slider" tabindex="0" aria-label="拖动滑块完成拼图" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${icon('arrow')}</div></div>
+  </div>`;
+}
+function paintSliderBg(canvas, seed) {
+  let state = seed % 233280;
+  const rnd = () => { state = (state * 9301 + 49297) % 233280; return state / 233280; };
+  canvas.width = 600; canvas.height = 224;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  const palettes = [
+    ['#d9f0ff', '#ffe9d8', '#5fa9dd', '#eeb06c', '#3e7c78'],
+    ['#e5f4ff', '#fff2d9', '#6c9fe8', '#f09d64', '#3a6c88'],
+    ['#e3f5ef', '#fff1dc', '#58b4aa', '#e89a62', '#386d79'],
+    ['#e9ecff', '#ffe8e1', '#7188df', '#e6967d', '#4a5888']
+  ];
+  const p = palettes[Math.floor(rnd() * palettes.length)];
+  const g = ctx.createLinearGradient(0, 0, 300, 112);
+  g.addColorStop(0, p[0]); g.addColorStop(.58, p[1]); g.addColorStop(1, '#f9fcff');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 300, 112);
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  ctx.beginPath(); ctx.arc(46 + rnd() * 35, 26 + rnd() * 12, 15 + rnd() * 6, 0, 7); ctx.fill();
+  for (let layer = 0; layer < 3; layer++) {
+    ctx.fillStyle = layer === 0 ? p[2] : layer === 1 ? p[3] : p[4];
+    ctx.globalAlpha = layer === 0 ? .55 : layer === 1 ? .72 : .9;
+    ctx.beginPath(); ctx.moveTo(0, 112);
+    for (let x = 0; x <= 300; x += 24) {
+      const y = 54 + layer * 15 + Math.sin(x * .027 + layer * 1.8 + seed * .01) * 13 + Math.sin(x * .08 + layer) * 4;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(300, 112); ctx.closePath(); ctx.fill();
   }
-  for (let i = 0; i < 26; i++) { ctx.fillStyle = `rgba(40,70,120,${.12 + Math.random() * .18})`; ctx.beginPath(); ctx.arc(Math.random() * 118, Math.random() * 42, 1, 0, 7); ctx.fill(); }
-  const colors = ['#145a7a', '#2946a8', '#0c7a6d', '#7a3d9e'];
-  for (let i = 0; i < 4; i++) {
-    ctx.save(); const x = 16 + i * 24, y = 22 + (Math.random() * 5 - 2.5);
-    ctx.translate(x, y); ctx.rotate((Math.random() * 0.34 - 0.17));
-    ctx.font = `700 ${23 + (i % 2 ? 2 : 0)}px "Noto Serif SC", Georgia, serif`;
-    ctx.fillStyle = colors[i % colors.length]; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(code[i], 0, 0); ctx.restore();
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 16; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${.18 + rnd() * .32})`;
+    ctx.beginPath(); ctx.arc(rnd() * 300, rnd() * 112, 1 + rnd() * 2.2, 0, 7); ctx.fill();
   }
+  ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(0, 88 + rnd() * 8);
+  for (let x = 20; x <= 300; x += 20) ctx.lineTo(x, 88 + Math.sin(x * .06 + seed) * 5 + rnd() * 3);
+  ctx.stroke();
+}
+function initSliderCaptcha(container, onPass) {
+  if (!container) return null;
+  const cv = $('.slider-canvas', container), track = $('.slider-track', container), hand = $('.slider-handle', container), fill = $('.slider-fill', container), label = $('.slider-label', container);
+  if (!cv || !track || !hand) return null;
+  let targetX = 190, holeY = 34, passed = false, dragging = false, startClientX = 0, startHandleX = 0, handleX = 0, bg = document.createElement('canvas');
+  const draw = pieceX => {
+    const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 600, 224); ctx.drawImage(bg, 0, 0);
+    if (pieceX == null) return;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    roundRectPath(ctx, targetX, holeY, SLIDER_PIECE, SLIDER_PIECE, 9);
+    ctx.fillStyle = 'rgba(10,24,46,.40)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.save(); roundRectPath(ctx, pieceX, holeY, SLIDER_PIECE, SLIDER_PIECE, 9); ctx.clip();
+    ctx.drawImage(bg, targetX * 2, holeY * 2, SLIDER_PIECE * 2, SLIDER_PIECE * 2, pieceX, holeY, SLIDER_PIECE, SLIDER_PIECE);
+    ctx.restore();
+    ctx.save(); roundRectPath(ctx, pieceX, holeY, SLIDER_PIECE, SLIDER_PIECE, 9); ctx.strokeStyle = 'rgba(255,255,255,.96)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  };
+  const maxHandle = () => Math.max(1, track.clientWidth - 48);
+  const pieceFromHandle = x => SLIDER_START + (x / maxHandle()) * (SLIDER_W - SLIDER_START - SLIDER_PIECE);
+  const refresh = () => {
+    passed = false; dragging = false; handleX = 0; container.classList.remove('passed', 'failed');
+    hand.style.transform = 'translateX(0px)'; hand.innerHTML = icon('arrow'); hand.setAttribute('aria-valuenow', '0');
+    fill.style.width = '48px'; label.textContent = '按住滑块，拖动完成拼图';
+    const seed = Math.floor(Math.random() * 900000) + 1;
+    paintSliderBg(bg, seed);
+    holeY = 22 + Math.floor(Math.random() * 26);
+    targetX = 136 + Math.floor(Math.random() * 112);
+    container.dataset.target = String(targetX);
+    draw(SLIDER_START);
+  };
+  const start = e => {
+    if (passed) return;
+    e.preventDefault();
+    dragging = true; startClientX = e.clientX; startHandleX = handleX;
+    container.classList.remove('failed');
+    if (hand.setPointerCapture && e.pointerId != null) { try { hand.setPointerCapture(e.pointerId); } catch (err) {} }
+  };
+  const move = e => {
+    if (!dragging) return;
+    e.preventDefault();
+    handleX = Math.max(0, Math.min(maxHandle(), startHandleX + (e.clientX - startClientX)));
+    hand.style.transform = `translateX(${handleX}px)`; fill.style.width = (handleX + 48) + 'px';
+    const pieceX = pieceFromHandle(handleX);
+    draw(pieceX); label.textContent = '对齐缺口后松开';
+    hand.setAttribute('aria-valuenow', String(Math.round(handleX / maxHandle() * 100)));
+  };
+  const finish = () => {
+    if (!dragging) return;
+    dragging = false;
+    const pieceX = pieceFromHandle(handleX);
+    if (Math.abs(pieceX - targetX) <= 7) {
+      passed = true; container.classList.add('passed'); container.classList.remove('failed');
+      label.textContent = '验证通过'; hand.innerHTML = icon('check'); draw(targetX);
+      if (onPass) onPass();
+    } else {
+      container.classList.add('failed'); label.textContent = '没对齐，请重试';
+      setTimeout(() => {
+        if (passed) return;
+        container.classList.remove('failed'); handleX = 0; hand.style.transform = 'translateX(0px)'; fill.style.width = '48px';
+        label.textContent = '按住滑块，拖动完成拼图'; hand.setAttribute('aria-valuenow', '0'); draw(SLIDER_START);
+      }, 560);
+    }
+  };
+  hand.addEventListener('pointerdown', start);
+  window.addEventListener('pointermove', move, { passive: false });
+  window.addEventListener('pointerup', finish);
+  window.addEventListener('pointercancel', finish);
+  hand.addEventListener('keydown', e => {
+    if (passed) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); dragging = true;
+    handleX = Math.max(0, Math.min(maxHandle(), handleX + (e.key === 'ArrowRight' ? 8 : -8)));
+    hand.style.transform = `translateX(${handleX}px)`; fill.style.width = (handleX + 48) + 'px';
+    draw(pieceFromHandle(handleX)); hand.setAttribute('aria-valuenow', String(Math.round(handleX / maxHandle() * 100)));
+    if (e.key === 'ArrowRight') finish(); else dragging = false;
+  });
+  const refreshBtn = $('[data-slider-refresh]', container);
+  if (refreshBtn) refreshBtn.addEventListener('click', refresh);
+  refresh();
+  const api = { reset: refresh, isPassed: () => passed };
+  container._slider = api;
+  return api;
 }
 function authCardHtml() {
   return `<div class="auth-card">
@@ -1546,6 +1716,7 @@ function authCardHtml() {
     <form id="loginForm" novalidate autocomplete="off">
       <label class="field"><span>手机号 / 邮箱</span><input id="loginAccount" name="account" placeholder="输入注册手机号或邮箱" autocomplete="username"></label>
       <label class="field"><span>密码</span><div class="pw-wrap"><input id="loginPassword" name="password" type="password" placeholder="输入登录密码" autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-toggle="loginPassword" aria-label="显示或隐藏密码">${icon('eye')}</button></div></label>
+      ${sliderHtml('loginSlider')}
       <label class="agree"><input type="checkbox" id="loginAgree"><span>我已阅读并同意 <button type="button" data-legal="agreement">《用户协议》</button> 与 <button type="button" data-legal="privacy">《隐私政策》</button>，并遵守社区规范。</span></label>
       <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginSubmit">登录</button>
     </form>` : `
@@ -1562,23 +1733,19 @@ function authCardHtml() {
       </div>
       <label class="field"><span>专属邀请码 <em style="font-style:normal;color:#a95a16;font-weight:500">必填</em></span><input id="regInvite" maxlength="4" inputmode="numeric" placeholder="请输入 4 位专属邀请码"></label>
       <div class="invite-note">邀请制注册，需填写专属邀请码。</div>
-      <div class="captcha-row">
-        <label class="field" style="margin:0"><span>人机验证</span><input id="regCaptcha" maxlength="4" placeholder="输入右侧验证码" autocomplete="off"></label>
-        <div class="captcha-box" style="align-self:end;margin-bottom:13px"><canvas id="captchaCanvas" width="118" height="42" title="点击刷新验证码"></canvas><button type="button" class="captcha-refresh" id="captchaRefresh" title="刷新验证码" aria-label="刷新验证码">${icon('refresh')}</button></div>
-      </div>
+      ${sliderHtml('regSlider')}
       <label class="agree"><input type="checkbox" id="regAgree"><span>我已阅读并同意 <button type="button" data-legal="agreement">《用户协议》</button> 与 <button type="button" data-legal="privacy">《隐私政策》</button>，承诺实名信息真实有效。</span></label>
       <button class="btn btn-primary btn-lg btn-block" type="submit" id="regSubmit">注册并登录</button>
     </form>`}
   </div>`;
 }
-let regAccountType = 'phone';
 function renderAuth(mode = 'login') {
   document.body.className = 'mode-auth';
   $('#siteHeader').innerHTML = ''; $('#mobileDock').innerHTML = '';
   if (mode === 'register') regType = 'register'; else regType = 'login';
   $('#app').innerHTML = `<div class="auth-page auth-simple">
     <div class="auth-simple-wrap">
-      <div class="auth-simple-brand"><span class="brand-mark">衡</span><b>星衡高中学习站</b></div>
+      <div class="auth-simple-brand"><b>星衡</b></div>
       ${authCardHtml()}
     </div>
   </div>`;
@@ -1596,12 +1763,14 @@ function bindAuth() {
     const inp = $('#' + b.dataset.pwToggle); if (!inp) return;
     const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.innerHTML = icon(show ? 'eyeoff' : 'eye');
   }));
+  const loginSlider = initSliderCaptcha($('#loginSlider'));
   const loginForm = $('#loginForm');
   if (loginForm) loginForm.addEventListener('submit', async e => {
     e.preventDefault();
     const account = ($('#loginAccount').value || '').trim(), pw = $('#loginPassword').value || '';
     if (!account || !pw) return setAuthMsg('请输入账号和密码');
     if (!$('#loginAgree').checked) return setAuthMsg('请先阅读并勾选同意《用户协议》和《隐私政策》后再登录');
+    if (!loginSlider || !loginSlider.isPassed()) return setAuthMsg('请先拖动滑块完成人机验证');
     let loggedUser = null, blocked = false;
     if (REMOTE) {
       const btn = $('#loginSubmit'); if (btn) { btn.disabled = true; btn.textContent = '登录中…'; }
@@ -1611,6 +1780,7 @@ function bindAuth() {
         loggedUser = currentUser(); blocked = !!(loggedUser && loggedUser.blocked);
       } catch (err) {
         if (btn) { btn.disabled = false; btn.textContent = '登录'; }
+        if (loginSlider) loginSlider.reset();
         return setAuthMsg(err.message || '登录失败，请稍后重试');
       }
       if (btn) { btn.disabled = false; btn.textContent = '登录'; }
@@ -1627,18 +1797,15 @@ function bindAuth() {
     const target = (next && !/^#\/(login|register)/.test(next)) ? next : (isAdminUser ? '#/portal' : '#/home');
     if (location.hash === target) renderRoute(); else location.hash = target;
   });
+  const regSlider = initSliderCaptcha($('#regSlider'));
   const regForm = $('#registerForm');
   if (regForm) {
-    makeCaptcha();
-    $('#captchaCanvas').addEventListener('click', makeCaptcha);
-    $('#captchaRefresh').addEventListener('click', makeCaptcha);
     regForm.addEventListener('submit', async e => {
       e.preventDefault();
       const nickname = ($('#regNickname').value || '').trim();
       const account = ($('#regAccount').value || '').trim();
       const pw = $('#regPassword').value || '', pw2 = $('#regPassword2').value || '';
       const invite = ($('#regInvite').value || '').trim();
-      const cap = ($('#regCaptcha').value || '').trim().toUpperCase();
       if (nickname.length < 2 || nickname.length > 16) return setAuthMsg('昵称长度需为 2—16 个字符');
       if (regAccountType === 'phone') { if (!/^1[3-9]\d{9}$/.test(account)) return setAuthMsg('请输入正确的 11 位手机号'); }
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(account)) return setAuthMsg('请输入正确的邮箱地址');
@@ -1647,7 +1814,7 @@ function bindAuth() {
       if (pw !== pw2) return setAuthMsg('两次输入的密码不一致');
       if (!invite) return setAuthMsg('请填写专属邀请码，无邀请码无法完成注册');
       if (invite !== INVITE_CODE) return setAuthMsg('专属邀请码不正确，请向管理员确认后重新填写');
-      if (!cap || cap !== captchaCode) { makeCaptcha(); return setAuthMsg('人机验证码不正确，已刷新验证码，请重新输入'); }
+      if (!regSlider || !regSlider.isPassed()) return setAuthMsg('请先拖动滑块完成人机验证');
       if (!$('#regAgree').checked) return setAuthMsg('请先阅读并勾选同意《用户协议》和《隐私政策》');
       if (REMOTE) {
         const btn = $('#regSubmit'); if (btn) { btn.disabled = true; btn.textContent = '注册中…'; }
@@ -1658,7 +1825,7 @@ function bindAuth() {
           toast('注册成功，已为你自动登录', 'ok');
           if (location.hash === '#/home') renderRoute(); else location.hash = '#/home';
         } catch (err) {
-          makeCaptcha();
+          if (regSlider) regSlider.reset();
           setAuthMsg(err.message || '注册失败，请稍后重试');
         }
         if (btn) { btn.disabled = false; btn.textContent = '注册并登录'; }
@@ -2115,18 +2282,101 @@ function renderOneMath() {
 
 /* ---------- 电子课本（站内直接打开阅读） ---------- */
 function textbookHash(subjectId, kpId) { return `#/textbooks/${encodeURIComponent(subjectId)}${kpId ? '?kp=' + encodeURIComponent(kpId) : ''}`; }
+function textbookGroups(sub) {
+  const books = [], bmap = new Map();
+  sub.kps.forEach((k, i) => {
+    const book = (k.book || '同步章节').trim(), section = (k.section || k.chapter || '章节').trim();
+    if (!bmap.has(book)) { const b = { book, chapters: [], cmap: new Map(), count: 0 }; bmap.set(book, b); books.push(b); }
+    const b = bmap.get(book);
+    if (!b.cmap.has(section)) { const c = { section, kps: [] }; b.cmap.set(section, c); b.chapters.push(c); }
+    b.cmap.get(section).kps.push({ k, i }); b.count++;
+  });
+  return books;
+}
+function textbookDiffCounts(kps) {
+  const c = { '基础': 0, '中档': 0, '拔高': 0 };
+  kps.forEach(k => { if (c[k.diff] == null) c[k.diff] = 0; c[k.diff]++; });
+  return c;
+}
 function renderTextbooks() {
   const u = currentUser(); updateChrome('textbooks', u);
+  const allKps = SUBJECTS.flatMap(s => s.kps), allCounts = textbookDiffCounts(allKps);
   $('#app').innerHTML = `<div class="wrap view">
-    <div class="page-head"><div><span class="eyebrow teal">${icon('book')} 电子课本</span><h1>点开即读，不跳转任何外部页面</h1><p>按高中九科教材章节整理：每节包含教材原文摘录、要点讲解、教材例题与习题解析、易错提醒，并提供对应知识点视频直达。</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip teal">${SUBJECTS.reduce((a, s) => a + s.kps.length, 0)} 节</span><span class="chip blue">站内分页阅读</span><span class="chip orange">支持打印</span></div></div>
+    <div class="page-head"><div><span class="eyebrow teal">${icon('book')} 电子课本</span><h1>按教材章节分类，基础到拔高逐节对应</h1><p>九科课本按教材册次和章节整理：每章列出所讲内容，每节标注基础、中档、拔高，点开即可阅读教材原文、要点讲解、例题与习题。</p></div>
+      <div class="tb-head-chips"><span class="chip teal">九科 ${allKps.length} 节</span><span class="chip green">基础 ${allCounts['基础']}</span><span class="chip blue">中档 ${allCounts['中档']}</span><span class="chip orange">拔高（难） ${allCounts['拔高']}</span></div></div>
     <div class="book-grid stagger">
-      ${SUBJECTS.map(s => `<a class="liquid-card book-card" href="${textbookHash(s.id, s.kps[0]?.id)}" style="${subStyle(s)}">
-        <span class="book-cover"><b>${esc(s.short)}</b><small>共 ${s.kps.length} 节</small></span>
-        <span class="book-info"><h3>${esc(s.id)} · 电子课本</h3><p>${esc(s.tagline)}</p><span class="meta"><span class="chip">${esc(s.kps[0]?.book || '必修')}</span><span class="chip teal">原文摘录</span><span class="chip blue">例题习题讲解</span></span><span class="open">立即打开阅读 ${icon('arrow')}</span></span>
-      </a>`).join('')}
+      ${SUBJECTS.map(s => {
+        const groups = textbookGroups(s), counts = textbookDiffCounts(s.kps), chapterCount = groups.reduce((a, b) => a + b.chapters.length, 0);
+        return `<a class="liquid-card book-card textbook-card" href="#/textbooks/${encodeURIComponent(s.id)}" style="${subStyle(s)}">
+          <span class="book-cover"><b>${esc(s.short)}</b><small>${groups.length} 册 · ${chapterCount} 章</small></span>
+          <span class="book-info"><h3>${esc(s.id)} · 电子课本</h3><p>${esc(s.tagline)}</p>
+            <span class="meta"><span class="chip green">基础 ${counts['基础']}</span><span class="chip blue">中档 ${counts['中档']}</span><span class="chip orange">拔高 ${counts['拔高']}</span></span>
+            <span class="open">查看章节分类 ${icon('arrow')}</span>
+          </span>
+        </a>`;
+      }).join('')}
     </div>
   </div>`;
+}
+function renderTextbookSubject(subjectId) {
+  const u = currentUser(); updateChrome('textbooks', u);
+  const sub = SUBJECT_MAP[subjectId];
+  if (!sub) { renderNotFound('没有找到这本电子课本'); return; }
+  const groups = textbookGroups(sub), counts = textbookDiffCounts(sub.kps), chapterCount = groups.reduce((a, b) => a + b.chapters.length, 0);
+  let chapterNo = 0;
+  const subjList = SUBJECTS.map(s => `<option value="${esc(s.id)}" ${s.id === sub.id ? 'selected' : ''}>${esc(s.id)}（${s.kps.length} 节）</option>`).join('');
+  $('#app').innerHTML = `<div class="wrap view">
+    <div class="reader-toolbar glass textbook-nav">
+      <div class="rb-group"><a class="btn btn-ghost btn-sm" href="#/textbooks">${icon('back')} 书架</a><select id="subjectSwitch" aria-label="切换科目" style="height:34px;border-radius:10px;border:1px solid rgba(15,31,54,.12);background:rgba(255,255,255,.7);padding:0 9px;font:inherit;font-size:12.5px;color:var(--ink)">${subjList}</select></div>
+      <div class="rb-group"><a class="btn btn-primary btn-sm" href="${textbookHash(sub.id, sub.kps[0].id)}">${icon('book')} 从第一节开始阅读</a></div>
+    </div>
+    <div class="page-head"><div><span class="eyebrow teal">${icon('book')} ${esc(sub.id)} · 章节分类</span><h1>${esc(sub.id)}电子课本</h1><p>${esc(sub.tagline)} · 共 ${groups.length} 册 ${chapterCount} 章 ${sub.kps.length} 节，每章先列所讲内容，再按基础、中档、拔高标注每一节。</p></div>
+      <div class="tb-head-chips"><span class="chip green">基础 ${counts['基础']} 节</span><span class="chip blue">中档 ${counts['中档']} 节</span><span class="chip orange">拔高（难） ${counts['拔高']} 节</span></div></div>
+    <div class="tb-filter glass">
+      <span class="small muted">按难度筛选</span>
+      <button type="button" class="chip clickable active" data-tb-level="">全部 ${sub.kps.length}</button>
+      <button type="button" class="chip clickable green" data-tb-level="基础">基础 ${counts['基础']}</button>
+      <button type="button" class="chip clickable blue" data-tb-level="中档">中档 ${counts['中档']}</button>
+      <button type="button" class="chip clickable orange" data-tb-level="拔高">拔高（难） ${counts['拔高']}</button>
+    </div>
+    <div id="tbCatalog">
+      ${groups.map((b, bi) => `<section class="tb-book" data-tb-book>
+        <div class="tb-book-head"><div><span class="small muted">教材册次 ${bi + 1}</span><h2>${esc(b.book)}</h2></div><span class="chip">${b.chapters.length} 章 · ${b.count} 节</span></div>
+        <div class="tb-chapter-list">
+          ${b.chapters.map(ch => {
+            chapterNo++;
+            return `<section class="tb-chapter" data-tb-chapter>
+              <div class="tb-chapter-head"><div class="tb-chapter-title"><span class="tb-chapter-no">${String(chapterNo).padStart(2, '0')}</span><h3>${esc(ch.section)}</h3></div><p><b>本章讲什么：</b>${ch.kps.map(({ k }) => esc(k.title)).join('；')}</p></div>
+              <div class="tb-lessons">
+                ${ch.kps.map(({ k, i }) => `<a class="tb-lesson" data-diff="${esc(k.diff)}" href="${textbookHash(sub.id, k.id)}">
+                  <span class="tb-lesson-no">${String(i + 1).padStart(2, '0')}</span>
+                  <span class="tb-lesson-main"><b>${esc(k.title)}</b><small>${esc(String(k.quote || '').slice(0, 62))}${String(k.quote || '').length > 62 ? '…' : ''}</small></span>
+                  <span class="chip ${diffClass(k.diff)}">${esc(k.diff)}</span><span class="tb-lesson-arrow">${icon('arrow')}</span>
+                </a>`).join('')}
+              </div>
+            </section>`;
+          }).join('')}
+        </div>
+      </section>`).join('')}
+    </div>
+    <div id="tbEmpty" class="empty hidden"><b>这个难度下暂时没有章节</b><span>切换到其他难度查看。</span></div>
+  </div>`;
+  const applyLevel = level => {
+    $$('[data-tb-level]').forEach(b => b.classList.toggle('active', b.dataset.tbLevel === level));
+    let visible = 0;
+    $$('.tb-chapter').forEach(ch => {
+      let n = 0;
+      $$('.tb-lesson', ch).forEach(el => { const ok = !level || el.dataset.diff === level; el.classList.toggle('hidden', !ok); if (ok) n++; });
+      ch.classList.toggle('hidden', !n); visible += n;
+    });
+    $$('.tb-book').forEach(bk => { bk.classList.toggle('hidden', !$$('.tb-chapter', bk).some(x => !x.classList.contains('hidden'))); });
+    $('#tbEmpty').classList.toggle('hidden', visible > 0);
+  };
+  $$('[data-tb-level]').forEach(b => b.addEventListener('click', () => applyLevel(b.dataset.tbLevel)));
+  const sw = $('#subjectSwitch'); if (sw) sw.addEventListener('change', e => { location.hash = `#/textbooks/${encodeURIComponent(e.target.value)}`; });
+}
+function textbookTocHtml(sub, idx) {
+  return textbookGroups(sub).map(b => `<div class="toc-book"><div class="toc-book-title">${esc(b.book)}</div>${b.chapters.map(ch => `<div class="toc-chapter"><div class="toc-chapter-title">${esc(ch.section)}</div>${ch.kps.map(({ k, i }) => `<a class="toc-item ${i === idx ? 'active' : ''}" href="${textbookHash(sub.id, k.id)}"><span class="toc-num">${String(i + 1).padStart(2, '0')}</span><em style="font-style:normal">${esc(k.title)}</em><i class="toc-diff ${diffClass(k.diff)}" title="难度：${esc(k.diff)}">${k.diff === '拔高' ? '难' : k.diff === '基础' ? '基' : '中'}</i></a>`).join('')}</div>`).join('')}</div>`).join('');
 }
 function renderTextbookReader(subjectId, params) {
   const u = currentUser(); updateChrome('textbooks', u);
@@ -2140,11 +2390,11 @@ function renderTextbookReader(subjectId, params) {
   const subjList = SUBJECTS.map(s => `<option value="${esc(s.id)}" ${s.id === sub.id ? 'selected' : ''}>${esc(s.id)}（${s.kps.length} 节）</option>`).join('');
   $('#app').innerHTML = `<div class="wrap view">
     <div class="reader-toolbar glass">
-      <div class="rb-group"><a class="btn btn-ghost btn-sm" href="#/textbooks">${icon('back')} 书架</a><select id="readerSubject" aria-label="切换科目" style="height:34px;border-radius:10px;border:1px solid rgba(15,31,54,.12);background:rgba(255,255,255,.7);padding:0 9px;font:inherit;font-size:12.5px;color:var(--ink)">${subjList}</select><span class="chip ${diffClass(k.diff)}">${esc(k.diff)}</span><span class="chip ${stageClass(k.stage)}">${esc(k.stage)}</span></div>
+      <div class="rb-group"><a class="btn btn-ghost btn-sm" href="#/textbooks">${icon('back')} 书架</a><a class="btn btn-ghost btn-sm" href="#/textbooks/${encodeURIComponent(sub.id)}">${icon('list')} 章节分类</a><select id="readerSubject" aria-label="切换科目" style="height:34px;border-radius:10px;border:1px solid rgba(15,31,54,.12);background:rgba(255,255,255,.7);padding:0 9px;font:inherit;font-size:12.5px;color:var(--ink)">${subjList}</select><span class="chip ${diffClass(k.diff)}">${esc(k.diff)}</span><span class="chip ${stageClass(k.stage)}">${esc(k.stage)}</span></div>
       <div class="rb-group" style="flex:1;justify-content:flex-end"><div class="reader-progress" title="阅读进度"><i style="width:${pct}%"></i></div><span class="small muted" style="font-variant-numeric:tabular-nums">${idx + 1} / ${kps.length}</span><button class="btn btn-ghost btn-sm" id="readerPrint">${icon('doc')} 打印本页</button></div>
     </div>
     <div class="reader-layout">
-      <aside class="reader-toc glass"><h3>${esc(sub.id)} · 目录</h3><div class="toc-list">${kps.map((it, i) => `<a class="toc-item ${i === idx ? 'active' : ''}" href="${textbookHash(sub.id, it.id)}"><span>${String(i + 1).padStart(2, '0')}</span><em style="font-style:normal">${esc(it.title)}</em></a>`).join('')}</div></aside>
+      <aside class="reader-toc glass"><h3>${esc(sub.id)} · 章节目录</h3><div class="toc-list">${textbookTocHtml(sub, idx)}</div></aside>
       <article class="reader-paper">
         <div class="r-book">${icon('book')} 星衡电子课本 · ${esc(sub.id)} · ${esc(k.book || '')} ${esc(k.section || '')} ${k.freq ? `<span class="chip red" style="margin-left:4px">${esc(k.freq)}</span>` : ''}</div>
         <h2>${esc(k.title)}</h2>
@@ -2174,7 +2424,7 @@ function renderTextbookReader(subjectId, params) {
       </article>
     </div>
   </div>`;
-  $('#readerSubject').addEventListener('change', e => { const s = SUBJECT_MAP[e.target.value]; if (s) location.hash = textbookHash(s.id, s.kps[0].id); });
+  $('#readerSubject').addEventListener('change', e => { const s = SUBJECT_MAP[e.target.value]; if (s) location.hash = `#/textbooks/${encodeURIComponent(s.id)}`; });
   $('#readerPrint').addEventListener('click', () => window.print());
 }
 
@@ -2796,12 +3046,13 @@ function bindProfile() {
 
 /* ---------- 考试系统（仅超级管理员：试题 / 听力 / 答案 / 记录表格） ---------- */
 function examCanAccess() { const u = currentUser(); return !!(u && u.role === 'admin'); }
+const examStreamCache = {};
 function examClearAllCache() {
-  if (typeof examBlobCache === 'undefined') return;
-  Object.keys(examBlobCache).forEach(k => {
+  if (typeof examBlobCache !== 'undefined') Object.keys(examBlobCache).forEach(k => {
     try { URL.revokeObjectURL(examBlobCache[k].url); } catch (e) {}
     delete examBlobCache[k];
   });
+  Object.keys(examStreamCache).forEach(k => delete examStreamCache[k]);
 }
 const EXAM_SUBJECTS = ['英语', '语文', '数学', '物理', '化学', '生物', '政治', '历史', '地理', '学法'];
 const EXAM_KIND_META = { paper: { label: '试题', icon: 'doc' }, listening: { label: '听力', icon: 'headphones' }, answer: { label: '答案', icon: 'check' } };
@@ -2815,6 +3066,27 @@ function examClearCache(examId) {
   Object.keys(examBlobCache).forEach(k => {
     if (k.startsWith(examId + '|')) { try { URL.revokeObjectURL(examBlobCache[k].url); } catch (e) {} delete examBlobCache[k]; }
   });
+  Object.keys(examStreamCache).forEach(k => { if (k.startsWith(examId + '|')) delete examStreamCache[k]; });
+}
+// 音频/大文件走带 ticket 的直链，浏览器用 Range 边下边播，不再整包下载后再播放
+async function examStreamInfo(examId, kind) {
+  const key = examId + '|' + kind, now = Date.now();
+  if (REMOTE) {
+    const hit = examStreamCache[key];
+    if (hit && hit.expiresAt > now + 60000) return hit;
+    const data = await apiFetch('/api/exams/' + encodeURIComponent(examId) + '/file/' + kind + '/ticket', { method: 'POST' });
+    const base = ((API_CONFIG && API_CONFIG.base) || '');
+    const url = base + '/api/exams/' + encodeURIComponent(examId) + '/file/' + kind + '?ticket=' + encodeURIComponent(data.ticket);
+    const item = { url, expiresAt: now + Math.max(60, Math.min(Number(data.expiresIn) || 1200, 900)) * 1000 };
+    examStreamCache[key] = item;
+    return item;
+  }
+  const f = await fetchExamFileBlob(examId, kind);
+  return { url: f.url, blob: f.blob, expiresAt: now + 3600000 };
+}
+function examStreamCached(examId, kind) {
+  const hit = examStreamCache[examId + '|' + kind];
+  return hit && hit.expiresAt > Date.now() + 30000 ? hit.url : '';
 }
 // 云端模式：按 8MB 分段并发拉取（带登录头），再合并成 Blob。避免大音频/PDF 单次响应超过网关上限，同时保留可拖动进度与秒开体验
 async function examRangeFetch(url, headers, start, end, tries = 3) {
@@ -3154,34 +3426,52 @@ function bindExamListenings(listenings) {
     if (exam && examHasPart(exam, 'answer')) links.push(`<a class="btn btn-ghost btn-sm" href="#/exam-system/e/${encodeURIComponent(exam.id)}?tab=answer">${icon('check')} 查看答案</a>`);
     openBox.innerHTML = links.join('');
   };
+  const preloadUrl = (examId, url) => {
+    if (!url || audio.dataset.examId === examId) return;
+    if (currentPlayId && currentPlayId !== examId) return;
+    audio.src = url; audio.dataset.examId = examId; audio.preload = 'auto';
+    try { audio.load(); } catch (e) {}
+    if (status && !currentPlayId) status.textContent = '音频已预加载，点击左侧听力即可立即播放';
+  };
+  // 提前拿好播放凭证，点击时就能直接赋值音频地址并播放，避免移动端拦截
+  if (REMOTE) {
+    (listenings || []).forEach((exam, idx) => {
+      examStreamInfo(exam.id, 'listening').then(info => {
+        if (idx === 0) preloadUrl(exam.id, info.url);
+      }).catch(() => {});
+    });
+  } else if (listenings && listenings[0]) {
+    fetchExamFileBlob(listenings[0].id, 'listening').then(f => preloadUrl(listenings[0].id, f.url)).catch(() => {});
+  }
   const playOne = async (examId) => {
     const exam = examFind(examId); if (!exam || !examHasPart(exam, 'listening')) { toast('这套听力暂未上传', 'err'); return; }
     currentPlayId = examId; mark(examId);
     if (nowTitle) nowTitle.textContent = exam.title;
-    if (status) status.textContent = '正在加载听力文件…';
+    if (status) status.textContent = '正在加载音频…';
     updateOpen(exam);
-    const key = examBlobKey(examId, 'listening');
-    const cached = examBlobCache[key];
-    if (cached) {
-      if (audio.dataset.examId !== examId) { audio.src = cached.url; audio.dataset.examId = examId; audio.load(); }
-      if (status) status.textContent = '已加载，点击播放键可重新播放或拖动进度';
-      audio.play().catch(() => { if (status) status.textContent = '文件已加载，请点击播放器上的播放键开始播放'; });
+    const cachedUrl = examStreamCached(examId, 'listening');
+    if (cachedUrl) {
+      if (audio.dataset.examId !== examId) { audio.src = cachedUrl; audio.dataset.examId = examId; audio.preload = 'auto'; audio.load(); }
+      if (status) status.textContent = '正在播放：' + exam.title;
+      audio.play().catch(() => { if (status) status.textContent = '音频已就绪，请点击播放器上的播放键开始播放'; });
       return;
     }
-    // 在用户点击的同步调用栈里先“点亮”播放器，最大化移动端自动播放成功率
+    // 在用户点击的同步调用栈里先尝试播放，最大化移动端自动播放成功率
     try { audio.play().catch(() => {}); } catch (e) {}
     try {
-      const f = await fetchExamFileBlob(examId, 'listening');
+      const info = await examStreamInfo(examId, 'listening');
       if (currentPlayId !== examId || !document.body.contains(audio)) return;
-      audio.src = f.url; audio.dataset.examId = examId; audio.load();
+      audio.src = info.url; audio.dataset.examId = examId; audio.preload = 'auto'; audio.load();
       try { await audio.play(); if (status) status.textContent = '正在播放：' + exam.title; }
-      catch (e) { if (status) status.textContent = '听力已加载完成；浏览器限制自动播放时，请点击播放器上的播放键。'; }
+      catch (e) { if (status) status.textContent = '音频已缓冲，请点击播放器上的播放键开始播放'; }
     } catch (e) {
       if (currentPlayId === examId) { mark(''); if (status) status.textContent = '加载失败，请稍后重试'; }
       toast(e.message || '听力加载失败，请稍后重试', 'err');
     }
   };
   $$('[data-listen-id]').forEach(el => el.addEventListener('click', () => playOne(el.dataset.listenId)));
+  audio.addEventListener('loadedmetadata', () => { if (status && currentPlayId) status.textContent = '音频已加载，可拖动进度条'; });
+  audio.addEventListener('canplay', () => { if (status && currentPlayId && audio.paused) status.textContent = '缓冲完成，点击播放键即可开始'; });
   audio.addEventListener('playing', () => { if (status) status.textContent = '正在播放：' + (examFind(currentPlayId) || {}).title; });
   audio.addEventListener('pause', () => { if (audio.currentTime > 0 && status) status.textContent = '已暂停，点击播放键继续'; });
   audio.addEventListener('ended', () => { mark(''); if (status) status.textContent = '播放结束，可点击其他听力继续，或进入试卷详情查看试题与答案'; });
@@ -3228,6 +3518,28 @@ function bindExamDetail(e, tab, params) {
 async function loadExamViewer(e, kind) {
   const box = $('#examViewer'); if (!box) return;
   box.innerHTML = `<div class="glass exam-loading">${icon('refresh')} 正在加载${EXAM_KIND_META[kind].label}文件…</div>`;
+  const name = e[kind + 'Name'] || (EXAM_KIND_META[kind].label + '文件');
+  const mime = String(e[kind + 'Mime'] || guessExamMime(name)).toLowerCase();
+  // 听力走在线流式播放，点击后立刻开始，不再先下载整个文件
+  if (kind === 'listening' || mime.startsWith('audio/')) {
+    let info;
+    try { info = await examStreamInfo(e.id, kind); } catch (err) {
+      if (!document.body.contains(box)) return;
+      box.innerHTML = `<div class="glass exam-error"><b>听力文件加载失败</b><span>${esc(err.message || '请稍后重试')}</span><div style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" id="examRetryBtn">${icon('refresh')} 重新加载</button></div></div>`;
+      const retry = $('#examRetryBtn'); if (retry) retry.addEventListener('click', () => loadExamViewer(e, kind));
+      return;
+    }
+    if (!box.isConnected) return;
+    const url = info.url;
+    const dlUrl = url + (url.includes('?') ? '&' : '?') + 'download=1';
+    const sizeText = info.blob ? examSizeText(info.blob.size) : '在线流式播放';
+    const bar = `<div class="exam-toolbar"><div class="exam-file-meta">${icon('doc')}<div><b>${esc(name)}</b><small>${esc(examMimeLabel(mime, name))} · ${sizeText}</small></div></div><div class="exam-toolbar-actions"><button type="button" class="btn btn-ghost btn-sm" data-exam-open>${icon('external')} 新窗口打开</button><a class="btn btn-primary btn-sm" href="${esc(dlUrl)}" download>${icon('download')} 下载文件</a></div></div>`;
+    box.innerHTML = `<div class="exam-viewer-card">${bar}<div class="exam-audio-panel"><span class="exam-audio-ico">${icon('headphones')}</span><h3>${esc(e.title)}</h3><p class="small muted" style="margin:0">${esc(name)} · ${sizeText} · 边下边播，可拖动进度</p><audio id="examDetailAudio" controls autoplay preload="auto" src="${esc(url)}"></audio><p class="small muted" style="margin:0">若浏览器未自动播放，请点击上方播放键。</p></div></div>`;
+    $$('#examViewer [data-exam-open]').forEach(b => b.addEventListener('click', () => examOpenBlob(dlUrl)));
+    const audio = $('#examDetailAudio');
+    if (audio) audio.play().catch(() => {});
+    return;
+  }
   let f;
   try { f = await fetchExamFileBlob(e.id, kind); } catch (err) {
     if (!document.body.contains(box)) return;
@@ -3236,30 +3548,25 @@ async function loadExamViewer(e, kind) {
     return;
   }
   if (!box.isConnected) return;
-  const name = e[kind + 'Name'] || (EXAM_KIND_META[kind].label + '文件');
-  const mime = String(e[kind + 'Mime'] || f.blob.type || guessExamMime(name)).toLowerCase();
+  const m = String(e[kind + 'Mime'] || f.blob.type || guessExamMime(name)).toLowerCase();
   const url = f.url;
-  const bar = `<div class="exam-toolbar"><div class="exam-file-meta">${icon('doc')}<div><b>${esc(name)}</b><small>${esc(examMimeLabel(mime, name))} · ${examSizeText(f.blob.size)}</small></div></div><div class="exam-toolbar-actions"><button type="button" class="btn btn-ghost btn-sm" data-exam-open>${icon('external')} 新窗口打开</button><button type="button" class="btn btn-primary btn-sm" data-exam-download>${icon('download')} 下载文件</button></div></div>`;
+  const bar = `<div class="exam-toolbar"><div class="exam-file-meta">${icon('doc')}<div><b>${esc(name)}</b><small>${esc(examMimeLabel(m, name))} · ${examSizeText(f.blob.size)}</small></div></div><div class="exam-toolbar-actions"><button type="button" class="btn btn-ghost btn-sm" data-exam-open>${icon('external')} 新窗口打开</button><button type="button" class="btn btn-primary btn-sm" data-exam-download>${icon('download')} 下载文件</button></div></div>`;
   let bodyHtml = '';
-  if (kind === 'listening' || mime.startsWith('audio/')) {
-    bodyHtml = `<div class="exam-audio-panel"><span class="exam-audio-ico">${icon('headphones')}</span><h3>${esc(e.title)}</h3><p class="small muted" style="margin:0">${esc(name)} · ${examSizeText(f.blob.size)} · 点击播放键开始播放，可拖动进度</p><audio id="examDetailAudio" controls autoplay preload="auto" src="${url}"></audio><p class="small muted" style="margin:0">若浏览器未自动播放，请点击上方播放键。</p></div>`;
-  } else if (mime.includes('pdf')) {
+  if (m.includes('pdf')) {
     bodyHtml = `<iframe class="exam-frame" title="${esc(name)}" src="${url}#view=FitH"></iframe><p class="small muted" style="margin:0;padding:10px 16px">如果手机或浏览器内嵌预览没有显示，请点击右上角「新窗口打开」或「下载文件」。</p>`;
-  } else if (mime.startsWith('image/')) {
+  } else if (m.startsWith('image/')) {
     bodyHtml = `<div class="exam-image-wrap"><img class="exam-image" src="${url}" alt="${esc(name)}"></div>`;
-  } else if (mime.startsWith('text/')) {
+  } else if (m.startsWith('text/')) {
     let txt = '';
     try { txt = await f.blob.text(); } catch (err) { txt = ''; }
     if (!box.isConnected) return;
     bodyHtml = `<pre class="exam-text">${esc(txt || '（文本内容为空）')}</pre>`;
   } else {
-    bodyHtml = `<div class="exam-unsupported">${icon('doc')}<b>该文件格式暂不支持网页内预览</b><p class="small muted" style="margin:0 0 12px">${esc(name)}（${esc(examMimeLabel(mime, name))} · ${examSizeText(f.blob.size)}）请下载后用本地应用打开。</p><button type="button" class="btn btn-primary" data-exam-download>${icon('download')} 下载文件</button></div>`;
+    bodyHtml = `<div class="exam-unsupported">${icon('doc')}<b>该文件格式暂不支持网页内预览</b><p class="small muted" style="margin:0 0 12px">${esc(name)}（${esc(examMimeLabel(m, name))} · ${examSizeText(f.blob.size)}）请下载后用本地应用打开。</p><button type="button" class="btn btn-primary" data-exam-download>${icon('download')} 下载文件</button></div>`;
   }
   box.innerHTML = `<div class="exam-viewer-card">${bar}${bodyHtml}</div>`;
   $$('#examViewer [data-exam-open]').forEach(b => b.addEventListener('click', () => examOpenBlob(url)));
   $$('#examViewer [data-exam-download]').forEach(b => b.addEventListener('click', () => examDownloadBlob(url, name)));
-  const audio = $('#examDetailAudio');
-  if (audio) audio.play().catch(() => {});
 }
 
 /* ---------- 管理后台 ---------- */
@@ -3760,7 +4067,7 @@ function renderRoute() {
       else renderVideos(seg, params);
       break;
     case 'onemath': renderOneMath(); break;
-    case 'textbooks': if (seg[1]) renderTextbookReader(seg[1], params); else renderTextbooks(); break;
+    case 'textbooks': if (seg[1]) { if (params.get('kp')) renderTextbookReader(seg[1], params); else renderTextbookSubject(seg[1]); } else renderTextbooks(); break;
     case 'resources': renderResources(); break;
     case 'qa': renderQA(seg, params); break;
     case 'profile': renderProfile(); break;
