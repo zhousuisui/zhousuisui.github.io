@@ -1084,6 +1084,46 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
   .tb-lesson .chip{padding:4px 6px;font-size:10.5px}
 }
 
+/* ---------- 考试倒计时 / 结束提示 ---------- */
+.exam-timer-bar{position:relative;display:flex;align-items:center;gap:12px;padding:14px 18px 17px;border-radius:18px;margin:0 0 14px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 46px -34px rgba(8,24,52,.5);backdrop-filter:blur(14px);overflow:hidden}
+.exam-timer-bar.idle{color:var(--muted)}
+.exam-timer-bar.active{background:linear-gradient(135deg,rgba(255,247,235,.97),rgba(255,255,255,.9));border-color:rgba(231,133,69,.38)}
+.exam-timer-bar.ended{background:linear-gradient(135deg,rgba(255,236,236,.97),rgba(255,255,255,.92));border-color:rgba(182,49,61,.35)}
+.etb-ico{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;background:linear-gradient(140deg,#ffe3bf,#ffb4aa);color:#9a4a12}
+.exam-timer-bar.idle .etb-ico{background:linear-gradient(140deg,#eef4ff,#e4ecfb);color:#5a6b88}
+.exam-timer-bar.ended .etb-ico{background:linear-gradient(140deg,#ffd7d9,#ffc1c5);color:#a02834}
+.etb-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.etb-txt b{font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etb-txt small{font-size:11.5px;color:var(--muted)}
+.etb-time{font-size:clamp(20px,4.6vw,28px);font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#a14b12;flex:none}
+.exam-timer-bar.ended .etb-time{color:#b6313d}
+.etb-btn{flex:none}
+.etb-progress{position:absolute;left:18px;right:18px;bottom:5px;height:3px;border-radius:999px;background:rgba(15,31,54,.08);overflow:hidden}
+.etb-progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e78545,#d45b6f);transition:width .4s linear}
+.exam-timer-bar.ended .etb-progress i{background:#b6313d}
+.exam-ended-card{text-align:center;padding:10px 8px 4px}
+.exam-ended-ico{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:22px;background:linear-gradient(140deg,#ffe0bf,#ffb2a9);color:#9a4a12;margin-bottom:10px}
+.exam-ended-card h3{margin:0 0 8px;font-family:"Noto Serif SC",serif;font-size:25px;color:var(--ink)}
+.exam-ended-card p{margin:0 0 12px}
+.exam-ended-time{font-size:40px;font-weight:800;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#b6313d;margin:8px 0 4px}
+.exam-ended-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+@media (max-width:560px){
+  .exam-timer-bar{gap:8px;padding:11px 12px 15px;border-radius:15px}
+  .etb-ico{width:32px;height:32px;border-radius:11px}
+  .etb-txt b{font-size:12px}
+  .etb-txt small{display:none}
+  .etb-time{font-size:18px}
+  .etb-btn{padding:6px 8px!important;font-size:11.5px!important}
+  .etb-progress{left:12px;right:12px}
+}
+
+/* ---------- 登录日志 / 后台操作日志 ---------- */
+.status-tag.blue-soft{background:rgba(53,104,238,.1);color:#2c50b8}
+.ip-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:600;color:var(--ink);word-break:break-all}
+.log-table td{vertical-align:top}
+.log-table .log-time{white-space:nowrap;font-size:12px;color:var(--muted)}
+.log-table .log-detail{display:block;max-width:280px;word-break:break-all;line-height:1.55}
+
 </style>
 </head>
 <body>
@@ -1382,13 +1422,15 @@ function applySnapshot(snap) {
     comments: Array.isArray(snap.comments) ? snap.comments.slice() : [],
     reports: Array.isArray(snap.reports) ? snap.reports.slice() : [],
     exams: Array.isArray(snap.exams) ? snap.exams.slice() : [],
+    loginLogs: Array.isArray(snap.loginLogs) ? snap.loginLogs.slice() : [],
+    auditLogs: Array.isArray(snap.auditLogs) ? snap.auditLogs.slice() : [],
     passwordQuota: snap.passwordQuota || null,
     meta: snap.meta || {}
   };
   const me = snap.me || null;
   if (me) {
     const idx = DB.users.findIndex(x => x.uid === me.uid);
-    if (idx >= 0) DB.users[idx] = me; else DB.users.unshift(me);
+    if (idx >= 0) DB.users[idx] = Object.assign({}, DB.users[idx], me); else DB.users.unshift(me);
     sessionUid = me.uid;
   } else {
     sessionUid = '';
@@ -1580,7 +1622,7 @@ const LEGAL = {
   },
   privacy: {
     title: '隐私政策', html: `<div class="legal-text">
-      <div class="legal-meta">版本：v2.0　更新及生效日期：2026年12月23日</div>
+      <div class="legal-meta">版本：v2.1　更新及生效日期：2026年12月23日</div>
       <p>「星衡高中学习站」（统称“本站”或“我们”）重视你的个人信息与隐私保护。我们依据《中华人民共和国个人信息保护法》《中华人民共和国网络安全法》《中华人民共和国数据安全法》《中华人民共和国未成年人保护法》等法律法规，制定本隐私政策，说明我们如何收集、使用、存储、共享、保护你的信息以及你享有的权利。</p>
       <p>本政策适用于本站页面、接口及社区、考试、学习辅助等功能。第三方网站、视频平台、题库、网盘等由其独立运营，不适用本政策，请查看其自身的隐私规则。若你不同意本政策，请停止使用本站，不要注册、登录、提交实名信息或发帖评论。</p>
 
@@ -1597,6 +1639,7 @@ const LEGAL = {
       <p>7. <b>设备、日志与安全信息：</b>为保障服务安全、排查故障、防止攻击和滥用，服务器、云平台或内容分发网络可能按行业惯例自动记录访问时间、请求地址、响应状态、IP 地址、浏览器与设备类型、来源页面等网络日志。本站业务代码目前不基于上述信息进行用户画像、个性化广告推荐或自动化决策；日志按安全运维和法定要求保存。</p>
       <p>8. <b>本地存储信息：</b>本站使用浏览器 localStorage 保存登录令牌、访客随机标识、当前会话 UID，以及离线单文件模式下保存在本地的账号与社区数据；使用 sessionStorage 保存登录后跳转地址。本站当前不设置第三方广告 Cookie，也不采集人脸、指纹、声纹等生物识别信息。滑动拼图验证主要在当前页面本地完成，用于判断是否允许提交表单。</p>
       <p>9. <b>客服与申诉信息：</b>你联系管理员、提交申诉或注销申请时主动提供的姓名、账号、联系方式和说明内容，我们将用于核实身份、处理请求和留痕。</p>
+      <p>10. <b>登录 IP、归属地与后台操作日志：</b>你登录或注册时，我们会记录登录时间、账号、UID、昵称、IP 地址、根据 IP 解析的省市或区县归属地、运营商、浏览器/设备 User-Agent 以及登录结果（成功、失败或注册自动登录）；登录失败时也会记录 IP 和尝试登录的账号，用于账号安全和异常排查。超级管理员在管理后台执行用户状态调整、社区内容处理、举报处理、考试资料新建/编辑/删除/上传等操作时，我们会记录操作人、操作时间、操作类型、目标对象、请求路径、处理结果、IP 与归属地。上述日志仅超级管理员可查看，用于安全审计、故障排查、违规调查和依法配合监管，不用于广告或用户画像。</p>
 
       <h4>三、我们如何使用信息及法律依据</h4>
       <p>1. 用于提供核心功能：账号注册登录、资料展示、社区发帖评论、电子课本与视频课访问、考试资料管理、在线人数展示。</p>
@@ -1642,6 +1685,7 @@ const LEGAL = {
         <li><b>第三方与跨境风险：</b>跳转第三方平台、使用第三方 CDN/托管服务可能产生独立的日志收集、广告追踪、数据出境、服务中断或恶意链接风险，适用第三方规则。</li>
         <li><b>数据安全事件风险：</b>黑客攻击、漏洞、云服务故障、设备失窃或不可抗力可能导致数据泄露、篡改、丢失或服务中断，我们将依法采取补救措施但无法保证零风险。</li>
         <li><b>依法披露风险：</b>为配合监管、司法机关调查或处理诉讼争议，你的必要信息可能被依法提供；平台发现违法线索也可能依法报告。</li>
+        <li><b>登录 IP 与归属地记录风险：</b>登录及后台操作会记录 IP 和基于公开数据库解析的省市/区县归属地，归属地可能存在偏差或只能精确到省市；日志仅超级管理员可见，但如管理员账号被盗用或发生数据泄露，相关记录仍可能被不当查看。</li>
         <li><b>用户内容法律风险：</b>你公开或上传涉嫌侵权、违法、涉密、含他人隐私的内容，可能被删除、封禁并承担民事、行政或刑事责任。</li>
         <li><b>未成年人风险：</b>未成年人未经监护人同意使用、提交实名信息或公开个人信息，可能造成隐私泄露和监护人责任。</li>
         <li><b>本地数据丢失风险：</b>清理浏览器缓存、更换设备或离线单文件模式下清除存储，可能导致本地记录、登录态和未同步内容永久丢失。</li>
@@ -3359,6 +3403,12 @@ function examStopAudio(audio) {
 function examLoadNativeAudio(audio, e, kind, onStatus, onError, autoPlay) {
   let cancelled = false, objUrl = '';
   const setStatus = msg => { if (!cancelled && onStatus) onStatus(msg); };
+  if (e) audio.dataset.examId = e.id;
+  const timerState = examTimerRead();
+  if (timerState && timerState.ended && examCanAccess() && (location.hash || '').indexOf('#/exam-system') === 0) {
+    setStatus('考试已结束，重新开始计时后可继续播放');
+    return { stop() {} };
+  }
   const onPlaying = () => setStatus('正在播放');
   const onWaiting = () => setStatus('音频缓冲中…');
   const onReady = () => { if (audio.paused) setStatus('音频已就绪，点击播放键开始'); };
@@ -3525,11 +3575,13 @@ function examSideHtml(active, title, desc, content, actions = '') {
         <div><span class="eyebrow orange">${icon('lock')} 仅超级管理员可见</span><h1>${esc(title)}</h1><p>${desc}</p></div>
         <div class="admin-top-right">${onlinePillHtml()}<span class="admin-top-line"></span>${actions}</div>
       </div>
+      ${examTimerBarHtml()}
       ${content}
     </section>
   </div></div>`;
   const upBtn = $('#examSideUploadBtn');
   if (upBtn) upBtn.addEventListener('click', () => openExamUploadModal(''));
+  examTimerAfterRender();
 }
 function renderPortal() {
   const u = currentUser();
@@ -3703,6 +3755,190 @@ function deleteExamRecord(id) {
     examClearCache(e.id); toast('已删除该考试记录', 'ok'); renderRoute();
   }, '确认删除');
 }
+/* ---------- 考试倒计时：开始播放听力自动计 2 小时，结束后停播并提示 ---------- */
+const EXAM_DURATION_MS = 2 * 60 * 60 * 1000;
+const EXAM_TIMER_KEY = 'xh_exam_timer_v1';
+let examChimeCtx = null;
+function examTimerRead() {
+  try {
+    const raw = localStorage.getItem(EXAM_TIMER_KEY);
+    if (!raw) return null;
+    const st = JSON.parse(raw);
+    if (!st || !st.examId || !st.deadline) return null;
+    return st;
+  } catch (e) { return null; }
+}
+function examTimerWrite(st) {
+  try { localStorage.setItem(EXAM_TIMER_KEY, JSON.stringify(st)); } catch (e) {}
+}
+function examTimerClear() {
+  try { localStorage.removeItem(EXAM_TIMER_KEY); } catch (e) {}
+  try { sessionStorage.removeItem('xh_exam_end_seen'); } catch (e) {}
+  examTimerRefreshUI();
+}
+function examTimerRemaining(st) { return st ? Math.max(0, st.deadline - Date.now()) : 0; }
+function examTimerFmt(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
+}
+function examTimerTitle(st) {
+  const ex = st && st.examId ? examFind(st.examId) : null;
+  return (ex && ex.title) || (st && st.title) || '考试';
+}
+function examPrepareEndSignal() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) {
+      if (!examChimeCtx) examChimeCtx = new Ctx();
+      if (examChimeCtx.state === 'suspended') examChimeCtx.resume().catch(() => {});
+    }
+  } catch (e) {}
+  try { if ('speechSynthesis' in window) window.speechSynthesis.getVoices(); } catch (e) {}
+}
+function examPlayEndSound() {
+  try {
+    const ctx = examChimeCtx;
+    if (ctx) {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const t0 = ctx.currentTime + 0.05;
+      [880, 660, 440].forEach((freq, i) => {
+        const off = i * 0.34;
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, t0 + off);
+        gain.gain.exponentialRampToValueAtTime(0.24, t0 + off + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.32);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t0 + off); osc.stop(t0 + off + 0.36);
+      });
+    }
+  } catch (e) {}
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance('考试结束，请停止答题');
+      utter.lang = 'zh-CN'; utter.rate = 0.92; utter.volume = 1;
+      window.speechSynthesis.speak(utter);
+    }
+  } catch (e) {}
+}
+function examTimerBarHtml(st) {
+  st = st || examTimerRead();
+  if (!st) {
+    return `<div class="exam-timer-bar idle" id="examTimerBar" data-state="idle"><span class="etb-ico">${icon('calendar')}</span><div class="etb-txt"><b>考试倒计时</b><small>选择试卷并开始播放听力后，自动开始 2 小时倒计时</small></div></div>`;
+  }
+  const ended = !!st.ended;
+  return `<div class="exam-timer-bar ${ended ? 'ended' : 'active'}" id="examTimerBar" data-state="${ended ? 'ended' : 'active'}" data-exam-id="${esc(st.examId)}">
+    <span class="etb-ico">${icon('calendar')}</span>
+    <div class="etb-txt"><b>${ended ? '考试已结束' : '考试进行中'} · ${esc(examTimerTitle(st))}</b><small>${ended ? '本场考试已停止作答' : '剩余时间 · 2 小时倒计时'}</small></div>
+    <b class="etb-time" id="examTimerTime">${examTimerFmt(ended ? 0 : examTimerRemaining(st))}</b>
+    <button type="button" class="btn btn-ghost btn-sm etb-btn" data-exam-timer-reset="${ended ? 'ended' : 'active'}">${ended ? '重新开始' : '重置'}</button>
+    <div class="etb-progress"><i id="examTimerProgress" style="width:${ended ? 0 : Math.max(0, Math.min(100, examTimerRemaining(st) / EXAM_DURATION_MS * 100))}%"></i></div>
+  </div>`;
+}
+function examTimerRefreshUI(st) {
+  st = st || examTimerRead();
+  const bar = $('#examTimerBar');
+  if (!bar) return;
+  const state = !st ? 'idle' : (st.ended ? 'ended' : 'active');
+  if (bar.dataset.state !== state || (st && bar.dataset.examId !== st.examId)) {
+    bar.outerHTML = examTimerBarHtml(st);
+    return;
+  }
+  if (!st) return;
+  const remain = st.ended ? 0 : examTimerRemaining(st);
+  const timeEl = $('#examTimerTime');
+  if (timeEl) timeEl.textContent = examTimerFmt(remain);
+  const prog = $('#examTimerProgress');
+  if (prog) prog.style.width = (st.ended ? 0 : Math.max(0, Math.min(100, remain / EXAM_DURATION_MS * 100))) + '%';
+}
+function examTimerStart(examId) {
+  if (!examCanAccess() || !examId) return;
+  const cur = examTimerRead();
+  if (cur) return; // 已有考试进行中或已结束：不自动重置
+  const ex = examFind(examId); if (!ex) return;
+  const now = Date.now();
+  examTimerWrite({ examId, title: ex.title || '考试', startedAt: now, deadline: now + EXAM_DURATION_MS, ended: false, endSoundPlayed: false });
+  examPrepareEndSignal();
+  examTimerRefreshUI();
+  toast('已开始 2 小时考试计时', 'ok');
+}
+function examShowEndedModal(st) {
+  if (document.querySelector('.exam-ended-modal')) return;
+  st = st || examTimerRead();
+  const title = examTimerTitle(st);
+  openModal(`<div class="exam-ended-card exam-ended-modal">
+    <span class="exam-ended-ico">${icon('calendar')}</span>
+    <h3>考试结束</h3>
+    <p class="small muted">《${esc(title)}》的 2 小时考试时间已到，听力与考试内容已自动停止。</p>
+    <div class="exam-ended-time">00:00:00</div>
+    <div class="exam-ended-actions">
+      <button type="button" class="btn btn-primary" id="examEndedRestart">重新开始计时</button>
+      <button type="button" class="btn btn-ghost" id="examEndedBack">返回考试系统</button>
+    </div>
+  </div>`, true);
+  const restart = $('#examEndedRestart');
+  if (restart) restart.addEventListener('click', () => { examTimerReset(true); closeModal(); });
+  const back = $('#examEndedBack');
+  if (back) back.addEventListener('click', () => {
+    try { sessionStorage.setItem('xh_exam_end_seen', String(st && st.endedAt || Date.now())); } catch (e) {}
+    closeModal();
+    if (location.hash !== '#/exam-system') location.hash = '#/exam-system';
+    else renderRoute();
+  });
+}
+function examTimerMaybeShowEndedModal(st) {
+  if (!st || !st.ended) return;
+  let seen = '';
+  try { seen = sessionStorage.getItem('xh_exam_end_seen') || ''; } catch (e) {}
+  if (seen && seen === String(st.endedAt || '')) return;
+  examShowEndedModal(st);
+}
+function examTimerExpire(st) {
+  if (!st || st.ended) return;
+  st.ended = true;
+  st.endedAt = Date.now();
+  const playSound = !st.endSoundPlayed;
+  st.endSoundPlayed = true;
+  examTimerWrite(st);
+  try { window.dispatchEvent(new CustomEvent('xh-exam-timeup')); } catch (e) {}
+  document.querySelectorAll('audio').forEach(a => { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} });
+  if (playSound) examPlayEndSound();
+  examTimerRefreshUI(st);
+  if ((location.hash || '').indexOf('#/exam-system') === 0) examShowEndedModal(st);
+  else toast('本场考试时间已结束', 'err');
+}
+function examTimerReset(skipConfirm) {
+  const run = () => {
+    const prev = examTimerRead();
+    const wasEnded = !!(prev && prev.ended);
+    examTimerClear();
+    try { sessionStorage.removeItem('xh_exam_end_seen'); } catch (e) {}
+    examTimerRefreshUI();
+    toast('考试计时已重置', 'ok');
+    if (document.querySelector('.exam-ended-modal')) closeModal();
+    if (wasEnded && (location.hash || '').indexOf('#/exam-system') === 0) renderRoute();
+  };
+  if (skipConfirm) { run(); return; }
+  const st = examTimerRead();
+  if (!st) { examTimerClear(); return; }
+  openConfirm('重置考试计时', `确认清除《${esc(examTimerTitle(st))}》当前的 2 小时倒计时？清除后需要重新播放听力才会重新计时。`, run, '确认重置');
+}
+function examTimerTick() {
+  if (!examCanAccess()) return;
+  const st = examTimerRead();
+  if (!st) { examTimerRefreshUI(null); return; }
+  if (!st.ended && Date.now() >= st.deadline) { examTimerExpire(st); return; }
+  examTimerRefreshUI(st);
+  if (st.ended && (location.hash || '').indexOf('#/exam-system') === 0) examTimerMaybeShowEndedModal(st);
+}
+function examTimerAfterRender() {
+  const st = examTimerRead();
+  if (st && !st.ended && Date.now() >= st.deadline) { examTimerExpire(st); return; }
+  examTimerRefreshUI(st);
+  if (st && st.ended) examTimerMaybeShowEndedModal(st);
+}
 function bindExamListenings(listenings) {
   const audio = $('#listenAudio'); if (!audio) return;
   const status = $('#listenStatus'), nowTitle = $('#listenNowTitle'), openBox = $('#listenOpen');
@@ -3747,6 +3983,14 @@ function bindExamListenings(listenings) {
   }));
   audio.addEventListener('pause', () => { if (status && audio.currentTime > 0 && !audio.ended) status.textContent = '已暂停，点击播放键继续'; });
   audio.addEventListener('ended', () => { mark(''); if (status) status.textContent = '播放结束，可点击其他听力继续，或进入试卷详情查看试题与答案'; });
+  const onExamTimeUp = () => {
+    if (audioPlayer) { try { audioPlayer.stop(); } catch (e) {} audioPlayer = null; }
+    preparedId = '';
+    try { audio.pause(); } catch (e) {}
+    mark('');
+    if (status) status.textContent = '考试时间已结束，停止播放';
+  };
+  window.addEventListener('xh-exam-timeup', onExamTimeUp, { once: true });
   // 进入考试系统就预加载第一套听力，点开即可播放
   const first = (listenings || []).map(x => examFind(x.id || x)).find(Boolean);
   if (first) {
@@ -3800,6 +4044,7 @@ function bindExamDetail(e, tab, params) {
 async function loadExamViewer(e, kind) {
   const box = $('#examViewer'); if (!box) return;
   if (box._audioPlayer) { try { box._audioPlayer.stop(); } catch (err) {} box._audioPlayer = null; }
+  if (box._timeupHandler) { window.removeEventListener('xh-exam-timeup', box._timeupHandler); box._timeupHandler = null; }
   box.innerHTML = `<div class="glass exam-loading">${icon('refresh')} 正在加载${EXAM_KIND_META[kind].label}文件…</div>`;
   const name = e[kind + 'Name'] || (EXAM_KIND_META[kind].label + '文件');
   const mime = String(e[kind + 'Mime'] || guessExamMime(name)).toLowerCase();
@@ -3820,6 +4065,11 @@ async function loadExamViewer(e, kind) {
     $$('#examViewer [data-exam-open]').forEach(b => b.addEventListener('click', openAudio));
     $$('#examViewer [data-exam-download]').forEach(b => b.addEventListener('click', dlAudio));
     if (audio) {
+      box._timeupHandler = () => {
+        if (st) st.textContent = '考试时间已结束，停止播放';
+        try { audio.pause(); } catch (err) {}
+      };
+      window.addEventListener('xh-exam-timeup', box._timeupHandler, { once: true });
       box._audioPlayer = examLoadNativeAudio(audio, e, kind, msg => { if (st) st.textContent = msg; }, err => {
         if (st) st.textContent = err.message || '音频加载失败，请稍后重试'; toast(err.message || '音频加载失败', 'err');
       }, true);
@@ -3860,7 +4110,7 @@ function adminShellHtml(active, title, desc, content, actions = '') {
   document.body.className = 'mode-admin';
   $('#siteHeader').innerHTML = ''; $('#mobileDock').innerHTML = '';
   const pending = DB.reports.filter(r => r.status === 'pending').length;
-  const links = [['dashboard', '#/admin', '后台总览', 'chart'], ['users', '#/admin/users', '用户管理', 'users'], ['community', '#/admin/community', '社区内容', 'chat'], ['reports', '#/admin/reports', '举报处理', 'flag']];
+  const links = [['dashboard', '#/admin', '后台总览', 'chart'], ['users', '#/admin/users', '用户管理', 'users'], ['community', '#/admin/community', '社区内容', 'chat'], ['reports', '#/admin/reports', '举报处理', 'flag'], ['logs', '#/admin/logs', '登录与日志', 'list']];
   $('#app').innerHTML = `<div class="wrap view"><div class="admin-shell">
     <aside class="admin-side glass">
       <div class="a-brand"><span class="brand-mark">衡</span><div><b>星衡管理后台</b><small>ADMIN CONSOLE</small></div></div>
@@ -3876,10 +4126,11 @@ function adminShellHtml(active, title, desc, content, actions = '') {
 function userStatusTag(u) { if (u.banned) return '<span class="status-tag danger">已封禁</span>'; if (u.blocked) return '<span class="status-tag warn">限制发言（拉黑）</span>'; return '<span class="status-tag ok">正常</span>'; }
 function reportStatusTag(r) { return r.status === 'pending' ? '<span class="status-tag warn">待处理</span>' : r.status === 'resolved' ? '<span class="status-tag ok">已处理</span>' : '<span class="status-tag gray">已忽略</span>'; }
 function renderAdmin(seg, params) {
-  const sub = ['users', 'community', 'reports'].includes(seg[1]) ? seg[1] : 'dashboard';
+  const sub = ['users', 'community', 'reports', 'logs'].includes(seg[1]) ? seg[1] : 'dashboard';
   if (sub === 'dashboard') renderAdminDashboard();
   else if (sub === 'users') renderAdminUsers();
   else if (sub === 'community') renderAdminCommunity(params);
+  else if (sub === 'logs') renderAdminLogs(params);
   else renderAdminReports(params);
 }
 function renderAdminDashboard() {
@@ -3923,11 +4174,12 @@ function renderAdminUsers() {
   const users = DB.users.slice().sort((a, b) => b.createdAt - a.createdAt);
   const content = `<div class="glass a-panel">
     <div class="a-panel-head"><h3>全量用户（${users.length}）</h3><div class="search-box" style="max-width:260px;min-width:200px">${icon('search')}<input id="adminUserSearch" placeholder="搜索昵称、UID、手机号或邮箱…"></div></div>
-    <div class="a-table-wrap"><table class="a-table"><thead><tr><th>用户</th><th>联系方式</th><th>实名 / 角色</th><th>账号状态</th><th>注册时间</th><th>操作</th></tr></thead><tbody id="adminUserBody">
-      ${users.map(u => `<tr data-user-row data-search="${esc((u.nickname + ' ' + u.uid + ' ' + (u.phone || '') + ' ' + (u.email || '')).toLowerCase())}">
+    <div class="a-table-wrap"><table class="a-table"><thead><tr><th>用户</th><th>联系方式</th><th>实名 / 角色</th><th>最近登录 IP / 归属地</th><th>账号状态</th><th>注册时间</th><th>操作</th></tr></thead><tbody id="adminUserBody">
+      ${users.map(u => `<tr data-user-row data-search="${esc((u.nickname + ' ' + u.uid + ' ' + (u.phone || '') + ' ' + (u.email || '') + ' ' + (u.lastLoginIp || '') + ' ' + (u.lastLoginLocation || '') + ' ' + (u.lastLoginIsp || '')).toLowerCase())}">
         <td><div class="a-user">${avatarHtml(u)}<div><b>${esc(u.nickname)}${u.uid === me.uid ? ' <span class="chip teal" style="padding:1px 6px;font-size:10px">当前账号</span>' : ''}</b><small>UID ${esc(u.uid)}</small></div></div></td>
         <td><div>${u.phone ? esc(u.phone) : '—'}</div><small class="muted">${esc(u.email || '')}</small></td>
         <td><div>${u.verified ? '<span class="status-tag ok">已实名</span>' : '<span class="status-tag gray">未实名</span>'}</div><small class="muted">${esc(u.realName || '—')} · ${u.role === 'admin' ? '超级管理员' : '普通用户'}</small></td>
+        <td>${u.lastLoginIp ? `<div class="ip-mono">${esc(u.lastLoginIp)}</div><small class="muted">${esc(u.lastLoginLocation || '未知')}${u.lastLoginIsp ? ' · ' + esc(u.lastLoginIsp) : ''}</small><small class="muted" style="display:block">${u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : ''}</small>` : '<span class="small muted">暂无登录记录</span>'}</td>
         <td>${userStatusTag(u)}</td>
         <td>${fmtDate(u.createdAt)}</td>
         <td><div class="a-actions"><button class="btn btn-ghost btn-sm" data-user-act="block" data-uid="${esc(u.uid)}" ${u.role === 'admin' ? 'disabled title="管理员账号不可操作"' : ''}>${u.blocked ? '解除拉黑' : '拉黑'}</button><button class="btn btn-danger btn-sm" data-user-act="ban" data-uid="${esc(u.uid)}" ${u.role === 'admin' ? 'disabled title="管理员账号不可操作"' : ''}>${u.banned ? '解除封禁' : '封禁'}</button></div></td>
@@ -3944,6 +4196,70 @@ function renderAdminUsers() {
     $('#adminUserEmpty').classList.toggle('hidden', n !== 0);
   });
   $$('[data-user-act]').forEach(b => b.addEventListener('click', () => adminUserAction(b.dataset.uid, b.dataset.userAct)));
+}
+function loginDeviceLabel(ua) {
+  const s = String(ua || ''); if (!s) return '—';
+  let os = '';
+  if (/iPhone|iPad|iPod/i.test(s)) os = 'iOS';
+  else if (/Android/i.test(s)) os = 'Android';
+  else if (/Windows/i.test(s)) os = 'Windows';
+  else if (/Macintosh|Mac OS X/i.test(s)) os = 'macOS';
+  else if (/Linux/i.test(s)) os = 'Linux';
+  let br = '';
+  if (/MicroMessenger/i.test(s)) br = '微信内置浏览器';
+  else if (/Edg\//i.test(s)) br = 'Edge';
+  else if (/Chrome\//i.test(s)) br = 'Chrome';
+  else if (/Firefox\//i.test(s)) br = 'Firefox';
+  else if (/Safari\//i.test(s)) br = 'Safari';
+  return [os, br].filter(Boolean).join(' · ') || s.slice(0, 28);
+}
+function loginStatusTag(s) {
+  if (s === 'register') return '<span class="status-tag ok">注册并登录</span>';
+  if (s === 'success') return '<span class="status-tag ok">登录成功</span>';
+  return '<span class="status-tag danger">登录失败</span>';
+}
+function renderAdminLogs(params) {
+  const tab = params.get('tab') === 'audit' ? 'audit' : 'login';
+  const loginLogs = (DB.loginLogs || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+  const auditLogs = (DB.auditLogs || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+  const tabStyle = active => `padding:7px 13px;border-radius:10px;font-size:12.5px;font-weight:600;color:${active ? 'var(--ink)' : 'var(--muted)'};background:${active ? '#fff' : 'transparent'};box-shadow:${active ? '0 6px 14px -10px rgba(15,31,54,.35)' : 'none'}`;
+  let panel = '';
+  if (tab === 'login') {
+    panel = loginLogs.length ? `<div class="a-table-wrap"><table class="a-table log-table">
+      <thead><tr><th>时间</th><th>用户</th><th>登录账号</th><th>IP 地址</th><th>归属地</th><th>运营商</th><th>结果</th><th>设备</th></tr></thead>
+      <tbody>${loginLogs.map(l => `<tr>
+        <td class="log-time">${fmtDateTime(l.createdAt)}</td>
+        <td>${l.uid ? `<div><b>${esc(l.nickname || '—')}</b></div><small class="muted">UID ${esc(l.uid)}</small>` : '<span class="small muted">未匹配到账号</span>'}</td>
+        <td>${esc(l.account || '—')}</td>
+        <td><span class="ip-mono">${esc(l.ip || '未知')}</span></td>
+        <td>${esc(l.location || '未知')}</td>
+        <td>${esc(l.isp || '—')}</td>
+        <td>${loginStatusTag(l.status)}</td>
+        <td><small class="muted">${esc(loginDeviceLabel(l.userAgent))}</small></td>
+      </tr>`).join('')}</tbody>
+    </table></div>` : `<div class="empty" style="padding:28px"><b>暂无登录日志</b><span>用户登录、注册或登录失败后，会自动记录时间、IP 地址和归属地。</span></div>`;
+  } else {
+    panel = auditLogs.length ? `<div class="a-table-wrap"><table class="a-table log-table">
+      <thead><tr><th>时间</th><th>操作人</th><th>操作类型</th><th>目标</th><th>请求详情</th><th>IP / 归属地</th></tr></thead>
+      <tbody>${auditLogs.map(a => `<tr>
+        <td class="log-time">${fmtDateTime(a.createdAt)}</td>
+        <td><div>${esc(a.operatorName || '超级管理员')}</div><small class="muted">UID ${esc(a.operatorUid || '—')}</small></td>
+        <td><span class="status-tag blue-soft">${esc(a.action || '后台操作')}</span></td>
+        <td>${esc(a.target || '—')}</td>
+        <td><small class="muted log-detail">${esc(a.detail || '—')}</small></td>
+        <td><span class="ip-mono">${esc(a.ip || '—')}</span><small class="muted" style="display:block">${esc(a.location || '')}</small></td>
+      </tr>`).join('')}</tbody>
+    </table></div>` : `<div class="empty" style="padding:28px"><b>暂无后台操作日志</b><span>超级管理员在后台进行用户管理、内容处理、举报处理和考试资料管理时，会自动记录操作日志。</span></div>`;
+  }
+  const content = `<div class="glass a-panel" style="padding:20px">
+    <div class="a-panel-head"><div class="a-tabs">
+      <a href="#/admin/logs" style="${tabStyle(tab === 'login')}">登录日志（${loginLogs.length}）</a>
+      <a href="#/admin/logs?tab=audit" style="${tabStyle(tab === 'audit')}">后台操作日志（${auditLogs.length}）</a>
+    </div><span class="small muted">仅超级管理员可见</span></div>
+    ${panel}
+    <p class="read-only-note">说明：登录日志记录最近 300 条登录、注册和失败记录，包含 IP、IP 归属地（公开数据库解析，可能到省市或区县，仅供参考）、运营商与设备类型；后台操作日志记录最近 200 条管理员后台操作，用于安全审计和故障排查。</p>
+  </div>`;
+  adminShellHtml('logs', '登录与日志', '查看每个用户的登录 IP、IP 归属地（省市/区县）、登录设备，以及管理后台的操作日志。', content);
 }
 function adminUserAction(uidVal, act) {
   const me = currentUser(); const target = userByUid(uidVal);
@@ -4363,6 +4679,7 @@ function renderRoute() {
 }
 async function handleLogout() {
   try { examClearAllCache(); } catch (e) {}
+  try { examTimerClear(); } catch (e) {}
   if (REMOTE) {
     try { await presenceLeave(); } catch (e) {}
     try { await apiFetch('/api/logout', { method: 'POST' }); } catch (e) {}
@@ -4382,20 +4699,36 @@ async function init() {
     try { sessionUid = localStorage.getItem(SESSION_KEY) || ''; } catch (e) { sessionUid = ''; }
   }
   renderFooter();
+  document.addEventListener('play', e => {
+    const a = e.target;
+    if (!a || a.tagName !== 'AUDIO') return;
+    const examId = a.dataset.examId || '';
+    if (!examId || !examCanAccess()) return;
+    const st = examTimerRead();
+    if (st && st.ended) {
+      try { a.pause(); } catch (err) {}
+      examShowEndedModal(st);
+      return;
+    }
+    examTimerStart(examId);
+  }, true);
   document.addEventListener('click', e => {
+    const timerBtn = e.target.closest('[data-exam-timer-reset]');
+    if (timerBtn) { e.preventDefault(); examTimerReset(timerBtn.dataset.examTimerReset === 'ended'); return; }
     const lo = e.target.closest('[data-logout]');
     if (lo) { e.preventDefault(); handleLogout(); return; }
     const legal = e.target.closest('[data-legal]');
     if (legal) { e.preventDefault(); openLegal(legal.dataset.legal); return; }
     const close = e.target.closest('[data-close-modal]');
     if (close) { e.preventDefault(); closeModal(); return; }
-    if (e.target.matches && e.target.matches('[data-backdrop]')) closeModal();
+    if (e.target.matches && e.target.matches('[data-backdrop]') && !document.querySelector('.exam-ended-modal')) closeModal();
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if ($('#modalRoot').innerHTML) closeModal(); if ($('#aiDrawer').classList.contains('open')) closeAI(); }
+    if (e.key === 'Escape') { if ($('#modalRoot').innerHTML && !document.querySelector('.exam-ended-modal')) closeModal(); if ($('#aiDrawer').classList.contains('open')) closeAI(); }
   });
   window.addEventListener('hashchange', renderRoute);
   window.addEventListener('storage', e => {
+    if (e.key === EXAM_TIMER_KEY) { examTimerTick(); return; }
     if (REMOTE) {
       if (e.key === TOKEN_KEY) {
         authToken = loadAuthToken();
@@ -4417,7 +4750,8 @@ async function init() {
     try { await refreshRemote(); renderRoute(); } catch (e) {}
   };
   window.addEventListener('focus', refreshOnFocus);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshOnFocus(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { refreshOnFocus(); try { examTimerTick(); } catch (e) {} } });
+  setInterval(() => { try { examTimerTick(); } catch (e) {} }, 500);
   if (REMOTE) {
     const app = $('#app');
     app.innerHTML = `<div class="wrap view"><div class="empty glass" style="margin-top:36px;padding:48px 20px"><b>正在连接云端…</b><span>正在同步账号与社区数据，请稍候</span></div></div>`;
