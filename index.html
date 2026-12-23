@@ -1431,8 +1431,12 @@ async function apiFetch(path, opts = {}) {
   let data = {};
   try { data = await res.json(); } catch (e) {}
   if (!res.ok) {
-    const err = new Error(data.error || ('请求失败（' + res.status + '）'));
-    err.status = res.status; throw err;
+    const raw = data && data.error;
+    const code = raw && typeof raw === 'object' ? raw.code : '';
+    let msg = typeof raw === 'string' ? raw : (raw && typeof raw === 'object' ? (raw.message || raw.code) : '');
+    if (code === 'QUOTA_EXCEEDED') msg = '云端服务计算额度已用完，将在 12 月 28 日 08:00 自动恢复，请届时再试';
+    const err = new Error(msg || ('请求失败（' + res.status + '）'));
+    err.status = res.status; err.code = code; throw err;
   }
   return data;
 }
