@@ -1,0 +1,22 @@
+name: Cleanup temp files
+
+on:
+  push:
+    paths:
+      - '.github/workflows/cleanup.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove debug files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -f pages-debug.log pages-status.json pages-build.json .github/workflows/pages-config.yml .github/workflows/cleanup.yml || true
+          git commit -m 'Remove temporary Pages debug files' || true
+          git push || true
