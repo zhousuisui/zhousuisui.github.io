@@ -17,7 +17,7 @@ jobs:
 
       - name: Download API-enabled 星衡 build
         run: |
-          curl -fsSL --retry 5 --max-time 180 -o index.html https://aka.doubaocdn.com/s/BHiakoK697
+          curl -fsSL --retry 5 --max-time 180 -o index.html https://aka.doubaocdn.com/s/mGW3Zw5If5
           ls -lh index.html
           test $(wc -c < index.html) -gt 500000
           grep -q 'function hidePlatformWatermark' index.html
@@ -33,6 +33,7 @@ jobs:
           grep -q '考试成绩单' index.html
           grep -q 'data-admin-revoke-all' index.html
           grep -q '一键下线全部用户' index.html
+          grep -q '云端服务计算额度已用完' index.html
           ! grep -q '冀ICP备' index.html
 
       - name: Commit site
@@ -40,5 +41,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html .nojekyll CNAME
-          git diff --cached --quiet || git commit -m 'Sync 星衡 build with one-click logout'
+          git diff --cached --quiet || git commit -m 'Sync 星衡 build with friendly quota message'
           git push
