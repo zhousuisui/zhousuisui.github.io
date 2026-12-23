@@ -1391,6 +1391,7 @@ async function presenceHeartbeat() {
   presenceBusy = true;
   try {
     const data = await apiFetch('/api/presence/heartbeat', { method: 'POST', body: { clientId: getGuestId() } });
+    if (data && data.loggedOut && authToken) { await forceLogoutLocal('你已被管理员下线，请重新登录'); return; }
     applyOnlineState(data);
   } catch (e) {} finally { presenceBusy = false; }
 }
@@ -4221,7 +4222,7 @@ function adminShellHtml(active, title, desc, content, actions = '') {
       <div class="a-side-foot"><a class="btn btn-ghost btn-sm" href="#/exam-system">${icon('doc')} 进入考试系统</a><a class="btn btn-ghost btn-sm" href="#/portal">${icon('grid')} 返回双入口</a><a class="btn btn-ghost btn-sm" href="#/home">${icon('home')} 返回用户端</a><a class="btn btn-ghost btn-sm" href="#/profile">${icon('user')} 个人中心</a><button class="btn btn-ghost btn-sm" data-logout>${icon('logout')} 退出登录</button></div>
     </aside>
     <section class="admin-main">
-      <div class="admin-top"><div><span class="eyebrow">${icon('shield')} 管理后台</span><h1>${esc(title)}</h1><p>${desc}</p></div><div class="admin-top-right">${onlinePillHtml()}<span class="admin-top-line"></span>${actions}</div></div>
+      <div class="admin-top"><div><span class="eyebrow">${icon('shield')} 管理后台</span><h1>${esc(title)}</h1><p>${desc}</p></div><div class="admin-top-right">${onlinePillHtml()}<span class="admin-top-line"></span>${actions}<button class="btn btn-danger btn-sm" type="button" data-admin-revoke-all title="强制所有已登录用户下线">${icon('logout')} 一键下线</button></div></div>
       ${content}
     </section>
   </div></div>`;
@@ -4363,6 +4364,18 @@ function renderAdminLogs(params) {
     <p class="read-only-note">说明：登录日志记录最近 300 条登录、注册和失败记录，包含 IP、IP 归属地（公开数据库解析，可能到省市或区县，仅供参考）、运营商与设备类型；后台操作日志记录最近 200 条管理员后台操作，用于安全审计和故障排查。</p>
   </div>`;
   adminShellHtml('logs', '登录与日志', '查看每个用户的登录 IP、IP 归属地（省市/区县）、登录设备，以及管理后台的操作日志。', content);
+}
+function adminRevokeAllSessions() {
+  openConfirm('一键下线全部用户', '确认强制下线所有已登录用户？<br><b>包括当前管理员账号在内的登录会话都会立即失效</b>，所有用户需要重新输入账号密码登录。', async () => {
+    if (REMOTE) {
+      const r = await remoteMutate('/api/admin/sessions/revoke-all', 'POST', {});
+      if (!r.ok) return;
+      const users = r.data && typeof r.data.users === 'number' ? r.data.users : null;
+      await forceLogoutLocal(users != null ? `已下线全部用户（${users} 名），请重新登录` : '已将全部用户下线，请重新登录', 'ok');
+      return;
+    }
+    setSession(null); toast('已将全部用户下线，请重新登录', 'ok'); location.hash = '#/login';
+  }, '确认全部下线');
 }
 function adminUserAction(uidVal, act) {
   const me = currentUser(); const target = userByUid(uidVal);
@@ -4781,6 +4794,24 @@ function renderRoute() {
   }
   window.scrollTo(0, 0);
 }
+let loggingOutLocal = false;
+async function forceLogoutLocal(message = '你已下线，请重新登录', type = 'err') {
+  if (loggingOutLocal) return;
+  loggingOutLocal = true;
+  try {
+    try { examClearAllCache(); } catch (e) {}
+    try { examTimerClear(); } catch (e) {}
+    setAuthToken(null);
+    setSession(null);
+    sessionStorage.removeItem('xh_next');
+    if (REMOTE) {
+      try { await refreshRemote(); } catch (e) {}
+      presenceHeartbeat();
+    }
+    if (message) toast(message, type);
+    if (location.hash === '#/login') renderRoute(); else location.hash = '#/login';
+  } finally { loggingOutLocal = false; }
+}
 async function handleLogout() {
   try { examClearAllCache(); } catch (e) {}
   try { examTimerClear(); } catch (e) {}
@@ -4819,6 +4850,8 @@ async function init() {
   document.addEventListener('click', e => {
     const timerBtn = e.target.closest('[data-exam-timer-reset]');
     if (timerBtn) { e.preventDefault(); examTimerReset(timerBtn.dataset.examTimerReset === 'ended'); return; }
+    const revokeAll = e.target.closest('[data-admin-revoke-all]');
+    if (revokeAll) { e.preventDefault(); adminRevokeAllSessions(); return; }
     const lo = e.target.closest('[data-logout]');
     if (lo) { e.preventDefault(); handleLogout(); return; }
     const legal = e.target.closest('[data-legal]');
