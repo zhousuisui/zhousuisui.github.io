@@ -1050,7 +1050,10 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
 .tb-chapter-title h3{margin:0;font-size:16px;line-height:1.35}
 .tb-chapter-head p{margin:0;font-size:12.5px;line-height:1.75;color:var(--muted)}
 .tb-chapter-head p b{color:var(--ink2);font-weight:600}
-.tb-lessons{display:flex;flex-direction:column;gap:7px}
+.tb-lessons{display:flex;flex-direction:column;gap:11px}
+.tb-tier-group{display:flex;flex-direction:column;gap:7px}
+.tb-tier-head{display:flex;align-items:center;gap:7px;padding:0 2px}
+.tb-tier-head small{font-size:11px;color:var(--muted)}
 .tb-lesson{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.72);border:1px solid rgba(15,31,54,.06);color:var(--ink);transition:.18s}
 .tb-lesson:hover{transform:translateX(3px);border-color:rgba(53,104,238,.22);background:#fff;color:var(--ink)}
 .tb-lesson-no{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;width:22px}
@@ -2283,7 +2286,7 @@ function renderOneMath() {
 /* ---------- 电子课本（站内直接打开阅读） ---------- */
 function textbookHash(subjectId, kpId) { return `#/textbooks/${encodeURIComponent(subjectId)}${kpId ? '?kp=' + encodeURIComponent(kpId) : ''}`; }
 function textbookGroups(sub) {
-  const books = [], bmap = new Map();
+  const books = [], bmap = new Map(), diffOrder = { '基础': 0, '中档': 1, '拔高': 2 };
   sub.kps.forEach((k, i) => {
     const book = (k.book || '同步章节').trim(), section = (k.section || k.chapter || '章节').trim();
     if (!bmap.has(book)) { const b = { book, chapters: [], cmap: new Map(), count: 0 }; bmap.set(book, b); books.push(b); }
@@ -2291,7 +2294,13 @@ function textbookGroups(sub) {
     if (!b.cmap.has(section)) { const c = { section, kps: [] }; b.cmap.set(section, c); b.chapters.push(c); }
     b.cmap.get(section).kps.push({ k, i }); b.count++;
   });
+  books.forEach(b => b.chapters.forEach(ch => ch.kps.sort((a, b) => (diffOrder[a.k.diff] ?? 9) - (diffOrder[b.k.diff] ?? 9) || a.i - b.i)));
   return books;
+}
+function textbookFlat(sub) {
+  const out = [];
+  textbookGroups(sub).forEach(b => b.chapters.forEach(ch => ch.kps.forEach(({ k }) => out.push(k))));
+  return out;
 }
 function textbookDiffCounts(kps) {
   const c = { '基础': 0, '中档': 0, '拔高': 0 };
@@ -2323,14 +2332,14 @@ function renderTextbookSubject(subjectId) {
   const sub = SUBJECT_MAP[subjectId];
   if (!sub) { renderNotFound('没有找到这本电子课本'); return; }
   const groups = textbookGroups(sub), counts = textbookDiffCounts(sub.kps), chapterCount = groups.reduce((a, b) => a + b.chapters.length, 0);
-  let chapterNo = 0;
+  let chapterNo = 0, lessonSeq = 0;
   const subjList = SUBJECTS.map(s => `<option value="${esc(s.id)}" ${s.id === sub.id ? 'selected' : ''}>${esc(s.id)}（${s.kps.length} 节）</option>`).join('');
   $('#app').innerHTML = `<div class="wrap view">
     <div class="reader-toolbar glass textbook-nav">
       <div class="rb-group"><a class="btn btn-ghost btn-sm" href="#/textbooks">${icon('back')} 书架</a><select id="subjectSwitch" aria-label="切换科目" style="height:34px;border-radius:10px;border:1px solid rgba(15,31,54,.12);background:rgba(255,255,255,.7);padding:0 9px;font:inherit;font-size:12.5px;color:var(--ink)">${subjList}</select></div>
-      <div class="rb-group"><a class="btn btn-primary btn-sm" href="${textbookHash(sub.id, sub.kps[0].id)}">${icon('book')} 从第一节开始阅读</a></div>
+      <div class="rb-group"><a class="btn btn-primary btn-sm" href="${textbookHash(sub.id, textbookFlat(sub)[0].id)}">${icon('book')} 从第一节开始阅读</a></div>
     </div>
-    <div class="page-head"><div><span class="eyebrow teal">${icon('book')} ${esc(sub.id)} · 章节分类</span><h1>${esc(sub.id)}电子课本</h1><p>${esc(sub.tagline)} · 共 ${groups.length} 册 ${chapterCount} 章 ${sub.kps.length} 节，每章先列所讲内容，再按基础、中档、拔高标注每一节。</p></div>
+    <div class="page-head"><div><span class="eyebrow teal">${icon('book')} ${esc(sub.id)} · 章节分类</span><h1>${esc(sub.id)}电子课本</h1><p>${esc(sub.tagline)} · 共 ${groups.length} 册 ${chapterCount} 章 ${sub.kps.length} 节，每章先列所讲内容，再按基础、中档、拔高（难）逐节分类。</p></div>
       <div class="tb-head-chips"><span class="chip green">基础 ${counts['基础']} 节</span><span class="chip blue">中档 ${counts['中档']} 节</span><span class="chip orange">拔高（难） ${counts['拔高']} 节</span></div></div>
     <div class="tb-filter glass">
       <span class="small muted">按难度筛选</span>
@@ -2345,14 +2354,18 @@ function renderTextbookSubject(subjectId) {
         <div class="tb-chapter-list">
           ${b.chapters.map(ch => {
             chapterNo++;
+            const tiers = ['基础', '中档', '拔高'].map(level => ({ level, items: ch.kps.filter(({ k }) => k.diff === level) })).filter(t => t.items.length);
             return `<section class="tb-chapter" data-tb-chapter>
               <div class="tb-chapter-head"><div class="tb-chapter-title"><span class="tb-chapter-no">${String(chapterNo).padStart(2, '0')}</span><h3>${esc(ch.section)}</h3></div><p><b>本章讲什么：</b>${ch.kps.map(({ k }) => esc(k.title)).join('；')}</p></div>
               <div class="tb-lessons">
-                ${ch.kps.map(({ k, i }) => `<a class="tb-lesson" data-diff="${esc(k.diff)}" href="${textbookHash(sub.id, k.id)}">
-                  <span class="tb-lesson-no">${String(i + 1).padStart(2, '0')}</span>
-                  <span class="tb-lesson-main"><b>${esc(k.title)}</b><small>${esc(String(k.quote || '').slice(0, 62))}${String(k.quote || '').length > 62 ? '…' : ''}</small></span>
-                  <span class="chip ${diffClass(k.diff)}">${esc(k.diff)}</span><span class="tb-lesson-arrow">${icon('arrow')}</span>
-                </a>`).join('')}
+                ${tiers.map(t => `<div class="tb-tier-group" data-tb-tier="${esc(t.level)}">
+                  <div class="tb-tier-head"><span class="chip ${diffClass(t.level)}">${t.level === '拔高' ? '难 · 拔高' : t.level}</span><small>${t.items.length} 节</small></div>
+                  ${t.items.map(({ k }) => { lessonSeq++; return `<a class="tb-lesson" data-diff="${esc(k.diff)}" href="${textbookHash(sub.id, k.id)}">
+                    <span class="tb-lesson-no">${String(lessonSeq).padStart(2, '0')}</span>
+                    <span class="tb-lesson-main"><b>${esc(k.title)}</b><small>${esc(String(k.quote || '').slice(0, 62))}${String(k.quote || '').length > 62 ? '…' : ''}</small></span>
+                    <span class="chip ${diffClass(k.diff)}">${esc(k.diff)}</span><span class="tb-lesson-arrow">${icon('arrow')}</span>
+                  </a>`; }).join('')}
+                </div>`).join('')}
               </div>
             </section>`;
           }).join('')}
@@ -2367,6 +2380,7 @@ function renderTextbookSubject(subjectId) {
     $$('.tb-chapter').forEach(ch => {
       let n = 0;
       $$('.tb-lesson', ch).forEach(el => { const ok = !level || el.dataset.diff === level; el.classList.toggle('hidden', !ok); if (ok) n++; });
+      $$('.tb-tier-group', ch).forEach(g => g.classList.toggle('hidden', !$$('.tb-lesson', g).some(x => !x.classList.contains('hidden'))));
       ch.classList.toggle('hidden', !n); visible += n;
     });
     $$('.tb-book').forEach(bk => { bk.classList.toggle('hidden', !$$('.tb-chapter', bk).some(x => !x.classList.contains('hidden'))); });
@@ -2375,14 +2389,15 @@ function renderTextbookSubject(subjectId) {
   $$('[data-tb-level]').forEach(b => b.addEventListener('click', () => applyLevel(b.dataset.tbLevel)));
   const sw = $('#subjectSwitch'); if (sw) sw.addEventListener('change', e => { location.hash = `#/textbooks/${encodeURIComponent(e.target.value)}`; });
 }
-function textbookTocHtml(sub, idx) {
-  return textbookGroups(sub).map(b => `<div class="toc-book"><div class="toc-book-title">${esc(b.book)}</div>${b.chapters.map(ch => `<div class="toc-chapter"><div class="toc-chapter-title">${esc(ch.section)}</div>${ch.kps.map(({ k, i }) => `<a class="toc-item ${i === idx ? 'active' : ''}" href="${textbookHash(sub.id, k.id)}"><span class="toc-num">${String(i + 1).padStart(2, '0')}</span><em style="font-style:normal">${esc(k.title)}</em><i class="toc-diff ${diffClass(k.diff)}" title="难度：${esc(k.diff)}">${k.diff === '拔高' ? '难' : k.diff === '基础' ? '基' : '中'}</i></a>`).join('')}</div>`).join('')}</div>`).join('');
+function textbookTocHtml(sub, activeId) {
+  let n = 0;
+  return textbookGroups(sub).map(b => `<div class="toc-book"><div class="toc-book-title">${esc(b.book)}</div>${b.chapters.map(ch => `<div class="toc-chapter"><div class="toc-chapter-title">${esc(ch.section)}</div>${ch.kps.map(({ k }) => { n++; return `<a class="toc-item ${k.id === activeId ? 'active' : ''}" href="${textbookHash(sub.id, k.id)}"><span class="toc-num">${String(n).padStart(2, '0')}</span><em style="font-style:normal">${esc(k.title)}</em><i class="toc-diff ${diffClass(k.diff)}" title="难度：${esc(k.diff)}">${k.diff === '拔高' ? '难' : k.diff === '基础' ? '基' : '中'}</i></a>`; }).join('')}</div>`).join('')}</div>`).join('');
 }
 function renderTextbookReader(subjectId, params) {
   const u = currentUser(); updateChrome('textbooks', u);
   const sub = SUBJECT_MAP[subjectId];
   if (!sub) { renderNotFound('没有找到这本电子课本'); return; }
-  const kps = sub.kps;
+  const kps = textbookFlat(sub);
   let idx = kps.findIndex(k => k.id === params.get('kp')); if (idx < 0) idx = 0;
   const k = kps[idx], prev = kps[idx - 1], next = kps[idx + 1];
   const pct = Math.round((idx + 1) / kps.length * 100);
@@ -2394,7 +2409,7 @@ function renderTextbookReader(subjectId, params) {
       <div class="rb-group" style="flex:1;justify-content:flex-end"><div class="reader-progress" title="阅读进度"><i style="width:${pct}%"></i></div><span class="small muted" style="font-variant-numeric:tabular-nums">${idx + 1} / ${kps.length}</span><button class="btn btn-ghost btn-sm" id="readerPrint">${icon('doc')} 打印本页</button></div>
     </div>
     <div class="reader-layout">
-      <aside class="reader-toc glass"><h3>${esc(sub.id)} · 章节目录</h3><div class="toc-list">${textbookTocHtml(sub, idx)}</div></aside>
+      <aside class="reader-toc glass"><h3>${esc(sub.id)} · 章节目录</h3><div class="toc-list">${textbookTocHtml(sub, k.id)}</div></aside>
       <article class="reader-paper">
         <div class="r-book">${icon('book')} 星衡电子课本 · ${esc(sub.id)} · ${esc(k.book || '')} ${esc(k.section || '')} ${k.freq ? `<span class="chip red" style="margin-left:4px">${esc(k.freq)}</span>` : ''}</div>
         <h2>${esc(k.title)}</h2>
@@ -3046,18 +3061,18 @@ function bindProfile() {
 
 /* ---------- 考试系统（仅超级管理员：试题 / 听力 / 答案 / 记录表格） ---------- */
 function examCanAccess() { const u = currentUser(); return !!(u && u.role === 'admin'); }
-const examStreamCache = {};
 function examClearAllCache() {
   if (typeof examBlobCache !== 'undefined') Object.keys(examBlobCache).forEach(k => {
     try { URL.revokeObjectURL(examBlobCache[k].url); } catch (e) {}
     delete examBlobCache[k];
   });
-  Object.keys(examStreamCache).forEach(k => delete examStreamCache[k]);
 }
 const EXAM_SUBJECTS = ['英语', '语文', '数学', '物理', '化学', '生物', '政治', '历史', '地理', '学法'];
 const EXAM_KIND_META = { paper: { label: '试题', icon: 'doc' }, listening: { label: '听力', icon: 'headphones' }, answer: { label: '答案', icon: 'check' } };
 const examBlobCache = {};
-const EXAM_CHUNK_SIZE = 8 * 1024 * 1024;
+const EXAM_CHUNK_SIZE = 4 * 1024 * 1024;
+const EXAM_AUDIO_FIRST_CHUNK = 512 * 1024;
+const EXAM_AUDIO_CHUNK = 768 * 1024;
 function examListSorted() { if (!examCanAccess()) return []; return (DB.exams || []).slice().sort((a, b) => ((b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))); }
 function examFind(id) { if (!examCanAccess()) return null; return (DB.exams || []).find(e => e.id === id); }
 function examHasPart(e, kind) { return !!(e && e[kind + 'Name']); }
@@ -3066,29 +3081,156 @@ function examClearCache(examId) {
   Object.keys(examBlobCache).forEach(k => {
     if (k.startsWith(examId + '|')) { try { URL.revokeObjectURL(examBlobCache[k].url); } catch (e) {} delete examBlobCache[k]; }
   });
-  Object.keys(examStreamCache).forEach(k => { if (k.startsWith(examId + '|')) delete examStreamCache[k]; });
 }
-// 音频/大文件走带 ticket 的直链，浏览器用 Range 边下边播，不再整包下载后再播放
-async function examStreamInfo(examId, kind) {
-  const key = examId + '|' + kind, now = Date.now();
-  if (REMOTE) {
-    const hit = examStreamCache[key];
-    if (hit && hit.expiresAt > now + 60000) return hit;
-    const data = await apiFetch('/api/exams/' + encodeURIComponent(examId) + '/file/' + kind + '/ticket', { method: 'POST' });
-    const base = ((API_CONFIG && API_CONFIG.base) || '');
-    const url = base + '/api/exams/' + encodeURIComponent(examId) + '/file/' + kind + '?ticket=' + encodeURIComponent(data.ticket);
-    const item = { url, expiresAt: now + Math.max(60, Math.min(Number(data.expiresIn) || 1200, 900)) * 1000 };
-    examStreamCache[key] = item;
-    return item;
+function examFileHeaders() {
+  const headers = {};
+  if (API_CONFIG && API_CONFIG.token) headers['Authorization'] = 'Bearer ' + API_CONFIG.token;
+  if (authToken) headers['X-XH-Token'] = authToken;
+  return headers;
+}
+async function examAudioRangeFetch(examId, kind, start, end, signal) {
+  const url = ((API_CONFIG && API_CONFIG.base) || '') + '/api/exams/' + encodeURIComponent(examId) + '/file/' + kind;
+  const headers = Object.assign({}, examFileHeaders(), { Range: 'bytes=' + start + '-' + (end == null ? '' : end) });
+  let res;
+  try { res = await fetch(url, { headers, signal, cache: 'no-store' }); }
+  catch (e) { if (e && e.name === 'AbortError') throw e; throw new Error('无法连接服务器，请检查网络后重试'); }
+  if (res.status !== 206 && res.status !== 200) {
+    let msg = '音频加载失败（' + res.status + '）';
+    try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
   }
-  const f = await fetchExamFileBlob(examId, kind);
-  return { url: f.url, blob: f.blob, expiresAt: now + 3600000 };
+  return res;
 }
-function examStreamCached(examId, kind) {
-  const hit = examStreamCache[examId + '|' + kind];
-  return hit && hit.expiresAt > Date.now() + 30000 ? hit.url : '';
+function examMseMime(e) {
+  if (!window.MediaSource) return '';
+  const mime = String(e.listeningMime || '').toLowerCase(), name = String(e.listeningName || '').toLowerCase();
+  const types = [];
+  if (mime.includes('mpeg') || name.endsWith('.mp3')) types.push('audio/mpeg');
+  else if (mime.includes('mp4') || name.endsWith('.m4a') || name.endsWith('.aac')) types.push('audio/mp4; codecs="mp4a.40.2"', 'audio/mp4');
+  else if (mime.includes('ogg') || name.endsWith('.ogg')) types.push('audio/ogg; codecs="vorbis"', 'audio/ogg');
+  return types.find(t => { try { return MediaSource.isTypeSupported(t); } catch (err) { return false; } }) || '';
 }
-// 云端模式：按 8MB 分段并发拉取（带登录头），再合并成 Blob。避免大音频/PDF 单次响应超过网关上限，同时保留可拖动进度与秒开体验
+// 用 MSE 边下边播：首块 512KB 立即起播，后台按 768KB 续传，避免整首下载等待
+function examStartMseAudio(audio, examId, kind, mseMime, onStatus, onError) {
+  let cancelled = false, ms = null, sb = null, ac = null, objUrl = '';
+  const stop = () => {
+    if (cancelled) return; cancelled = true;
+    try { if (ac) ac.abort(); } catch (e) {} ac = null;
+    try { audio.pause(); } catch (e) {}
+    try { if (objUrl && audio.src === objUrl) audio.removeAttribute('src'); } catch (e) {}
+    if (objUrl) { const u = objUrl; objUrl = ''; setTimeout(() => { try { URL.revokeObjectURL(u); } catch (e) {} }, 1200); }
+  };
+  const fail = err => { if (cancelled) return; stop(); if (onError) onError(err); };
+  const appendBuf = buf => new Promise((resolve, reject) => {
+    if (cancelled) return resolve();
+    const done = () => { cleanup(); resolve(); };
+    const errh = () => { cleanup(); reject(new Error('音频解码失败')); };
+    const cleanup = () => { try { sb.removeEventListener('updateend', done); } catch (e) {} try { sb.removeEventListener('error', errh); } catch (e) {} };
+    sb.addEventListener('updateend', done); sb.addEventListener('error', errh);
+    try { sb.appendBuffer(buf); } catch (e) { cleanup(); reject(e); }
+  });
+  const pump = async () => {
+    let pos = 0, total = null;
+    try {
+      let res = await examAudioRangeFetch(examId, kind, 0, EXAM_AUDIO_FIRST_CHUNK - 1, ac && ac.signal);
+      while (!cancelled) {
+        if (!document.body.contains(audio)) { stop(); return; }
+        const cr = res.headers.get('Content-Range') || '';
+        if (total == null) { const m = cr.match(/\/(\d+)\s*$/); if (m) total = Number(m[1]); }
+        const buf = await res.arrayBuffer();
+        if (cancelled || !document.body.contains(audio)) { stop(); return; }
+        if (!buf.byteLength) break;
+        await appendBuf(buf);
+        if (cancelled) return;
+        pos += buf.byteLength;
+        if (onStatus) onStatus(audio.paused ? '音频已缓冲，点击播放键开始播放' : '正在播放');
+        if (audio.paused) { audio.play().then(() => { if (!cancelled && onStatus) onStatus('正在播放'); }).catch(() => {}); }
+        if (total && pos >= total) break;
+        if (!total && buf.byteLength < EXAM_AUDIO_FIRST_CHUNK) break;
+        const end = total ? Math.min(total - 1, pos + EXAM_AUDIO_CHUNK - 1) : pos + EXAM_AUDIO_CHUNK - 1;
+        res = await examAudioRangeFetch(examId, kind, pos, end, ac && ac.signal);
+        if (!total && res.status === 200 && pos > 0) break;
+      }
+      if (!cancelled && ms && ms.readyState === 'open') {
+        try { ms.endOfStream(); } catch (e) {}
+        if (onStatus && audio.paused) onStatus('缓冲完成，点击播放键开始播放');
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      fail(e || new Error('音频加载失败'));
+    }
+  };
+  try {
+    ms = new MediaSource(); objUrl = URL.createObjectURL(ms); ac = new AbortController();
+    audio.pause(); audio.src = objUrl; audio.preload = 'auto'; audio.load();
+    audio.play().catch(() => {});
+    if (onStatus) onStatus('正在加载音频…');
+    ms.addEventListener('sourceopen', () => {
+      if (cancelled) return;
+      try { sb = ms.addSourceBuffer(mseMime); } catch (e) { fail(new Error('当前浏览器不支持音频流式播放')); return; }
+      pump();
+    }, { once: true });
+    ms.addEventListener('error', () => { if (!cancelled) fail(new Error('音频加载失败')); }, { once: true });
+  } catch (e) { fail(e); }
+  return { stop };
+}
+const EXAM_FAST_AUDIO = {
+  'e-d6b6b82b192e|2027届12月浙江金丽衢十二校高三联考英语听力.mp3|1797953701875': 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MZwVbCyTCoGA2Ax8LcmcqUWanWh',
+  'e-df97ab505b44|2027届 湖南新高考教研联盟（长郡20校）2026年12月高三联考英语听力.mp3|1797953702377': 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FlNmbFjWBo1b8KxjzMPcQq1znFc'
+};
+function examFastAudioUrl(e) {
+  if (!e || !examCanAccess()) return '';
+  const u = String(e.listeningUrl || '').trim();
+  if (/^https:\/\//.test(u)) return u;
+  const key = [e.id, e.listeningName || '', e.updatedAt || ''].join('|');
+  return EXAM_FAST_AUDIO[key] || '';
+}
+async function examAudioTicketUrl(examId, kind) {
+  const base = (API_CONFIG && API_CONFIG.base) || '';
+  let res;
+  try { res = await fetch(base + '/api/exams/' + encodeURIComponent(examId) + '/file/' + kind + '/ticket', { method: 'POST', headers: examFileHeaders(), cache: 'no-store' }); }
+  catch (e) { throw new Error('无法连接服务器，请检查网络后重试'); }
+  let j = null; try { j = await res.json(); } catch (e) {}
+  if (!res.ok || !j || !j.ticket) throw new Error((j && j.error) || '获取音频播放凭证失败');
+  return base + '/api/exams/' + encodeURIComponent(examId) + '/file/' + kind + '?ticket=' + encodeURIComponent(j.ticket);
+}
+async function examAudioStreamUrl(e, kind) {
+  const fast = examFastAudioUrl(e);
+  if (fast) return fast;
+  if (REMOTE) return examAudioTicketUrl(e.id, kind);
+  const f = await fetchExamFileBlob(e.id, kind);
+  return f.url;
+}
+function examStopAudio(audio) {
+  if (!audio) return;
+  try { audio.pause(); } catch (e) {}
+  try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+}
+// 原生音频流播放：托管直链由 CDN 直接按 Range 边下边播，无直链时用后台票据地址流式播放
+function examLoadNativeAudio(audio, e, kind, onStatus, onError, autoPlay) {
+  let cancelled = false, objUrl = '';
+  const setStatus = msg => { if (!cancelled && onStatus) onStatus(msg); };
+  const onPlaying = () => setStatus('正在播放');
+  const onWaiting = () => setStatus('音频缓冲中…');
+  const onReady = () => { if (audio.paused) setStatus('音频已就绪，点击播放键开始'); };
+  const onErr = () => { if (cancelled) return; const msg = '音频加载失败，请稍后重试'; setStatus(msg); if (onError) onError(new Error(msg)); };
+  const cleanup = () => {
+    audio.removeEventListener('playing', onPlaying); audio.removeEventListener('waiting', onWaiting);
+    audio.removeEventListener('canplay', onReady); audio.removeEventListener('loadedmetadata', onReady); audio.removeEventListener('error', onErr);
+    if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (err) {} objUrl = ''; }
+  };
+  audio.addEventListener('playing', onPlaying); audio.addEventListener('waiting', onWaiting);
+  audio.addEventListener('canplay', onReady); audio.addEventListener('loadedmetadata', onReady); audio.addEventListener('error', onErr);
+  setStatus('正在加载音频…');
+  examAudioStreamUrl(e, kind).then(url => {
+    if (cancelled) return;
+    if (/^blob:/.test(url)) objUrl = url;
+    audio.preload = 'auto'; audio.src = url; audio.load();
+    if (autoPlay) { const p = audio.play(); if (p && p.catch) p.catch(() => setStatus('音频已就绪，点击播放键开始')); }
+  }).catch(err => { if (!cancelled) { setStatus(err.message || '音频加载失败，请稍后重试'); if (onError) onError(err); } });
+  return { stop() { cancelled = true; cleanup(); examStopAudio(audio); } };
+}
+// 云端模式：按 4MB 分段并发拉取（带登录头），再合并成 Blob。避免大文件单次响应超过网关上限
 async function examRangeFetch(url, headers, start, end, tries = 3) {
   let lastErr = null;
   for (let t = 0; t < tries; t++) {
@@ -3130,7 +3272,7 @@ async function examFetchWholeBlob(url, headers) {
       parts[i] = b;
     }
   };
-  await Promise.all(Array.from({ length: Math.min(3, ranges.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(4, ranges.length) }, worker));
   const whole = new Blob([firstBlob].concat(parts), { type });
   if (whole.size !== total) throw new Error('文件加载不完整，请重试');
   return whole;
@@ -3415,7 +3557,7 @@ function deleteExamRecord(id) {
 function bindExamListenings(listenings) {
   const audio = $('#listenAudio'); if (!audio) return;
   const status = $('#listenStatus'), nowTitle = $('#listenNowTitle'), openBox = $('#listenOpen');
-  let currentPlayId = '';
+  let currentPlayId = '', preparedId = '', audioPlayer = null;
   const mark = (id) => {
     $$('[data-listen-id]').forEach(x => x.classList.toggle('playing', x.dataset.listenId === id));
   };
@@ -3426,56 +3568,47 @@ function bindExamListenings(listenings) {
     if (exam && examHasPart(exam, 'answer')) links.push(`<a class="btn btn-ghost btn-sm" href="#/exam-system/e/${encodeURIComponent(exam.id)}?tab=answer">${icon('check')} 查看答案</a>`);
     openBox.innerHTML = links.join('');
   };
-  const preloadUrl = (examId, url) => {
-    if (!url || audio.dataset.examId === examId) return;
-    if (currentPlayId && currentPlayId !== examId) return;
-    audio.src = url; audio.dataset.examId = examId; audio.preload = 'auto';
-    try { audio.load(); } catch (e) {}
-    if (status && !currentPlayId) status.textContent = '音频已预加载，点击左侧听力即可立即播放';
+  const setStatus = (exam, msg) => {
+    if (!status || currentPlayId !== exam.id) return;
+    status.textContent = msg === '正在播放' ? '正在播放：' + exam.title : msg;
   };
-  // 提前拿好播放凭证，点击时就能直接赋值音频地址并播放，避免移动端拦截
-  if (REMOTE) {
-    (listenings || []).forEach((exam, idx) => {
-      examStreamInfo(exam.id, 'listening').then(info => {
-        if (idx === 0) preloadUrl(exam.id, info.url);
-      }).catch(() => {});
-    });
-  } else if (listenings && listenings[0]) {
-    fetchExamFileBlob(listenings[0].id, 'listening').then(f => preloadUrl(listenings[0].id, f.url)).catch(() => {});
-  }
-  const playOne = async (examId) => {
-    const exam = examFind(examId); if (!exam || !examHasPart(exam, 'listening')) { toast('这套听力暂未上传', 'err'); return; }
-    currentPlayId = examId; mark(examId);
+  const prepare = (exam, autoPlay) => {
+    if (!exam || !examHasPart(exam, 'listening')) { toast('这套听力暂未上传', 'err'); return; }
+    currentPlayId = exam.id; mark(exam.id); audio.dataset.examId = exam.id;
     if (nowTitle) nowTitle.textContent = exam.title;
-    if (status) status.textContent = '正在加载音频…';
     updateOpen(exam);
-    const cachedUrl = examStreamCached(examId, 'listening');
-    if (cachedUrl) {
-      if (audio.dataset.examId !== examId) { audio.src = cachedUrl; audio.dataset.examId = examId; audio.preload = 'auto'; audio.load(); }
-      if (status) status.textContent = '正在播放：' + exam.title;
-      audio.play().catch(() => { if (status) status.textContent = '音频已就绪，请点击播放器上的播放键开始播放'; });
+    // 同一套已预加载：直接播放，不再重新请求
+    if (preparedId === exam.id && audio.getAttribute('src')) {
+      if (autoPlay) {
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => setStatus(exam, '音频已就绪，点击播放键开始'));
+      }
       return;
     }
-    // 在用户点击的同步调用栈里先尝试播放，最大化移动端自动播放成功率
-    try { audio.play().catch(() => {}); } catch (e) {}
-    try {
-      const info = await examStreamInfo(examId, 'listening');
-      if (currentPlayId !== examId || !document.body.contains(audio)) return;
-      audio.src = info.url; audio.dataset.examId = examId; audio.preload = 'auto'; audio.load();
-      try { await audio.play(); if (status) status.textContent = '正在播放：' + exam.title; }
-      catch (e) { if (status) status.textContent = '音频已缓冲，请点击播放器上的播放键开始播放'; }
-    } catch (e) {
-      if (currentPlayId === examId) { mark(''); if (status) status.textContent = '加载失败，请稍后重试'; }
-      toast(e.message || '听力加载失败，请稍后重试', 'err');
-    }
+    if (audioPlayer) { audioPlayer.stop(); audioPlayer = null; }
+    preparedId = exam.id;
+    audioPlayer = examLoadNativeAudio(audio, exam, 'listening',
+      msg => setStatus(exam, msg),
+      err => { if (currentPlayId === exam.id) { mark(''); if (status) status.textContent = '加载失败，请稍后重试'; } toast(err.message || '听力加载失败，请稍后重试', 'err'); },
+      autoPlay);
   };
-  $$('[data-listen-id]').forEach(el => el.addEventListener('click', () => playOne(el.dataset.listenId)));
-  audio.addEventListener('loadedmetadata', () => { if (status && currentPlayId) status.textContent = '音频已加载，可拖动进度条'; });
-  audio.addEventListener('canplay', () => { if (status && currentPlayId && audio.paused) status.textContent = '缓冲完成，点击播放键即可开始'; });
-  audio.addEventListener('playing', () => { if (status) status.textContent = '正在播放：' + (examFind(currentPlayId) || {}).title; });
-  audio.addEventListener('pause', () => { if (audio.currentTime > 0 && status) status.textContent = '已暂停，点击播放键继续'; });
+  $$('[data-listen-id]').forEach(el => el.addEventListener('click', () => {
+    const exam = examFind(el.dataset.listenId);
+    if (exam) prepare(exam, true);
+  }));
+  audio.addEventListener('pause', () => { if (status && audio.currentTime > 0 && !audio.ended) status.textContent = '已暂停，点击播放键继续'; });
   audio.addEventListener('ended', () => { mark(''); if (status) status.textContent = '播放结束，可点击其他听力继续，或进入试卷详情查看试题与答案'; });
-  audio.addEventListener('error', () => { if (audio.dataset.examId && status) status.textContent = '音频播放失败：浏览器可能不支持该格式，请下载后使用本地播放器打开'; });
+  // 进入考试系统就预加载第一套听力，点开即可播放
+  const first = (listenings || []).map(x => examFind(x.id || x)).find(Boolean);
+  if (first) {
+    currentPlayId = first.id; mark(first.id); audio.dataset.examId = first.id;
+    if (nowTitle) nowTitle.textContent = first.title;
+    updateOpen(first);
+    preparedId = first.id;
+    audioPlayer = examLoadNativeAudio(audio, first, 'listening', msg => setStatus(first, msg), () => {}, false);
+  } else if (status) {
+    status.textContent = '暂无已上传的听力';
+  }
 }
 function renderExamDetail(seg, params) {
   if (!examCanAccess()) { renderForbidden('当前账号没有考试系统权限', '考试系统仅对超级管理员开放，你仍可正常使用星衡网站的学习功能。'); return; }
@@ -3517,27 +3650,31 @@ function bindExamDetail(e, tab, params) {
 }
 async function loadExamViewer(e, kind) {
   const box = $('#examViewer'); if (!box) return;
+  if (box._audioPlayer) { try { box._audioPlayer.stop(); } catch (err) {} box._audioPlayer = null; }
   box.innerHTML = `<div class="glass exam-loading">${icon('refresh')} 正在加载${EXAM_KIND_META[kind].label}文件…</div>`;
   const name = e[kind + 'Name'] || (EXAM_KIND_META[kind].label + '文件');
   const mime = String(e[kind + 'Mime'] || guessExamMime(name)).toLowerCase();
-  // 听力走在线流式播放，点击后立刻开始，不再先下载整个文件
+  // 听力走 MSE 边下边播：首块缓冲好就起播，不再等整首下载
   if (kind === 'listening' || mime.startsWith('audio/')) {
-    let info;
-    try { info = await examStreamInfo(e.id, kind); } catch (err) {
-      if (!document.body.contains(box)) return;
-      box.innerHTML = `<div class="glass exam-error"><b>听力文件加载失败</b><span>${esc(err.message || '请稍后重试')}</span><div style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" id="examRetryBtn">${icon('refresh')} 重新加载</button></div></div>`;
-      const retry = $('#examRetryBtn'); if (retry) retry.addEventListener('click', () => loadExamViewer(e, kind));
-      return;
+    const fastUrl = examFastAudioUrl(e);
+    const bar = `<div class="exam-toolbar"><div class="exam-file-meta">${icon('doc')}<div><b>${esc(name)}</b><small>${esc(examMimeLabel(mime, name))} · 在线流式播放</small></div></div><div class="exam-toolbar-actions"><button type="button" class="btn btn-ghost btn-sm" data-exam-open>${icon('external')} 新窗口打开</button><button type="button" class="btn btn-primary btn-sm" data-exam-download>${icon('download')} 下载文件</button></div></div>`;
+    box.innerHTML = `<div class="exam-viewer-card">${bar}<div class="exam-audio-panel"><span class="exam-audio-ico">${icon('headphones')}</span><h3>${esc(e.title)}</h3><p class="small muted" style="margin:0">${esc(name)} · 边下边播，可拖动进度</p><audio id="examDetailAudio" controls preload="auto"></audio><p class="small muted" id="examDetailAudioStatus" style="margin:0">正在加载音频…</p></div></div>`;
+    const audio = $('#examDetailAudio'), st = $('#examDetailAudioStatus');
+    const openAudio = async () => {
+      try { if (fastUrl) examOpenBlob(fastUrl); else { const f = await fetchExamFileBlob(e.id, kind); examOpenBlob(f.url); } }
+      catch (err) { toast(err.message || '文件加载失败', 'err'); }
+    };
+    const dlAudio = async () => {
+      try { if (fastUrl) examDownloadBlob(fastUrl, name); else { const f = await fetchExamFileBlob(e.id, kind); examDownloadBlob(f.url, name); } }
+      catch (err) { toast(err.message || '文件加载失败', 'err'); }
+    };
+    $$('#examViewer [data-exam-open]').forEach(b => b.addEventListener('click', openAudio));
+    $$('#examViewer [data-exam-download]').forEach(b => b.addEventListener('click', dlAudio));
+    if (audio) {
+      box._audioPlayer = examLoadNativeAudio(audio, e, kind, msg => { if (st) st.textContent = msg; }, err => {
+        if (st) st.textContent = err.message || '音频加载失败，请稍后重试'; toast(err.message || '音频加载失败', 'err');
+      }, true);
     }
-    if (!box.isConnected) return;
-    const url = info.url;
-    const dlUrl = url + (url.includes('?') ? '&' : '?') + 'download=1';
-    const sizeText = info.blob ? examSizeText(info.blob.size) : '在线流式播放';
-    const bar = `<div class="exam-toolbar"><div class="exam-file-meta">${icon('doc')}<div><b>${esc(name)}</b><small>${esc(examMimeLabel(mime, name))} · ${sizeText}</small></div></div><div class="exam-toolbar-actions"><button type="button" class="btn btn-ghost btn-sm" data-exam-open>${icon('external')} 新窗口打开</button><a class="btn btn-primary btn-sm" href="${esc(dlUrl)}" download>${icon('download')} 下载文件</a></div></div>`;
-    box.innerHTML = `<div class="exam-viewer-card">${bar}<div class="exam-audio-panel"><span class="exam-audio-ico">${icon('headphones')}</span><h3>${esc(e.title)}</h3><p class="small muted" style="margin:0">${esc(name)} · ${sizeText} · 边下边播，可拖动进度</p><audio id="examDetailAudio" controls autoplay preload="auto" src="${esc(url)}"></audio><p class="small muted" style="margin:0">若浏览器未自动播放，请点击上方播放键。</p></div></div>`;
-    $$('#examViewer [data-exam-open]').forEach(b => b.addEventListener('click', () => examOpenBlob(dlUrl)));
-    const audio = $('#examDetailAudio');
-    if (audio) audio.play().catch(() => {});
     return;
   }
   let f;
