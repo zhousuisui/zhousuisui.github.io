@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星衡 · 教师端</title>
+<style>
+:root{
+  --bg:#eef3f9;--card:#ffffff;--ink:#0f1f36;--muted:#64748b;--line:#dbe4ee;
+  --brand1:#0f8f83;--brand2:#3568ee;--danger:#e5484d;--soft:#f5f8fc;
+  --shadow:0 18px 50px -24px rgba(15,31,54,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  font-family:"MiSans","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);background:
+    radial-gradient(1200px 600px at 8% -10%,rgba(125,211,252,.34),transparent 60%),
+    radial-gradient(900px 600px at 105% 110%,rgba(52,211,153,.2),transparent 60%),var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.loading{height:100%;display:grid;place-items:center;color:var(--muted);font-size:15px;letter-spacing:.04em}
+.gate{height:100%;display:grid;place-items:center;padding:24px}
+.gate-card{width:min(520px,100%);background:rgba(255,255,255,.86);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:34px 30px;box-shadow:var(--shadow);text-align:center}
+.gate-mark{width:60px;height:60px;border-radius:19px;margin:0 auto 16px;display:grid;place-items:center;font-size:25px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--brand1),var(--brand2));box-shadow:0 14px 28px -14px rgba(53,104,238,.65)}
+.gate-card h1{margin:0 0 10px;font-size:24px;letter-spacing:-.02em}
+.gate-card p{margin:0;color:var(--muted);line-height:1.8;font-size:14px}
+.gate-actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:700;text-decoration:none;color:var(--ink);transition:.18s;white-space:nowrap}
+.btn:hover{border-color:#b9c8dc;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--brand1),var(--brand2));border-color:transparent;color:#fff;box-shadow:0 12px 24px -14px rgba(53,104,238,.65)}
+.btn.ghost{background:rgba(255,255,255,.66)}
+.btn.danger{color:var(--danger);border-color:#f4c9cb;background:#fff7f7}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+
+.shell{height:100%;display:flex;overflow:hidden;position:relative}
+.library{
+  width:278px;flex:0 0 278px;background:rgba(255,255,255,.82);backdrop-filter:blur(22px);
+  border-right:1px solid rgba(214,225,238,.9);display:flex;flex-direction:column;min-height:0;z-index:60;
+}
+.brand{padding:18px 16px 12px;display:flex;align-items:center;gap:11px}
+.brand-mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;background:linear-gradient(135deg,var(--brand1),var(--brand2));box-shadow:0 10px 22px -12px rgba(53,104,238,.65);flex:none}
+.brand-info{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.brand-info b{font-size:15px;letter-spacing:.01em}
+.brand-info small{font-size:10.5px;color:var(--muted);letter-spacing:.08em;margin-top:2px}
+.upload-zone{padding:4px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.upload-btn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#fff;text-align:left;font-weight:700;font-size:13px;transition:.18s}
+.upload-btn:hover{border-color:#9dd9d3;box-shadow:0 10px 22px -18px rgba(15,143,131,.55);transform:translateY(-1px)}
+.upload-btn .up-ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#e8f6f4;color:#0f766e;flex:none}
+.upload-btn.geo .up-ico{background:#e9efff;color:#2d55c8}
+.upload-btn small{display:block;color:var(--muted);font-weight:500;font-size:10.5px;margin-top:2px}
+.lib-head{display:flex;justify-content:space-between;align-items:center;padding:6px 16px 8px;border-top:1px solid rgba(219,228,238,.7);margin-top:2px;padding-top:12px}
+.lib-head span{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.mini-btn{border:0;background:transparent;color:var(--muted);padding:4px 6px;border-radius:8px;font-size:12px;display:inline-flex;align-items:center;gap:4px}
+.mini-btn:hover{background:#eef3f9;color:var(--ink)}
+.board-list{flex:1;overflow:auto;padding:0 10px 10px;min-height:0}
+.lib-empty{text-align:center;color:var(--muted);font-size:12px;line-height:1.8;padding:26px 12px;border:1px dashed #cbd8e8;border-radius:14px;margin:6px 4px}
+.board-item{display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:12px;cursor:pointer;border:1px solid transparent;transition:.16s;margin-bottom:4px}
+.board-item:hover{background:#f3f7fb}
+.board-item.active{background:#eef4ff;border-color:#c7d8ff}
+.board-kind{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0f766e;background:linear-gradient(135deg,#d7f4ef,#e6f6ff)}
+.board-kind.geo{color:#2f4ec0;background:linear-gradient(135deg,#e0e8ff,#efe7ff)}
+.board-info{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.35}
+.board-info b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-info small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-del{border:0;background:transparent;color:#94a3b8;padding:4px;border-radius:8px;display:grid;place-items:center;opacity:.55}
+.board-item:hover .board-del,.board-del:focus{opacity:1}
+.board-del:hover{background:#fee2e2;color:var(--danger)}
+.lib-foot{border-top:1px solid rgba(219,228,238,.8);padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.me-row{display:flex;align-items:center;gap:9px;min-width:0}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;font-weight:700;font-size:13px;flex:none}
+.me-row b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-row small{font-size:10.5px;color:var(--muted)}
+.lib-links{display:flex;gap:7px}
+.lib-links a{flex:1;text-align:center;font-size:11.5px;font-weight:700;color:#42526b;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:7px 4px;background:rgba(255,255,255,.7)}
+.lib-links a:hover{border-color:#b9c8dc}
+.lib-backdrop{display:none}
+
+.workspace{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.topbar{flex:none;display:flex;align-items:center;gap:12px;padding:11px 16px;background:rgba(255,255,255,.78);backdrop-filter:blur(18px);border-bottom:1px solid rgba(214,225,238,.9);min-height:60px}
+.menu-btn{display:none}
+.title-wrap{display:flex;align-items:center;gap:9px;flex:1;min-width:120px}
+.title-input{width:100%;max-width:360px;border:1px solid transparent;background:transparent;border-radius:10px;padding:7px 9px;font-size:15px;font-weight:800;outline:none;transition:.16s;min-width:0}
+.title-input:hover{background:#f1f5fa}
+.title-input:focus{background:#fff;border-color:#a9c3f7;box-shadow:0 0 0 3px rgba(53,104,238,.12)}
+.title-input:disabled{opacity:.55}
+.save-state{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.save-state.ok{color:#0f8f83}
+.save-state.err{color:var(--danger)}
+.save-state.saving{color:#3568ee}
+.top-actions{display:flex;align-items:center;gap:7px;flex:none}
+.top-actions .btn{padding:8px 11px;font-size:12px;border-radius:11px}
+.top-actions .btn.primary{background:linear-gradient(135deg,var(--brand1),var(--brand2))}
+
+.stage-wrap{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:20px;background-image:radial-gradient(rgba(100,116,139,.22) 1px,transparent 1px);background-size:22px 22px}
+.stage-tip{position:absolute;left:16px;top:12px;z-index:5;font-size:11.5px;color:#50617a;background:rgba(255,255,255,.86);border:1px solid rgba(219,228,238,.9);border-radius:999px;padding:5px 11px;pointer-events:none;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.canvas-holder{position:relative;flex:none;line-height:0;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 22px 60px -24px rgba(15,31,54,.45),0 0 0 1px rgba(15,31,54,.06)}
+#boardCanvas{display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.empty-state{width:min(640px,100%);background:rgba(255,255,255,.84);backdrop-filter:blur(16px);border:1.5px dashed #b9cae0;border-radius:26px;padding:34px 26px;text-align:center;box-shadow:var(--shadow)}
+.empty-ico{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand1),var(--brand2));box-shadow:0 16px 30px -16px rgba(53,104,238,.6)}
+.empty-state h2{margin:0 0 8px;font-size:21px;letter-spacing:-.02em}
+.empty-state p{margin:0 auto;color:var(--muted);font-size:13px;line-height:1.8;max-width:470px}
+.empty-actions{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.empty-tip{margin-top:14px;font-size:11.5px;color:#8897ab}
+.stage-wrap.dragover .empty-state,.stage-wrap.dragover .canvas-holder{outline:3px solid rgba(53,104,238,.4);outline-offset:6px}
+.uploading-mask{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(244,247,251,.72);backdrop-filter:blur(4px)}
+.uploading-card{background:#fff;border-radius:16px;padding:16px 22px;box-shadow:var(--shadow);font-size:13px;font-weight:700;color:#31527a;display:flex;align-items:center;gap:10px}
+.spinner{width:16px;height:16px;border:2px solid #d7e3f6;border-top-color:#3568ee;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toolbar{flex:none;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);border-top:1px solid rgba(214,225,238,.9);padding:9px 14px 10px;display:flex;flex-direction:column;gap:7px;z-index:4}
+.toolbar-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.tool-btn{border:1px solid #dbe4ee;background:#f7fafc;border-radius:9px;padding:6px 9px;font-size:12px;font-weight:700;color:#33455e;white-space:nowrap;transition:.14s;line-height:1.2}
+.tool-btn:hover{border-color:#b9c8dc;background:#fff}
+.tool-btn.active{background:linear-gradient(135deg,var(--brand1),var(--brand2));border-color:transparent;color:#fff;box-shadow:0 8px 18px -10px rgba(53,104,238,.6)}
+.tool-btn.geo3d{background:#f3f5ff;border-color:#d8defa;color:#3146a8}
+.tool-btn.geo3d.active{background:linear-gradient(135deg,#4263eb,#7048e8);color:#fff}
+.tool-sep{width:1px;height:22px;background:#dbe4ee;margin:0 3px;flex:none}
+.tool-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;margin-right:2px;white-space:nowrap}
+.label-input{border:1px solid #cfdbea;border-radius:9px;padding:6px 9px;font-size:12px;outline:none;width:154px;background:#fff}
+.label-input:focus{border-color:#8fb0f4;box-shadow:0 0 0 3px rgba(53,104,238,.1)}
+.finish-btn{border:1px solid #9dd9d3;background:#e8f7f5;color:#0f766e;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfdae8;padding:0;flex:none;transition:.14s}
+.swatch.active{transform:scale(1.16);box-shadow:0 0 0 2px #3568ee}
+.custom-color{width:26px;height:24px;border:0;background:transparent;padding:0;cursor:pointer}
+.width-range{width:92px;accent-color:#3568ee}
+.width-val{font-size:11.5px;color:var(--muted);width:26px;text-align:center}
+.dash-btn{border:1px solid #dbe4ee;background:#f7fafc;border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:700;color:#42526b}
+.dash-btn.active{background:#eef3ff;border-color:#a9bdf5;color:#2c4bbc}
+.hint-note{font-size:11px;color:#8796aa;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:200;background:rgba(15,31,54,.9);color:#fff;font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:999px;box-shadow:0 18px 40px -18px rgba(15,31,54,.6);transition:.22s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{background:rgba(13,125,116,.94)}
+.toast.err{background:rgba(190,45,52,.95)}
+
+@media (max-width:900px){
+  .hint-note{display:none}
+  .library{position:fixed;left:0;top:0;bottom:0;transform:translateX(-104%);transition:transform .24s ease;box-shadow:24px 0 60px -30px rgba(15,31,54,.5);width:282px;flex-basis:282px}
+  .shell.library-open .library{transform:none}
+  .lib-backdrop{display:block;position:fixed;inset:0;background:rgba(15,31,54,.32);z-index:55;opacity:0;pointer-events:none;transition:.2s}
+  .shell.library-open .lib-backdrop{opacity:1;pointer-events:auto}
+  .menu-btn{display:inline-flex;flex:none;padding:8px 10px}
+  .topbar{padding:9px 10px;gap:8px;flex-wrap:wrap}
+  .title-wrap{flex:1}
+  .top-actions{width:100%;overflow-x:auto;padding-bottom:1px}
+  .top-actions::-webkit-scrollbar{display:none}
+}
+@media (max-width:640px){
+  .stage-wrap{padding:12px}
+  .stage-tip{top:7px;left:9px;font-size:10.5px;padding:4px 9px}
+  .toolbar{padding:8px 9px}
+  .toolbar-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .toolbar-row::-webkit-scrollbar{display:none}
+  .empty-state{padding:26px 18px;border-radius:22px}
+  .empty-state h2{font-size:18px}
+  .brand{padding-top:14px}
+}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 6 6v1"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a6 6 0 0 0-6 6v1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/><path d="M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19h14"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div id="loading" class="loading">正在验证教师身份…</div>
+
+<div id="denied" class="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-mark">衡</div>
+    <h1 id="gateTitle">需要教师权限</h1>
+    <p id="gateDesc"></p>
+    <div class="gate-actions">
+      <a class="btn primary" href="index.html#/login">前往星衡网站登录</a>
+      <a class="btn ghost" href="index.html">返回星衡网站</a>
+    </div>
+  </div>
+</div>
+
+<div id="shell" class="shell" hidden>
+  <aside class="library" aria-label="教师素材库">
+    <div class="brand">
+      <span class="brand-mark">衡</span>
+      <span class="brand-info"><b>星衡 · 教师端</b><small>TEACHER BOARD</small></span>
+    </div>
+    <div class="upload-zone">
+      <button type="button" class="upload-btn" id="uploadQuestionBtn">
+        <span class="up-ico"><svg class="ic" style="width:18px;height:18px"><use href="#i-image"/></svg></span>
+        <span>上传题目图片<small>试卷、习题、板书截图</small></span>
+      </button>
+      <button type="button" class="upload-btn geo" id="upload3DBtn">
+        <span class="up-ico"><svg class="ic" style="width:18px;height:18px"><use href="#i-cube"/></svg></span>
+        <span>上传 3D 空间图形<small>立体几何图、三维示意图</small></span>
+      </button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+    <div class="lib-head">
+      <span>我的板书</span>
+      <button type="button" class="mini-btn" id="refreshBoards"><svg class="ic" style="width:13px;height:13px"><use href="#i-refresh"/></svg>刷新</button>
+    </div>
+    <div class="board-list" id="boardList"></div>
+    <div class="lib-foot">
+      <div class="me-row"><span class="avatar" id="meAvatar">师</span><span style="min-width:0"><b id="meName">教师</b><small id="meRole">教师账号</small></span></div>
+      <div class="lib-links">
+        <a href="index.html#/portal">返回双入口</a>
+        <a href="index.html#/home">星衡网站</a>
+      </div>
+    </div>
+  </aside>
+  <div class="lib-backdrop" id="libBackdrop"></div>
+
+  <main class="workspace">
+    <header class="topbar">
+      <button type="button" class="btn ghost menu-btn" id="menuBtn"><svg class="ic"><use href="#i-menu"/></svg>素材库</button>
+      <div class="title-wrap">
+        <input class="title-input" id="boardTitle" maxlength="60" placeholder="板书名称" disabled aria-label="板书名称">
+        <span class="save-state" id="saveState"></span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn ghost" id="undoBtn" disabled title="撤销（Ctrl+Z）"><svg class="ic"><use href="#i-undo"/></svg>撤销</button>
+        <button type="button" class="btn ghost" id="redoBtn" disabled title="重做（Ctrl+Shift+Z）"><svg class="ic"><use href="#i-redo"/></svg>重做</button>
+        <button type="button" class="btn ghost" id="clearBtn" disabled><svg class="ic"><use href="#i-trash"/></svg>清空批注</button>
+        <button type="button" class="btn primary" id="saveBtn" disabled><svg class="ic"><use href="#i-save"/></svg>保存</button>
+        <button type="button" class="btn ghost" id="exportBtn" disabled><svg class="ic"><use href="#i-download"/></svg>导出讲解图</button>
+        <button type="button" class="btn ghost" id="fullBtn"><svg class="ic"><use href="#i-expand"/></svg>全屏授课</button>
+      </div>
+    </header>
+
+    <section class="stage-wrap" id="stageWrap">
+      <div class="stage-tip" id="stageTip">上传题目或 3D 图形后，即可用笔、几何画笔和 3D 图形工具讲题</div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-ico"><svg class="ic" style="width:28px;height:28px"><use href="#i-cube"/></svg></div>
+        <h2>上传一道题，开始讲题</h2>
+        <p>支持上传题目图片和三维空间图形。上传后可在图片上直接用笔批注、画辅助线、添加标注，也可以使用正方体、长方体、圆柱、圆锥、球等 3D 工具现场作图。</p>
+        <div class="empty-actions">
+          <button type="button" class="btn primary" id="emptyUploadQuestion"><svg class="ic"><use href="#i-image"/></svg>上传题目图片</button>
+          <button type="button" class="btn ghost" id="emptyUpload3D"><svg class="ic"><use href="#i-cube"/></svg>上传 3D 图形</button>
+        </div>
+        <div class="empty-tip">也可以把图片直接拖到这个区域；图片会自动压缩并保存到你的教师端</div>
+      </div>
+      <div class="canvas-holder" id="canvasHolder" hidden>
+        <canvas id="boardCanvas"></canvas>
+      </div>
+    </section>
+
+    <section class="toolbar" id="toolbar" hidden aria-label="画板工具">
+      <div class="toolbar-row" id="toolRow">
+        <button type="button" class="tool-btn active" data-tool="pen" title="自由书写与圈画">笔</button>
+        <button type="button" class="tool-btn" data-tool="highlighter" title="半透明荧光笔">荧光笔</button>
+        <button type="button" class="tool-btn" data-tool="eraser" title="擦除批注与图形">橡皮</button>
+        <button type="button" class="tool-btn" data-tool="text" title="点击图片添加字母或文字标注">文字</button>
+        <button type="button" class="tool-btn" data-tool="line" title="拖动画直线段">直线</button>
+        <button type="button" class="tool-btn" data-tool="arrow" title="拖动画箭头">箭头</button>
+        <button type="button" class="tool-btn" data-tool="circle" title="从圆心拖动，或使用椭圆">圆</button>
+        <button type="button" class="tool-btn" data-tool="ellipse" title="拖动外接矩形画椭圆">椭圆</button>
+        <button type="button" class="tool-btn" data-tool="polygon" title="依次点击顶点，点回起点或「完成图形」闭合">多边形</button>
+        <button type="button" class="tool-btn" data-tool="angle" title="依次点击 A、顶点 O、B 三点画角">角</button>
+        <button type="button" class="tool-btn" data-tool="perp" title="拖动画底边并在起点作垂线">垂线</button>
+        <button type="button" class="finish-btn" id="finishShapeBtn" hidden>完成图形</button>
+        <span class="tool-sep"></span>
+        <span class="tool-label">3D</span>
+        <button type="button" class="tool-btn geo3d" data-tool="cuboid" title="拖动框出长方体（自动绘制隐藏虚线）">长方体</button>
+        <button type="button" class="tool-btn geo3d" data-tool="cube" title="拖动框出正方体">正方体</button>
+        <button type="button" class="tool-btn geo3d" data-tool="cylinder" title="拖动框出圆柱">圆柱</button>
+        <button type="button" class="tool-btn geo3d" data-tool="cone" title="拖动框出圆锥">圆锥</button>
+        <button type="button" class="tool-btn geo3d" data-tool="sphere" title="拖动框出球">球</button>
+        <button type="button" class="tool-btn geo3d" data-tool="pyramid" title="拖动框出棱锥">棱锥</button>
+        <button type="button" class="tool-btn geo3d" data-tool="prism" title="拖动框出三棱柱">三棱柱</button>
+        <span class="hint-note">板书自动保存到云端 · 支持触屏与手写笔</span>
+      </div>
+      <div class="toolbar-row">
+        <span class="tool-label">颜色</span>
+        <button type="button" class="swatch active" data-color="#ef4444" style="background:#ef4444" title="红色" aria-label="红色"></button>
+        <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" title="蓝色" aria-label="蓝色"></button>
+        <button type="button" class="swatch" data-color="#10b981" style="background:#10b981" title="绿色" aria-label="绿色"></button>
+        <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b" title="橙色" aria-label="橙色"></button>
+        <button type="button" class="swatch" data-color="#a855f7" style="background:#a855f7" title="紫色" aria-label="紫色"></button>
+        <button type="button" class="swatch" data-color="#111827" style="background:#111827" title="黑色" aria-label="黑色"></button>
+        <input type="color" class="custom-color" id="customColor" value="#ef4444" title="自定义颜色" aria-label="自定义颜色">
+        <span class="tool-sep"></span>
+        <span class="tool-label">粗细</span>
+        <input type="range" class="width-range" id="widthRange" min="2" max="12" step="1" value="4" aria-label="画笔粗细">
+        <span class="width-val" id="widthVal">4</span>
+        <span class="tool-sep"></span>
+        <button type="button" class="dash-btn" id="dashBtn" title="让直线、多边形等辅助线显示为虚线">虚线辅助线</button>
+        <input class="label-input" id="labelInput" placeholder="文字标注（如 A、∠ABC）" hidden aria-label="文字标注内容">
+        <span class="tool-sep"></span>
+        <span class="tool-label" style="font-weight:500;letter-spacing:0">快捷键：Ctrl+Z 撤销 · Esc 取消当前图形</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+(function () {
+  const API_BASE = (function () {
+    const h = location.hostname;
+    if (h === 'tiancha.asia' || h.endsWith('.github.io')) return 'https://api.tiancha.asia';
+    return '';
+  })();
+  const TOKEN_KEY = 'xh_learn_token_v3';
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  let token = '';
+  let me = null;
+  let boardsMeta = [];
+  let active = null;
+  let img = null;
+  let W = 0, H = 0, dpr = 1;
+  let tool = 'pen';
+  let color = '#ef4444';
+  let lineWidth = 4;
+  let dash = false;
+  let shapes = [];
+  let draft = null;
+  let polygonPts = null;
+  let anglePts = null;
+  let undoStack = [];
+  let redoStack = [];
+  let textCounter = 0;
+  let pointerState = null;
+  let pendingKind = 'question';
+  let dirty = false;
+  let saving = false;
+  let changeSeq = 0;
+  let autoTimer = null;
+  let fitTimer = null;
+  let toastTimer = null;
+  let uploading = false;
+
+  const canvas = $('#boardCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = $('#stageWrap');
+  const canvasHolder = $('#canvasHolder');
+  const emptyState = $('#emptyState');
+  const toolbar = $('#toolbar');
+  const titleInput = $('#boardTitle');
+  const saveStateEl = $('#saveState');
+  const labelInput = $('#labelInput');
+  const finishShapeBtn = $('#finishShapeBtn');
+
+  const TOOL_HINTS = {
+    pen: '笔：在图片上按住拖动书写、圈画',
+    highlighter: '荧光笔：半透明标记重点',
+    eraser: '橡皮：划过要擦除的批注或图形',
+    text: '文字：点击图片放置标注，可先输入自定义文字；留空自动 A、B、C…',
+    line: '直线：按住拖动绘制',
+    arrow: '箭头：按住拖动绘制，适合标方向与受力',
+    circle: '圆：从圆心向外拖动；椭圆工具则拖出外接矩形',
+    ellipse: '椭圆：按住拖动框出椭圆范围',
+    polygon: '多边形：依次点击顶点，再点起点或「完成图形」闭合',
+    angle: '角：依次点击一边上的点 A、顶点 O、另一边上的点 B',
+    perp: '垂线：拖动一条线段，会在起点自动作垂线与直角标记',
+    cuboid: '长方体：在图上按住拖动框出位置，自动绘制实线与隐藏虚线',
+    cube: '正方体：按住拖动框出位置，自动绘制实线与隐藏虚线',
+    cylinder: '圆柱：按住拖动框出位置，自动绘制上下底面与虚实线',
+    cone: '圆锥：按住拖动框出位置，自动绘制底面与虚实线',
+    sphere: '球：按住拖动框出位置，自动绘制球面与赤道虚实线',
+    pyramid: '棱锥：按住拖动框出位置，自动绘制底面与隐藏棱',
+    prism: '三棱柱：按住拖动框出位置，自动绘制前后三角形与隐藏棱'
+  };
+  const TOOL_NAMES = {
+    pen: '笔', highlighter: '荧光笔', eraser: '橡皮', text: '文字', line: '直线', arrow: '箭头',
+    circle: '圆', ellipse: '椭圆', polygon: '多边形', angle: '角', perp: '垂线',
+    cuboid: '长方体', cube: '正方体', cylinder: '圆柱', cone: '圆锥', sphere: '球', pyramid: '棱锥', prism: '三棱柱'
+  };
+  const TWO_POINT_TOOLS = ['line', 'arrow', 'circle', 'ellipse', 'perp', 'cuboid', 'cube', 'cylinder', 'cone', 'sphere', 'pyramid', 'prism'];
+  const DASH_ALLOWED = ['line', 'arrow', 'polygon', 'angle', 'perp'];
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function toast(msg, type) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast' + (type ? ' ' + type : ''); }, 2600);
+  }
+  function setSaveState(text, cls) {
+    saveStateEl.textContent = text || '';
+    saveStateEl.className = 'save-state' + (cls ? ' ' + cls : '');
+  }
+  function fmtTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts), now = new Date();
+    const p = n => String(n).padStart(2, '0');
+    if (d.toDateString() === now.toDateString()) return p(d.getHours()) + ':' + p(d.getMinutes());
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function fmtClock(ts) {
+    const d = new Date(ts); const p = n => String(n).padStart(2, '0');
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function genId() {
+    const rnd = Math.random().toString(36).slice(2, 10);
+    return 'tb_' + Date.now().toString(36) + rnd;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    const headers = {};
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (token) headers['X-XH-Token'] = token;
+    let res;
+    try {
+      res = await fetch(API_BASE + path, {
+        method: opts.method || 'GET', headers,
+        body: opts.body !== undefined ? opts.body : undefined,
+        cache: 'no-store'
+      });
+    } catch (e) {
+      throw new Error('网络连接失败，请检查网络后重试');
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      const err = new Error((data && data.error) || ('请求失败（' + res.status + '）'));
+      err.status = res.status;
+      throw err;
+    }
+    return data || {};
+  }
+
+  function showDenied(title, desc) {
+    $('#loading').hidden = true;
+    $('#shell').hidden = true;
+    $('#denied').hidden = false;
+    $('#gateTitle').textContent = title;
+    $('#gateDesc').textContent = desc;
+  }
+
+  async function boot() {
+    try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { token = ''; }
+    if (!token) {
+      showDenied('请先登录教师账号', '教师端与星衡网站共用登录状态。请先在星衡网站登录，再由管理员在管理后台为你开通教师身份，然后回到教师端。');
+      return;
+    }
+    let snap;
+    try {
+      const d = await api('/api/sync');
+      snap = d.snapshot || d || {};
+    } catch (e) {
+      if (e.status === 401) showDenied('登录状态已失效', '请重新登录教师账号后再打开教师端。');
+      else showDenied('暂时无法连接服务器', e.message || '请稍后刷新页面重试。');
+      return;
+    }
+    me = snap.me;
+    if (!me) { showDenied('登录状态已失效', '请重新登录教师账号后再打开教师端。'); return; }
+    if (me.role !== 'teacher' && me.role !== 'admin') {
+      showDenied('当前账号没有教师端权限', '教师端仅对教师账号开放。请让管理员在星衡管理后台「用户管理」中把你的账号设为教师，然后重新打开教师端。当前账号：' + me.nickname + '（' + (me.role === 'admin' ? '超级管理员' : '普通用户') + '）');
+      return;
+    }
+    $('#loading').hidden = true;
+    $('#shell').hidden = false;
+    $('#meName').textContent = me.nickname || '教师';
+    $('#meRole').textContent = me.role === 'admin' ? '超级管理员 · 教师端' : '教师账号';
+    $('#meAvatar').textContent = (me.nickname || '师').slice(0, 1);
+    bindEvents();
+    await loadBoards();
+  }
+
+  async function loadBoards() {
+    try {
+      const d = await api('/api/teacher/boards');
+      boardsMeta = d.boards || [];
+      renderBoardList();
+    } catch (e) {
+      if (e.status === 401) { showDenied('登录状态已失效', '请重新登录教师账号后再打开教师端。'); return; }
+      toast(e.message || '读取板书列表失败', 'err');
+    }
+  }
+
+  function renderBoardList() {
+    const list = $('#boardList');
+    if (!boardsMeta.length) {
+      list.innerHTML = '<div class="lib-empty">还没有板书<br>上传一张题目或 3D 图形开始讲题</div>';
+      return;
+    }
+    list.innerHTML = boardsMeta.map(b => {
+      const geo = b.kind === 'geometry3d';
+      return `<div class="board-item ${active && active.id === b.id ? 'active' : ''}" data-id="${escHtml(b.id)}" title="${escHtml(b.title)}">
+        <span class="board-kind ${geo ? 'geo' : ''}">${geo ? '3D' : '题'}</span>
+        <span class="board-info"><b>${escHtml(b.title || '未命名板书')}</b><small>${geo ? '3D 图形' : '题目图片'} · ${Number(b.shapeCount) || 0} 条批注 · ${fmtTime(b.updatedAt)}</small></span>
+        <button type="button" class="board-del" data-del="${escHtml(b.id)}" title="删除板书" aria-label="删除板书"><svg class="ic" style="width:14px;height:14px"><use href="#i-trash"/></svg></button>
+      </div>`;
+    }).join('');
+  }
+
+  function setLibraryOpen(open) {
+    $('#shell').classList.toggle('library-open', !!open);
+  }
+
+  function resetBoardState() {
+    active = null; img = null; shapes = []; draft = null; polygonPts = null; anglePts = null;
+    undoStack = []; redoStack = []; pointerState = null; dirty = false; changeSeq = 0;
+    clearTimeout(autoTimer);
+    titleInput.value = ''; titleInput.disabled = true;
+    saveStateEl.textContent = ''; saveStateEl.className = 'save-state';
+    canvasHolder.hidden = true; toolbar.hidden = true; emptyState.hidden = false;
+    $('#undoBtn').disabled = true; $('#redoBtn').disabled = true; $('#clearBtn').disabled = true;
+    $('#saveBtn').disabled = true; $('#exportBtn').disabled = true;
+    finishShapeBtn.hidden = true;
+    labelInput.hidden = true;
+    renderBoardList();
+  }
+
+  function startBoard(board) {
+    clearTimeout(autoTimer);
+    active = {
+      id: board.id, title: board.title || '未命名板书', kind: board.kind || 'question',
+      image: board.image, width: board.width || 0, height: board.height || 0,
+      createdAt: board.createdAt || Date.now(), updatedAt: board.updatedAt || Date.now()
+    };
+    img = null;
+    W = 0; H = 0;
+    shapes = Array.isArray(board.shapes) ? JSON.parse(JSON.stringify(board.shapes)) : [];
+    draft = null; polygonPts = null; anglePts = null; pointerState = null;
+    undoStack = []; redoStack = []; dirty = false; changeSeq = 0;
+    textCounter = shapes.filter(s => s && s.t === 'text').length;
+    titleInput.value = active.title; titleInput.disabled = false;
+    emptyState.hidden = true; canvasHolder.hidden = false; toolbar.hidden = false;
+    $('#stageTip').textContent = TOOL_HINTS[tool] || '';
+    setSaveState('已加载', 'ok');
+    $('#saveBtn').disabled = false; $('#exportBtn').disabled = false;
+    updateHistoryUi(); updateFinishBtn();
+    const im = new Image();
+    im.onload = function () {
+      if (!active) return;
+      img = im;
+      canvasHolder.hidden = false;
+      fitCanvas();
+    };
+    im.onerror = function () {
+      toast('图片加载失败，请重新上传', 'err');
+      resetBoardState();
+    };
+    im.src = active.image;
+    renderBoardList();
+  }
+
+  async function openBoard(id) {
+    if (dirty && !confirm('当前板书有未保存的修改，确定切换吗？')) return;
+    if (saving) { toast('正在保存，请稍候'); return; }
+    setSaveState('加载中…', 'saving');
+    try {
+      const d = await api('/api/teacher/boards/' + encodeURIComponent(id));
+      if (!d.board) throw new Error('板书不存在');
+      startBoard(d.board);
+      setLibraryOpen(false);
+    } catch (e) {
+      setSaveState('加载失败', 'err');
+      toast(e.message || '打开板书失败', 'err');
+      renderBoardList();
+    }
+  }
+
+  async function deleteBoard(id) {
+    const b = boardsMeta.find(x => x.id === id);
+    if (!confirm('确定删除「' + ((b && b.title) || '未命名板书') + '」吗？删除后无法恢复。')) return;
+    try {
+      await api('/api/teacher/boards/' + encodeURIComponent(id), { method: 'DELETE' });
+      toast('已删除板书', 'ok');
+      if (active && active.id === id) resetBoardState();
+      await loadBoards();
+    } catch (e) { toast(e.message || '删除失败', 'err'); }
+  }
+
+  function markDirty() {
+    if (!active) return;
+    dirty = true; changeSeq++;
+    setSaveState('未保存', '');
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => { if (dirty && active && !saving) saveBoard(false); }, 1800);
+  }
+
+  function serializeActive() {
+    return {
+      id: active.id, title: (titleInput.value.trim() || '未命名板书').slice(0, 60),
+      kind: active.kind, image: active.image, width: active.width || (img ? img.naturalWidth : 0),
+      height: active.height || (img ? img.naturalHeight : 0), shapes: shapes
+    };
+  }
+
+  async function saveBoard(showToast) {
+    if (!active || saving) return;
+    if (!dirty && !showToast) return;
+    const seqAtStart = changeSeq;
+    saving = true;
+    setSaveState('保存中…', 'saving');
+    $('#saveBtn').disabled = true;
+    try {
+      const body = serializeActive();
+      const d = await api('/api/teacher/boards', { method: 'POST', body: JSON.stringify(body) });
+      active.title = body.title;
+      active.image = body.image;
+      active.width = body.width; active.height = body.height;
+      active.updatedAt = (d.board && d.board.updatedAt) || Date.now();
+      const now = Date.now();
+      const meta = {
+        id: active.id, ownerUid: me.uid, ownerName: me.nickname || '', title: body.title, kind: body.kind,
+        width: body.width, height: body.height, shapeCount: shapes.length,
+        createdAt: active.createdAt || now, updatedAt: active.updatedAt, hasImage: true
+      };
+      const idx = boardsMeta.findIndex(b => b.id === active.id);
+      if (idx >= 0) boardsMeta[idx] = meta; else boardsMeta.unshift(meta);
+      boardsMeta.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      renderBoardList();
+      if (changeSeq === seqAtStart) {
+        dirty = false;
+        setSaveState('已保存 ' + fmtClock(active.updatedAt), 'ok');
+        if (showToast) toast('已保存到教师端', 'ok');
+      } else {
+        setSaveState('有新的修改未保存', '');
+        clearTimeout(autoTimer);
+        autoTimer = setTimeout(() => { if (dirty && active && !saving) saveBoard(false); }, 1200);
+      }
+    } catch (e) {
+      setSaveState('保存失败', 'err');
+      toast(e.message || '保存失败，请检查网络后重试', 'err');
+    } finally {
+      saving = false;
+      if (active) $('#saveBtn').disabled = false;
+    }
+  }
+
+  /* ---------- 图片上传与压缩 ---------- */
+  function pickFile(kind) {
+    pendingKind = kind;
+    const inp = $('#fileInput');
+    inp.value = '';
+    inp.click();
+  }
+
+  function loadImageFromObject(url) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('图片读取失败，请换一张图片试试'));
+      im.src = url;
+    });
+  }
+
+  async function compressImageFile(file) {
+    if (!file || !/^image\//.test(file.type || '')) throw new Error('请选择图片文件（JPG、PNG、WebP 等）');
+    const objectUrl = URL.createObjectURL(file);
+    let im;
+    try { im = await loadImageFromObject(objectUrl); }
+    finally { setTimeout(() => URL.revokeObjectURL(objectUrl), 2000); }
+    const nw = im.naturalWidth, nh = im.naturalHeight;
+    if (!nw || !nh) throw new Error('图片尺寸异常，无法读取');
+    let scale = Math.min(1, 1600 / Math.max(nw, nh));
+    let best = '';
+    const qualities = [0.86, 0.8, 0.72, 0.64, 0.56, 0.48];
+    for (let attempt = 0; attempt < 7; attempt++) {
+      const cw = Math.max(1, Math.round(nw * scale)), ch = Math.max(1, Math.round(nh * scale));
+      const c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      const x = c.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(im, 0, 0, cw, ch);
+      const q = qualities[Math.min(attempt, qualities.length - 1)];
+      best = c.toDataURL('image/jpeg', q);
+      if (best.length <= 1500000) return { dataUrl: best, width: cw, height: ch };
+      scale *= 0.84;
+    }
+    if (best.length > 3000000) throw new Error('图片过大，请裁剪或换一张更小的图片');
+    return { dataUrl: best, width: Math.round(nw * scale), height: Math.round(nh * scale) };
+  }
+
+  async function handleFile(file) {
+    if (!file || uploading) return;
+    uploading = true;
+    const kind = pendingKind;
+    const mask = document.createElement('div');
+    mask.className = 'uploading-mask';
+    mask.innerHTML = '<div class="uploading-card"><span class="spinner"></span><span>正在处理图片…</span></div>';
+    stageWrap.appendChild(mask);
+    try {
+      const res = await compressImageFile(file);
+      const cleanName = String(file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      const title = cleanName ? cleanName.slice(0, 48) : (kind === 'geometry3d' ? '三维空间图形' : '题目讲解');
+      const now = Date.now();
+      const board = {
+        id: genId(), title: title || '未命名板书', kind: kind, image: res.dataUrl,
+        width: res.width, height: res.height, shapes: [], createdAt: now, updatedAt: now
+      };
+      boardsMeta.unshift({ id: board.id, ownerUid: me.uid, ownerName: me.nickname, title: board.title, kind: board.kind, width: board.width, height: board.height, shapeCount: 0, createdAt: now, updatedAt: now, hasImage: true });
+      startBoard(board);
+      setLibraryOpen(false);
+      dirty = true; changeSeq++;
+      await saveBoard(false);
+      toast(kind === 'geometry3d' ? '3D 图形已上传，可直接用 3D 工具在图上讲解' : '题目图片已上传，开始圈画讲题吧', 'ok');
+    } catch (e) {
+      toast(e.message || '图片上传失败', 'err');
+    } finally {
+      uploading = false;
+      if (mask.parentNode) mask.parentNode.removeChild(mask);
+      $('#fileInput').value = '';
+    }
+  }
+
+  /* ---------- 画布与坐标 ---------- */
+  function fitCanvas() {
+    if (!active || !img) return;
+    const wrapW = stageWrap.clientWidth, wrapH = stageWrap.clientHeight;
+    const pad = window.innerWidth <= 640 ? 24 : 52;
+    const availW = Math.max(120, wrapW - pad), availH = Math.max(120, wrapH - pad - 20);
+    const scale = Math.min(availW / img.naturalWidth, availH / img.naturalHeight);
+    const cssW = Math.max(80, Math.floor(img.naturalWidth * scale));
+    const cssH = Math.max(80, Math.floor(img.naturalHeight * scale));
+    W = cssW; H = cssH;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvasHolder.style.width = W + 'px'; canvasHolder.style.height = H + 'px';
+    render();
+  }
+
+  function scheduleFit() {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitCanvas, 35);
+  }
+
+  function eventPoint(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: clamp((e.clientX - r.left) / r.width, 0, 1), y: clamp((e.clientY - r.top) / r.height, 0, 1) };
+  }
+  function normDist(a, b) { return Math.hypot((a.x - b.x) * W, (a.y - b.y) * H); }
+  function px(p) { return { x: p.x * W, y: p.y * H }; }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+  /* ---------- 渲染 ---------- */
+  function applyStroke(c, s) {
+    c.strokeStyle = s.c || '#ef4444';
+    c.lineWidth = s.w || 4;
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.globalAlpha = s.hi ? 0.34 : 1;
+    c.setLineDash(s.dash && DASH_ALLOWED.includes(s.t) ? [9, 7] : []);
+  }
+  function strokePath(c, pts, close) {
+    if (!pts.length) return;
+    c.beginPath();
+    c.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+    if (close) c.closePath();
+    c.stroke();
+  }
+  function arrowHead(c, a, b) {
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const len = clamp(dist(a, b) * 0.22, 8, 18);
+    c.beginPath();
+    c.moveTo(b.x, b.y);
+    c.lineTo(b.x - len * Math.cos(ang - 0.42), b.y - len * Math.sin(ang - 0.42));
+    c.moveTo(b.x, b.y);
+    c.lineTo(b.x - len * Math.cos(ang + 0.42), b.y - len * Math.sin(ang + 0.42));
+    c.stroke();
+  }
+  function drawRoundRect(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+  function drawTextShape(c, s) {
+    const p = px(s.p[0]);
+    const fs = s.fs || 26;
+    c.save();
+    c.font = '700 ' + fs + 'px "MiSans","PingFang SC","Microsoft YaHei",sans-serif';
+    c.textBaseline = 'middle'; c.textAlign = 'left';
+    const text = String(s.s || '');
+    const tw = c.measureText(text).width || fs;
+    const padX = fs * 0.28, boxH = fs * 1.35, boxW = tw + padX * 2;
+    c.fillStyle = 'rgba(255,255,255,.86)';
+    drawRoundRect(c, p.x - padX, p.y - boxH / 2, boxW, boxH, fs * 0.28);
+    c.fill();
+    c.fillStyle = s.c || '#ef4444';
+    c.fillText(text, p.x, p.y + fs * 0.03);
+    c.restore();
+  }
+
+  function drawGeo3D(c, s, bl, tr) {
+    const x = bl.x, y = bl.y, w = tr.x - bl.x, h = tr.y - bl.y;
+    if (w < 4 || h < 4) return;
+    const cx = x + w / 2;
+    const solid = function () { c.setLineDash([]); };
+    const hidden = function () { c.setLineDash([8, 6]); };
+    const seg = function (a, b) { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); };
+    const P = (px_, py_) => ({ x: px_, y: py_ });
+    const ell = function (ex, ey, rx, ry, start, end) { c.beginPath(); c.ellipse(ex, ey, Math.max(0.1, rx), Math.max(0.1, ry), 0, start, end); c.stroke(); };
+    const poly = function (pts) { c.beginPath(); c.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y); c.stroke(); };
+
+    if (s.t === 'cuboid' || s.t === 'cube') {
+      const d = Math.min(w, h) * 0.25;
+      const fx = x, fy = y + d, fw = w - d, fh = h - d;
+      const bx = fx + d, by = y;
+      const A = P(fx, fy), B = P(fx + fw, fy), C = P(fx + fw, fy + fh), D = P(fx, fy + fh);
+      const A2 = P(bx, by), B2 = P(bx + fw, by), C2 = P(bx + fw, by + fh), D2 = P(bx, by + fh);
+      solid();
+      poly([A, B, C, D, A]);
+      seg(A, A2); seg(B, B2); seg(C, C2);
+      seg(A2, B2); seg(B2, C2);
+      hidden();
+      seg(D2, A2); seg(D2, C2); seg(D2, D);
+      return;
+    }
+    if (s.t === 'cylinder') {
+      const rx = w / 2, ry = Math.min(h * 0.16, w * 0.18);
+      const ty = y + ry, by = y + h - ry;
+      solid();
+      ell(cx, ty, rx, ry, 0, Math.PI * 2);
+      seg(P(x, ty), P(x, by));
+      seg(P(x + w, ty), P(x + w, by));
+      ell(cx, by, rx, ry, 0, Math.PI);
+      hidden();
+      ell(cx, by, rx, ry, Math.PI, Math.PI * 2);
+      return;
+    }
+    if (s.t === 'cone') {
+      const rx = w / 2, ry = Math.min(h * 0.14, w * 0.17);
+      const apex = P(cx, y), by = y + h - ry;
+      solid();
+      seg(apex, P(x, by)); seg(apex, P(x + w, by));
+      ell(cx, by, rx, ry, 0, Math.PI);
+      hidden();
+      ell(cx, by, rx, ry, Math.PI, Math.PI * 2);
+      return;
+    }
+    if (s.t === 'sphere') {
+      const rx = w / 2, ry = h / 2, cy = y + h / 2;
+      const eqR = ry * 0.3;
+      const merR = rx * 0.3;
+      solid();
+      ell(cx, cy, rx, ry, 0, Math.PI * 2);
+      ell(cx, cy, rx, eqR, 0, Math.PI);
+      ell(cx, cy, merR, ry, -Math.PI / 2, Math.PI / 2);
+      hidden();
+      ell(cx, cy, rx, eqR, Math.PI, Math.PI * 2);
+      ell(cx, cy, merR, ry, Math.PI / 2, Math.PI * 1.5);
+      return;
+    }
+    if (s.t === 'pyramid') {
+      const d = Math.min(w, h) * 0.14;
+      const apex = P(cx, y);
+      const L = P(x, y + h - d * 1.3), F = P(cx, y + h), R = P(x + w, y + h - d * 1.3), B = P(cx, y + h - d * 2.6);
+      solid();
+      seg(apex, L); seg(apex, F); seg(apex, R);
+      seg(L, F); seg(F, R);
+      hidden();
+      seg(apex, B); seg(B, L); seg(B, R);
+      return;
+    }
+    if (s.t === 'prism') {
+      const d = Math.min(w, h) * 0.2;
+      const A = P(x, y + h), B = P(x + w * 0.48, y + d), C = P(x + w - d, y + h);
+      const A2 = P(x + d, y + h - d), B2 = P(x + d + w * 0.48, y), C2 = P(x + w, y + h - d);
+      solid();
+      poly([A, B, C, A]);
+      seg(A, A2); seg(B, B2); seg(C, C2);
+      seg(A2, B2); seg(B2, C2);
+      hidden();
+      seg(A2, C2); seg(A, A2);
+      return;
+    }
+  }
+
+  function drawShape(c, s) {
+    if (!s || !Array.isArray(s.p) || !s.p.length) return;
+    c.save();
+    try {
+      if (s.t === 'stroke') {
+        applyStroke(c, s);
+        strokePath(c, s.p.map(px), false);
+        return;
+      }
+      if (s.t === 'text') { drawTextShape(c, s); return; }
+      if (s.t === 'line' || s.t === 'arrow') {
+        applyStroke(c, s);
+        const a = px(s.p[0]), b = px(s.p[1] || s.p[0]);
+        strokePath(c, [a, b], false);
+        if (s.t === 'arrow') arrowHead(c, a, b);
+        return;
+      }
+      if (s.t === 'perp') {
+        applyStroke(c, s);
+        const a = px(s.p[0]), b = px(s.p[1] || s.p[0]);
+        const vx = b.x - a.x, vy = b.y - a.y, len = Math.hypot(vx, vy);
+        if (len < 1) return;
+        const ux = vx / len, uy = vy / len;
+        const plen = Math.max(24, len * 0.62);
+        const q = { x: a.x - uy * plen, y: a.y + ux * plen };
+        strokePath(c, [a, b], false);
+        strokePath(c, [a, q], false);
+        const m = Math.min(13, len * 0.15, plen * 0.3);
+        const p1 = { x: a.x + ux * m, y: a.y + uy * m };
+        const p2 = { x: p1.x - uy * m, y: p1.y + ux * m };
+        const p3 = { x: a.x - uy * m, y: a.y + ux * m };
+        c.setLineDash([]); strokePath(c, [p1, p2, p3], false);
+        return;
+      }
+      if (s.t === 'circle') {
+        applyStroke(c, s);
+        const a = px(s.p[0]), b = px(s.p[1] || s.p[0]);
+        const r = dist(a, b);
+        c.beginPath(); c.arc(a.x, a.y, Math.max(0.5, r), 0, Math.PI * 2); c.stroke();
+        return;
+      }
+      if (s.t === 'ellipse') {
+        applyStroke(c, s);
+        const a = px(s.p[0]), b = px(s.p[1] || s.p[0]);
+        const ex = (a.x + b.x) / 2, ey = (a.y + b.y) / 2, rx = Math.abs(b.x - a.x) / 2, ry = Math.abs(b.y - a.y) / 2;
+        if (rx < 0.5 || ry < 0.5) return;
+        c.beginPath(); c.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); c.stroke();
+        return;
+      }
+      if (s.t === 'polygon') {
+        applyStroke(c, s);
+        strokePath(c, s.p.map(px), true);
+        return;
+      }
+      if (s.t === 'angle') {
+        applyStroke(c, s);
+        const a = px(s.p[0]), o = px(s.p[1]), b = px(s.p[2] || s.p[1]);
+        strokePath(c, [a, o, b], false);
+        const v1x = a.x - o.x, v1y = a.y - o.y, v2x = b.x - o.x, v2y = b.y - o.y;
+        const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+        if (l1 > 12 && l2 > 12) {
+          const angA = Math.atan2(v1y, v1x), angB = Math.atan2(v2y, v2x);
+          let diff = angB - angA;
+          while (diff <= -Math.PI) diff += Math.PI * 2;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          const rr = Math.min(24, l1 * 0.28, l2 * 0.28);
+          c.beginPath();
+          c.arc(o.x, o.y, rr, angA, angA + diff, diff < 0);
+          c.stroke();
+        }
+        return;
+      }
+      if (['cuboid', 'cube', 'cylinder', 'cone', 'sphere', 'pyramid', 'prism'].includes(s.t)) {
+        applyStroke(c, s);
+        const a = px(s.p[0]), b = px(s.p[1] || s.p[0]);
+        drawGeo3D(c, s, { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) }, { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) });
+        return;
+      }
+    } finally { c.restore(); }
+  }
+
+  function render() {
+    if (!canvas || !W || !H) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (img) {
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(img, 0, 0, W, H);
+    }
+    for (let i = 0; i < shapes.length; i++) drawShape(ctx, shapes[i]);
+    if (draft) drawShape(ctx, draft);
+    if (polygonPts && polygonPts.length) {
+      ctx.save();
+      applyStroke(ctx, { t: 'polygon', c: color, w: lineWidth, dash: true });
+      strokePath(ctx, polygonPts.map(px), false);
+      ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      for (let i = 0; i < polygonPts.length; i++) {
+        const p = px(polygonPts[i]);
+        ctx.beginPath(); ctx.arc(p.x, p.y, i === 0 ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (anglePts && anglePts.length) {
+      ctx.save();
+      applyStroke(ctx, { t: 'angle', c: color, w: lineWidth, dash: false });
+      if (anglePts.length >= 2) strokePath(ctx, anglePts.map(px), false);
+      ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      for (const q of anglePts) { const p = px(q); ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+
+  /* ---------- 历史记录 ---------- */
+  function pushUndo(snapshot) {
+    undoStack.push(snapshot);
+    if (undoStack.length > 45) undoStack.shift();
+    redoStack = [];
+    updateHistoryUi();
+  }
+  function updateHistoryUi() {
+    if (!active) return;
+    $('#undoBtn').disabled = undoStack.length === 0;
+    $('#redoBtn').disabled = redoStack.length === 0;
+    $('#clearBtn').disabled = shapes.length === 0 && !polygonPts && !anglePts;
+  }
+  function undo() {
+    if (!active || !undoStack.length) return;
+    draft = null; polygonPts = null; anglePts = null;
+    redoStack.push(shapes.slice());
+    shapes = undoStack.pop();
+    updateHistoryUi(); updateFinishBtn(); markDirty(); render();
+  }
+  function redo() {
+    if (!active || !redoStack.length) return;
+    draft = null; polygonPts = null; anglePts = null;
+    undoStack.push(shapes.slice());
+    shapes = redoStack.pop();
+    updateHistoryUi(); updateFinishBtn(); markDirty(); render();
+  }
+  function clearAnnotations() {
+    if (!active) return;
+    if (!shapes.length && !polygonPts && !anglePts) return;
+    if (!confirm('确定清空当前画板的全部批注和图形吗？图片本身会保留，清空后可用「撤销」恢复。')) return;
+    pushUndo(shapes.slice());
+    shapes = []; draft = null; polygonPts = null; anglePts = null;
+    updateHistoryUi(); updateFinishBtn(); markDirty(); render();
+  }
+
+  /* ---------- 工具状态 ---------- */
+  function setTool(t) {
+    tool = t;
+    draft = null; polygonPts = null; anglePts = null; pointerState = null;
+    $$('#toolRow [data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+    labelInput.hidden = t !== 'text';
+    if (t === 'text') setTimeout(() => { try { labelInput.focus({ preventScroll: true }); } catch (e) {} }, 10);
+    $('#stageTip').textContent = TOOL_HINTS[t] || '';
+    updateFinishBtn(); updateHistoryUi(); render();
+  }
+  function updateFinishBtn() {
+    finishShapeBtn.hidden = !(tool === 'polygon' && polygonPts && polygonPts.length >= 3);
+  }
+  function setColor(c) {
+    color = c || '#ef4444';
+    $$('.swatch').forEach(sw => sw.classList.toggle('active', sw.dataset.color.toLowerCase() === color.toLowerCase()));
+    $('#customColor').value = /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#ef4444';
+  }
+
+  function nextAutoLabel() {
+    const idx = textCounter++;
+    if (idx < 26) return LETTERS[idx];
+    return LETTERS[idx % 26] + (Math.floor(idx / 26) + 1);
+  }
+  function finishPolygon() {
+    if (!polygonPts || polygonPts.length < 3) { polygonPts = null; updateFinishBtn(); updateHistoryUi(); render(); return; }
+    pushUndo(shapes.slice());
+    shapes.push({ t: 'polygon', c: color, w: lineWidth, p: polygonPts.slice(), dash: dash });
+    polygonPts = null; draft = null;
+    updateFinishBtn(); updateHistoryUi(); markDirty(); render();
+  }
+
+  /* ---------- 橡皮命中检测 ---------- */
+  function pointSegDist(px_, py_, a, b) {
+    const vx = b.x - a.x, vy = b.y - a.y;
+    const l2 = vx * vx + vy * vy;
+    let t = l2 ? ((px_ - a.x) * vx + (py_ - a.y) * vy) / l2 : 0;
+    t = clamp(t, 0, 1);
+    return Math.hypot(px_ - (a.x + vx * t), py_ - (a.y + vy * t));
+  }
+  function polylineHit(points, x, y, tol) {
+    if (!points.length) return false;
+    if (points.length === 1) return dist(points[0], { x, y }) <= tol;
+    for (let i = 1; i < points.length; i++) if (pointSegDist(x, y, points[i - 1], points[i]) <= tol) return true;
+    return false;
+  }
+  function pointInPoly(x, y, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function hitShape(s, x, y, tol) {
+    if (!s || !Array.isArray(s.p) || !s.p.length) return false;
+    const P = s.p.map(px);
+    const t = s.t;
+    if (t === 'stroke') return polylineHit(P, x, y, Math.max(8, (s.w || 4) / 2 + 5));
+    if (t === 'line' || t === 'arrow') return polylineHit(P, x, y, tol + 3);
+    if (t === 'perp') {
+      const a = P[0], b = P[1] || P[0]; const len = dist(a, b);
+      if (!len) return false;
+      const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, plen = Math.max(24, len * 0.62);
+      return pointSegDist(x, y, a, b) <= tol + 3 || pointSegDist(x, y, a, { x: a.x - uy * plen, y: a.y + ux * plen }) <= tol + 3;
+    }
+    if (t === 'circle') { const a = P[0], r = dist(P[0], P[1] || P[0]); return Math.abs(dist(a, { x, y }) - r) <= tol + 4; }
+    if (t === 'ellipse') {
+      const a = P[0], b = P[1] || P[0];
+      const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, rx = Math.max(1, Math.abs(b.x - a.x) / 2), ry = Math.max(1, Math.abs(b.y - a.y) / 2);
+      const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      return Math.abs(d - 1) * Math.min(rx, ry) <= tol + 5;
+    }
+    if (t === 'polygon') return polylineHit(P.concat([P[0]]), x, y, tol + 3) || pointInPoly(x, y, P);
+    if (t === 'angle') return polylineHit(P, x, y, tol + 3);
+    if (t === 'text') {
+      const p = P[0], fs = s.fs || 26, w = Math.max(fs, String(s.s || '').length * fs * 0.7);
+      return Math.abs(x - (p.x + w / 2)) <= w / 2 + 8 && Math.abs(y - p.y) <= fs * 0.85;
+    }
+    if (['cuboid', 'cube', 'cylinder', 'cone', 'sphere', 'pyramid', 'prism'].includes(t)) {
+      const a = P[0], b = P[1] || P[0];
+      return x >= Math.min(a.x, b.x) - 8 && x <= Math.max(a.x, b.x) + 8 && y >= Math.min(a.y, b.y) - 8 && y <= Math.max(a.y, b.y) + 8;
+    }
+    return false;
+  }
+  function eraseAt(p) {
+    const x = p.x * W, y = p.y * H;
+    const tol = Math.max(10, lineWidth * 1.5 + 4);
+    let removed = false;
+    for (let i = shapes.length - 1; i >= 0; i--) {
+      if (hitShape(shapes[i], x, y, tol)) { shapes.splice(i, 1); removed = true; }
+    }
+    return removed;
+  }
+
+  /* ---------- 指针事件 ---------- */
+  function onPointerDown(e) {
+    if (!active || !img) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    const p = eventPoint(e);
+    if (tool === 'text') {
+      const custom = labelInput.value.trim();
+      const label = custom || nextAutoLabel();
+      pushUndo(shapes.slice());
+      shapes.push({ t: 'text', c: color, p: [p], s: label.slice(0, 24), fs: 24 + lineWidth * 1.3 });
+      if (custom) labelInput.value = '';
+      updateHistoryUi(); markDirty(); render();
+      return;
+    }
+    if (tool === 'eraser') {
+      pointerState = { mode: 'erase', before: shapes.slice(), changed: false };
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      if (eraseAt(p)) { pointerState.changed = true; render(); }
+      return;
+    }
+    if (tool === 'polygon') {
+      if (!polygonPts) polygonPts = [];
+      if (polygonPts.length >= 3 && normDist(p, polygonPts[0]) < 26) { finishPolygon(); return; }
+      polygonPts.push(p);
+      updateFinishBtn(); updateHistoryUi(); render();
+      return;
+    }
+    if (tool === 'angle') {
+      if (!anglePts) anglePts = [];
+      anglePts.push(p);
+      if (anglePts.length === 3) {
+        pushUndo(shapes.slice());
+        shapes.push({ t: 'angle', c: color, w: lineWidth, p: anglePts.slice(), dash: dash });
+        anglePts = null;
+        markDirty(); updateHistoryUi();
+      }
+      render();
+      return;
+    }
+    if (tool === 'pen' || tool === 'highlighter') {
+      const s = {
+        t: 'stroke', c: color, p: [p], hi: tool === 'highlighter',
+        w: tool === 'highlighter' ? Math.max(14, lineWidth * 3.4) : lineWidth
+      };
+      pointerState = { mode: 'draw', before: shapes.slice(), shape: s };
+      draft = s;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      render();
+      return;
+    }
+    if (TWO_POINT_TOOLS.includes(tool)) {
+      const s = { t: tool, c: color, w: lineWidth, p: [p, p], dash: dash && DASH_ALLOWED.includes(tool) };
+      pointerState = { mode: 'shape', before: shapes.slice(), shape: s, start: p };
+      draft = s;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      render();
+      return;
+    }
+  }
+
+  function onPointerMove(e) {
+    if (!pointerState) return;
+    e.preventDefault();
+    const p = eventPoint(e);
+    if (pointerState.mode === 'draw') {
+      const pts = pointerState.shape.p;
+      const last = pts[pts.length - 1];
+      if (normDist(last, p) >= 1.2) { pts.push(p); render(); }
+      return;
+    }
+    if (pointerState.mode === 'shape') {
+      pointerState.shape.p[1] = p;
+      draft = pointerState.shape;
+      render();
+      return;
+    }
+    if (pointerState.mode === 'erase') {
+      if (eraseAt(p)) { pointerState.changed = true; render(); }
+    }
+  }
+
+  function finishPointer(e) {
+    if (!pointerState) return;
+    const st = pointerState;
+    pointerState = null;
+    try { if (e && e.pointerId !== undefined && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (st.mode === 'erase') {
+      if (st.changed) {
+        pushUndo(st.before);
+        updateHistoryUi(); markDirty(); render();
+      }
+      return;
+    }
+    if (st.mode === 'draw') {
+      const pts = st.shape.p;
+      draft = null;
+      if (pts.length >= 2) {
+        pushUndo(st.before);
+        shapes.push(st.shape);
+        updateHistoryUi(); markDirty();
+      }
+      render();
+      return;
+    }
+    if (st.mode === 'shape') {
+      const s = st.shape;
+      draft = null;
+      if (s.p && s.p.length >= 2 && normDist(s.p[0], s.p[1]) >= 7) {
+        pushUndo(st.before);
+        shapes.push(s);
+        updateHistoryUi(); markDirty();
+      }
+      render();
+    }
+  }
+
+  function cancelDrawing() {
+    if (polygonPts || anglePts || draft || pointerState) {
+      pointerState = null; draft = null; polygonPts = null; anglePts = null;
+      updateFinishBtn(); updateHistoryUi(); render();
+    }
+  }
+
+  /* ---------- 导出、全屏 ---------- */
+  function exportImage() {
+    if (!active || !img) return;
+    const outScale = Math.max(2, Math.min(4, (img.naturalWidth || W) / Math.max(1, W)));
+    const out = document.createElement('canvas');
+    out.width = Math.round(W * outScale); out.height = Math.round(H * outScale);
+    const x = out.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, out.width, out.height);
+    x.scale(outScale, outScale);
+    x.drawImage(img, 0, 0, W, H);
+    for (const s of shapes) drawShape(x, s);
+    const name = ((titleInput.value.trim() || '星衡讲解图').replace(/[\\/:*?"<>|]+/g, '_')).slice(0, 50) + '-讲解.png';
+    out.toBlob(function (blob) {
+      if (!blob) { toast('导出失败，请重试', 'err'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      toast('已导出讲解图', 'ok');
+    }, 'image/png');
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      if (!document.documentElement.requestFullscreen) { toast('当前浏览器不支持全屏，请按 F11 全屏'); return; }
+      document.documentElement.requestFullscreen().catch(() => toast('进入全屏失败，请按 F11 全屏', 'err'));
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bindEvents() {
+    $('#uploadQuestionBtn').addEventListener('click', () => pickFile('question'));
+    $('#upload3DBtn').addEventListener('click', () => pickFile('geometry3d'));
+    $('#emptyUploadQuestion').addEventListener('click', () => pickFile('question'));
+    $('#emptyUpload3D').addEventListener('click', () => pickFile('geometry3d'));
+    $('#fileInput').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleFile(f);
+    });
+    $('#refreshBoards').addEventListener('click', async () => { await loadBoards(); toast('已刷新板书列表'); });
+    $('#menuBtn').addEventListener('click', () => setLibraryOpen(true));
+    $('#libBackdrop').addEventListener('click', () => setLibraryOpen(false));
+    $('#boardList').addEventListener('click', e => {
+      const del = e.target.closest('[data-del]');
+      if (del) { e.stopPropagation(); deleteBoard(del.dataset.del); return; }
+      const item = e.target.closest('.board-item');
+      if (item) openBoard(item.dataset.id);
+    });
+
+    titleInput.addEventListener('input', () => { if (active) markDirty(); });
+    titleInput.addEventListener('blur', () => { if (active) titleInput.value = (titleInput.value.trim() || '未命名板书').slice(0, 60); });
+    $('#saveBtn').addEventListener('click', () => saveBoard(true));
+    $('#undoBtn').addEventListener('click', undo);
+    $('#redoBtn').addEventListener('click', redo);
+    $('#clearBtn').addEventListener('click', clearAnnotations);
+    $('#exportBtn').addEventListener('click', exportImage);
+    $('#fullBtn').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      $('#fullBtn').innerHTML = '<svg class="ic"><use href="#i-expand"/></svg>' + (document.fullscreenElement ? '退出全屏' : '全屏授课');
+      setTimeout(fitCanvas, 80);
+    });
+
+    $('#toolRow').addEventListener('click', e => {
+      const b = e.target.closest('[data-tool]');
+      if (b) setTool(b.dataset.tool);
+    });
+    finishShapeBtn.addEventListener('click', finishPolygon);
+    $$('.swatch').forEach(sw => sw.addEventListener('click', () => setColor(sw.dataset.color)));
+    $('#customColor').addEventListener('input', e => setColor(e.target.value));
+    $('#widthRange').addEventListener('input', e => {
+      lineWidth = Number(e.target.value) || 4;
+      $('#widthVal').textContent = String(lineWidth);
+    });
+    $('#dashBtn').addEventListener('click', () => {
+      dash = !dash;
+      $('#dashBtn').classList.toggle('active', dash);
+    });
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', finishPointer);
+    canvas.addEventListener('pointercancel', finishPointer);
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    // 拖拽上传
+    ['dragenter', 'dragover'].forEach(ev => stageWrap.addEventListener(ev, e => {
+      e.preventDefault(); stageWrap.classList.add('dragover');
+    }));
+    ['dragleave', 'drop'].forEach(ev => stageWrap.addEventListener(ev, e => {
+      e.preventDefault(); stageWrap.classList.remove('dragover');
+    }));
+    stageWrap.addEventListener('drop', e => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      pendingKind = /三维|3d|立体|几何/i.test(f.name || '') ? 'geometry3d' : (active && active.kind === 'geometry3d' ? 'geometry3d' : 'question');
+      handleFile(f);
+    });
+
+    window.addEventListener('resize', scheduleFit);
+    if (window.ResizeObserver) new ResizeObserver(scheduleFit).observe(stageWrap);
+    document.addEventListener('keydown', e => {
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea';
+      if (e.key === 'Escape') { cancelDrawing(); return; }
+      if (!typing && (e.ctrlKey || e.metaKey)) {
+        const k = e.key.toLowerCase();
+        if (k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+        else if (k === 'y') { e.preventDefault(); redo(); }
+        else if (k === 's') { e.preventDefault(); saveBoard(true); }
+      }
+    });
+    window.addEventListener('beforeunload', e => {
+      if (dirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

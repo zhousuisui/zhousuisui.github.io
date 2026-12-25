@@ -946,6 +946,7 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
 .portal-card{padding:30px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;gap:22px}
 .portal-card.study{--c1:#7bd7f7;--c2:#5e7df6}
 .portal-card.exam{--c1:#ffc48e;--c2:#ef8a9a}
+.portal-card.teacher{--c1:#8be7cf;--c2:#2fa8a0}
 .portal-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .portal-ico{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;font-size:27px;color:#fff}
 .portal-card.study .portal-ico{background:linear-gradient(140deg,#3387ee,#5c63e8);box-shadow:0 18px 34px -20px rgba(53,104,238,.75)}
@@ -1828,7 +1829,7 @@ function updateChrome(page, u) {
     <div class="nav-right">
       <button type="button" class="voice-entry" id="voiceCallBtn" title="站内实时语音通话" aria-label="打开语音通话">${icon('phone')}<span>语音</span></button>
       ${onlinePillHtml()}
-      ${u.role === 'admin' ? `<a class="admin-link" href="#/portal" title="返回双入口">${icon('grid')}<span>入口</span></a><a class="admin-link" href="#/admin">${icon('shield')}<span>管理后台</span></a>` : ''}
+      ${u.role === 'admin' ? `<a class="admin-link" href="#/portal" title="返回双入口">${icon('grid')}<span>入口</span></a><a class="admin-link" href="#/admin">${icon('shield')}<span>管理后台</span></a>` : u.role === 'teacher' ? `<a class="admin-link" href="#/portal" title="返回双入口">${icon('grid')}<span>入口</span></a>` : ''}
       <a class="user-chip" href="#/profile" title="个人中心">${avatarHtml(u)}<span style="min-width:0"><span class="u-name">${esc(u.nickname)}</span><span class="u-role">${u.verified ? '已实名' : 'UID ' + esc(u.uid)}</span></span></a>
       <button class="icon-btn" data-logout title="退出登录" aria-label="退出登录">${icon('logout')}</button>
     </div>
@@ -2075,7 +2076,7 @@ function bindAuth() {
     }
     const next = sessionStorage.getItem('xh_next'); sessionStorage.removeItem('xh_next');
     toast(blocked ? '登录成功；账号当前被限制发言，仅可浏览学习内容' : '登录成功，欢迎回来', blocked ? '' : 'ok');
-    const isAdminUser = !!(loggedUser && loggedUser.role === 'admin');
+    const isAdminUser = !!(loggedUser && (loggedUser.role === 'admin' || loggedUser.role === 'teacher'));
     const target = (next && !/^#\/(login|register)/.test(next)) ? next : (isAdminUser ? '#/portal' : '#/home');
     if (location.hash === target) renderRoute(); else location.hash = target;
   });
@@ -3235,7 +3236,7 @@ function renderProfile() {
           <div class="info-grid">
             <div class="info-cell"><small>手机号</small><b>${u.phone ? maskPhone(u.phone) : '未绑定'}</b></div>
             <div class="info-cell"><small>邮箱</small><b>${u.email ? maskEmail(u.email) : '未绑定'}</b></div>
-            <div class="info-cell"><small>账号角色</small><b>${u.role === 'admin' ? '超级管理员' : '普通用户'}</b></div>
+            <div class="info-cell"><small>账号角色</small><b>${u.role === 'admin' ? '超级管理员' : (u.role === 'teacher' ? '教师' : '普通用户')}</b></div>
             <div class="info-cell"><small>账号状态</small><b>${u.banned ? '已封禁' : (u.blocked ? '限制发言（拉黑）' : '正常')}</b></div>
           </div>
         </section>
@@ -3655,6 +3656,7 @@ function examSideHtml(active, title, desc, content, actions = '') {
         <button type="button" class="btn btn-primary btn-sm" id="examSideUploadBtn">${icon('plus')} 上传试卷 / 听力</button>
         <a class="btn btn-ghost btn-sm" href="#/portal">${icon('grid')} 返回双入口</a>
         <a class="btn btn-ghost btn-sm" href="#/home">${icon('home')} 进入星衡网站</a>
+        <a class="btn btn-ghost btn-sm" href="teacher.html" target="_blank" rel="noopener">${icon('spark')} 进入教师端</a>
         <button type="button" class="btn btn-ghost btn-sm" data-logout>${icon('logout')} 退出登录</button>
       </div>
     </aside>
@@ -3674,9 +3676,48 @@ function examSideHtml(active, title, desc, content, actions = '') {
 function renderPortal() {
   const u = currentUser();
   if (!u) { location.hash = '#/login'; return; }
-  if (u.role !== 'admin') { location.hash = '#/home'; return; }
+  if (u.role !== 'admin' && u.role !== 'teacher') { location.hash = '#/home'; return; }
   document.body.className = 'mode-portal';
   $('#siteHeader').innerHTML = ''; $('#mobileDock').innerHTML = '';
+  window.scrollTo(0, 0);
+  if (u.role === 'teacher') {
+    $('#app').innerHTML = `<div class="portal-page">
+      <div class="portal-top">
+        <a class="brand" href="#/portal" aria-label="教师入口"><span class="brand-mark">衡</span><span class="brand-text"><b>星衡 · 双入口</b><small>TEACHER ACCESS</small></span></a>
+        <div class="portal-top-right">
+          <span class="user-chip">${avatarHtml(u)}<span style="min-width:0"><span class="u-name">${esc(u.nickname)}</span><span class="u-role">教师</span></span></span>
+          <button class="icon-btn" data-logout title="退出登录" aria-label="退出登录">${icon('logout')}</button>
+        </div>
+      </div>
+      <div class="portal-main">
+        <span class="eyebrow orange">${icon('spark')} 教师专用入口</span>
+        <h1>选择要进入的系统</h1>
+        <p>星衡网站用于日常学习与教学参考，教师端用于上传题目、三维空间图形并在画板上讲解。教师端会在独立窗口打开。</p>
+        <div class="portal-grid">
+          <a class="liquid-card portal-card study" href="#/home">
+            <div class="portal-card-top"><span class="portal-ico">${icon('book')}</span><span class="chip blue">学习站</span></div>
+            <div>
+              <h2>进入星衡网站</h2>
+              <p>视频课、一数专区、电子课本、学习资料、AI 答疑、高考资讯与学习社区。</p>
+              <div class="portal-tags"><span>${icon('video')} 视频课</span><span>${icon('atom')} 一数专区</span><span>${icon('book')} 电子课本</span><span>${icon('chat')} 学习社区</span></div>
+            </div>
+            <span class="portal-enter">进入星衡网站 ${icon('arrow')}</span>
+          </a>
+          <a class="liquid-card portal-card teacher" href="teacher.html" target="_blank" rel="noopener">
+            <div class="portal-card-top"><span class="portal-ico">${icon('spark')}</span><span class="chip teal">教师端</span></div>
+            <div>
+              <h2>进入教师端</h2>
+              <p>上传题目图片和三维空间图形，在独立画板里用笔、荧光笔、几何画笔和 3D 图形工具圈画讲题。</p>
+              <div class="portal-tags"><span>${icon('doc')} 题目图片</span><span>${icon('atom')} 3D 图形</span><span>${icon('edit')} 画板批注</span><span>${icon('grid')} 独立窗口</span></div>
+            </div>
+            <span class="portal-enter">打开教师端 ${icon('arrow')}</span>
+          </a>
+        </div>
+        <div class="portal-note">${icon('shield')} 教师身份由管理员在后台开通或取消；普通用户无法进入教师端。</div>
+      </div>
+    </div>`;
+    return;
+  }
   const exams = examListSorted();
   const listenCount = exams.filter(e => examHasPart(e, 'listening')).length;
   const paperCount = exams.filter(e => examHasPart(e, 'paper')).length;
@@ -3716,7 +3757,6 @@ function renderPortal() {
       <div class="portal-note">${icon('shield')} 普通用户只有「星衡网站」入口；考试系统页面和文件接口均只对超级管理员开放。</div>
     </div>
   </div>`;
-  window.scrollTo(0, 0);
 }
 function renderExamSystem(seg, params) {
   if (!examCanAccess()) { renderForbidden('当前账号没有考试系统权限', '考试系统仅对超级管理员开放，你仍可正常使用星衡网站的学习功能。'); return; }
@@ -4279,7 +4319,7 @@ function adminShellHtml(active, title, desc, content, actions = '') {
     <aside class="admin-side glass">
       <div class="a-brand"><span class="brand-mark">衡</span><div><b>星衡管理后台</b><small>ADMIN CONSOLE</small></div></div>
       <nav class="a-nav" aria-label="后台导航">${links.map(([k, href, label, ic]) => `<a class="a-link ${active === k ? 'active' : ''}" href="${href}">${icon(ic)}<span>${label}</span>${k === 'reports' && pending ? `<span class="badge">${pending}</span>` : ''}</a>`).join('')}</nav>
-      <div class="a-side-foot"><a class="btn btn-ghost btn-sm" href="#/exam-system">${icon('doc')} 进入考试系统</a><a class="btn btn-ghost btn-sm" href="#/portal">${icon('grid')} 返回双入口</a><a class="btn btn-ghost btn-sm" href="#/home">${icon('home')} 返回用户端</a><a class="btn btn-ghost btn-sm" href="#/profile">${icon('user')} 个人中心</a><button class="btn btn-ghost btn-sm" data-logout>${icon('logout')} 退出登录</button></div>
+      <div class="a-side-foot"><a class="btn btn-ghost btn-sm" href="#/exam-system">${icon('doc')} 进入考试系统</a><a class="btn btn-ghost btn-sm" href="#/portal">${icon('grid')} 返回双入口</a><a class="btn btn-ghost btn-sm" href="teacher.html" target="_blank" rel="noopener">${icon('spark')} 进入教师端</a><a class="btn btn-ghost btn-sm" href="#/home">${icon('home')} 返回用户端</a><a class="btn btn-ghost btn-sm" href="#/profile">${icon('user')} 个人中心</a><button class="btn btn-ghost btn-sm" data-logout>${icon('logout')} 退出登录</button></div>
     </aside>
     <section class="admin-main">
       <div class="admin-top"><div><span class="eyebrow">${icon('shield')} 管理后台</span><h1>${esc(title)}</h1><p>${desc}</p></div><div class="admin-top-right">${onlinePillHtml()}<span class="admin-top-line"></span>${actions}<button class="btn btn-danger btn-sm" type="button" data-admin-revoke-all title="强制所有已登录用户下线">${icon('logout')} 一键下线</button></div></div>
@@ -4342,17 +4382,17 @@ function renderAdminUsers() {
       ${users.map(u => `<tr data-user-row data-search="${esc((u.nickname + ' ' + u.uid + ' ' + (u.phone || '') + ' ' + (u.email || '') + ' ' + (u.lastLoginIp || '') + ' ' + (u.lastLoginLocation || '') + ' ' + (u.lastLoginIsp || '')).toLowerCase())}">
         <td><div class="a-user">${avatarHtml(u)}<div><b>${esc(u.nickname)}${u.uid === me.uid ? ' <span class="chip teal" style="padding:1px 6px;font-size:10px">当前账号</span>' : ''}</b><small>UID ${esc(u.uid)}</small></div></div></td>
         <td><div>${u.phone ? esc(u.phone) : '—'}</div><small class="muted">${esc(u.email || '')}</small></td>
-        <td><div>${u.verified ? '<span class="status-tag ok">已实名</span>' : '<span class="status-tag gray">未实名</span>'}</div><small class="muted">${esc(u.realName || '—')} · ${u.role === 'admin' ? '超级管理员' : '普通用户'}</small></td>
+        <td><div>${u.verified ? '<span class="status-tag ok">已实名</span>' : '<span class="status-tag gray">未实名</span>'}</div><small class="muted">${esc(u.realName || '—')} · ${u.role === 'admin' ? '超级管理员' : (u.role === 'teacher' ? '教师' : '普通用户')}</small></td>
         <td>${u.lastLoginIp ? `<div class="ip-mono">${esc(u.lastLoginIp)}</div><small class="muted">${esc(u.lastLoginLocation || '未知')}${u.lastLoginIsp ? ' · ' + esc(u.lastLoginIsp) : ''}</small><small class="muted" style="display:block">${u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : ''}</small>` : '<span class="small muted">暂无登录记录</span>'}</td>
         <td>${userStatusTag(u)}</td>
         <td>${fmtDate(u.createdAt)}</td>
-        <td><div class="a-actions"><button class="btn btn-ghost btn-sm" data-user-act="block" data-uid="${esc(u.uid)}" ${u.role === 'admin' ? 'disabled title="管理员账号不可操作"' : ''}>${u.blocked ? '解除拉黑' : '拉黑'}</button><button class="btn btn-danger btn-sm" data-user-act="ban" data-uid="${esc(u.uid)}" ${u.role === 'admin' ? 'disabled title="管理员账号不可操作"' : ''}>${u.banned ? '解除封禁' : '封禁'}</button></div></td>
+        <td><div class="a-actions"><button class="btn btn-ghost btn-sm" data-user-act="teacher" data-uid="${esc(u.uid)}" ${u.role === 'admin' ? 'disabled title="管理员账号不可操作"' : ''}>${u.role === 'teacher' ? '取消教师' : '设为教师'}</button><button class="btn btn-ghost btn-sm" data-user-act="block" data-uid="${esc(u.uid)}" ${u.role === 'admin' ? 'disabled title="管理员账号不可操作"' : ''}>${u.blocked ? '解除拉黑' : '拉黑'}</button><button class="btn btn-danger btn-sm" data-user-act="ban" data-uid="${esc(u.uid)}" ${u.role === 'admin' ? 'disabled title="管理员账号不可操作"' : ''}>${u.banned ? '解除封禁' : '封禁'}</button></div></td>
       </tr>`).join('')}
     </tbody></table></div>
     <div class="empty hidden" id="adminUserEmpty" style="padding:22px"><b>没有匹配的用户</b>换个关键词试试</div>
-    <p class="read-only-note">说明：拉黑（限制发言）后用户仍可登录、浏览学习内容，但不能在社区发帖和评论；封禁后该账号将无法登录。</p>
+    <p class="read-only-note">说明：设为教师后，该账号登录时可选择进入「星衡网站」或「教师端」，教师端支持上传题目图片、三维空间图形并用画板讲题；取消教师身份后收回教师端权限。拉黑（限制发言）后用户仍可登录、浏览学习内容，但不能在社区发帖和评论；封禁后该账号将无法登录。</p>
   </div>`;
-  adminShellHtml('users', '用户管理', '查看全量用户数据，对违规账号进行拉黑（限制发言）或封禁（禁止登录）。', content);
+  adminShellHtml('users', '用户管理', '查看全量用户数据，开通或取消教师身份，对违规账号进行拉黑（限制发言）或封禁（禁止登录）。', content);
   const inp = $('#adminUserSearch');
   inp.addEventListener('input', () => {
     const q = inp.value.trim().toLowerCase(); let n = 0;
@@ -4441,8 +4481,18 @@ function adminUserAction(uidVal, act) {
   const me = currentUser(); const target = userByUid(uidVal);
   if (!target) { toast('用户不存在', 'err'); return; }
   if (target.uid === me.uid) { toast('不能对当前登录的管理员账号执行此操作', 'err'); return; }
-  if (target.role === 'admin') { toast('不能对管理员账号执行拉黑或封禁', 'err'); return; }
-  if (act === 'block') {
+  if (target.role === 'admin') { toast('不能对管理员账号执行此操作', 'err'); return; }
+  if (act === 'teacher') {
+    const next = target.role !== 'teacher';
+    openConfirm(next ? '设为教师' : '取消教师身份', next ? `确认将「${esc(target.nickname)}」（UID ${esc(target.uid)}）设为教师？<br>开通后该账号登录时可选择进入「星衡网站」或「教师端」，可使用独立画板讲题功能。` : `确认取消「${esc(target.nickname)}」的教师身份？<br>取消后该账号仍可使用星衡网站，但将无法进入教师端。`, async () => {
+      if (REMOTE) {
+        const r = await remoteMutate('/api/admin/users/' + encodeURIComponent(uidVal) + '/flag', 'POST', { field: 'teacher', value: next });
+        if (!r.ok) return;
+        toast(next ? '已设为教师，该账号可进入教师端' : '已取消教师身份', 'ok'); renderRoute(); return;
+      }
+      target.role = next ? 'teacher' : 'user'; saveDB(); toast(next ? '已设为教师，该账号可进入教师端' : '已取消教师身份', 'ok'); renderRoute();
+    }, next ? '确认设为教师' : '确认取消');
+  } else if (act === 'block') {
     const next = !target.blocked;
     openConfirm(next ? '拉黑用户' : '解除拉黑', next ? `确认拉黑「${esc(target.nickname)}」（UID ${esc(target.uid)}）？<br>拉黑后该用户仍可登录和浏览学习内容，但会被限制在社区发帖、评论。` : `确认解除「${esc(target.nickname)}」的发言限制？`, async () => {
       if (REMOTE) {
@@ -5254,9 +5304,9 @@ function renderRoute() {
   const { seg, params } = parseHash();
   const page = seg[0] || '';
   const u = currentUser();
-  if (!page) { const h = !u ? '#/login' : (u.role === 'admin' ? '#/portal' : '#/home'); if (location.hash === h) renderRoute(); else location.hash = h; return; }
-  if (page === 'login') { if (u) { location.hash = u.role === 'admin' ? '#/portal' : '#/home'; return; } renderAuth('login'); window.scrollTo(0, 0); return; }
-  if (page === 'register') { if (u) { location.hash = u.role === 'admin' ? '#/portal' : '#/home'; return; } renderAuth('register'); window.scrollTo(0, 0); return; }
+  if (!page) { const h = !u ? '#/login' : ((u.role === 'admin' || u.role === 'teacher') ? '#/portal' : '#/home'); if (location.hash === h) renderRoute(); else location.hash = h; return; }
+  if (page === 'login') { if (u) { location.hash = (u.role === 'admin' || u.role === 'teacher') ? '#/portal' : '#/home'; return; } renderAuth('login'); window.scrollTo(0, 0); return; }
+  if (page === 'register') { if (u) { location.hash = (u.role === 'admin' || u.role === 'teacher') ? '#/portal' : '#/home'; return; } renderAuth('register'); window.scrollTo(0, 0); return; }
   if (page === 'community') {
     if (seg[1] === 'post' && seg[2]) renderCommunityPost(seg[2]); else renderCommunityList(params);
     window.scrollTo(0, 0); return;
@@ -5267,7 +5317,7 @@ function renderRoute() {
     window.scrollTo(0, 0); return;
   }
   if (page === 'portal') {
-    if (u.role !== 'admin') { location.hash = '#/home'; return; }
+    if (u.role !== 'admin' && u.role !== 'teacher') { location.hash = '#/home'; return; }
     renderPortal();
     window.scrollTo(0, 0); return;
   }
