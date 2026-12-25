@@ -95,11 +95,11 @@ header{position:fixed;left:16px;top:14px;right:16px;display:flex;gap:12px;align-
 <div id="loading"><div class="ring"></div><span>正在加载三维模型…</span></div>
 
 <script type="importmap">
-{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"./vendor/three.module.js"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
 
 /* ================= 基础场景 ================= */
 const stage = document.getElementById('stage');
