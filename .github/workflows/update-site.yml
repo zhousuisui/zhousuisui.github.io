@@ -15,17 +15,20 @@ jobs:
         run: |
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/pRXq9EXC2Z
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/yVZAZhvSma
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o geometry3d.html https://aka.doubaocdn.com/s/EumGT5NcuS
           test $(wc -c < index.html) -gt 500000
           test $(wc -c < teacher.html) -gt 40000
+          test $(wc -c < geometry3d.html) -gt 40000
           grep -q 'voiceCallBtn' index.html
           grep -q '打开教师端' index.html
           grep -q 'https://api.tiancha.asia' index.html
           grep -q '星衡 · 教师端' teacher.html
           grep -q 'api.tiancha.asia' teacher.html
-          ls -lh index.html teacher.html
+          grep -q '立体几何' geometry3d.html
+          ls -lh index.html teacher.html geometry3d.html
       - name: Commit pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html teacher.html
-          git diff --cached --quiet || (git commit -m "Update Star site and add teacher board" && git push)
+          git add index.html teacher.html geometry3d.html
+          git diff --cached --quiet || (git commit -m "Update Star site, teacher board, and 3D demo" && git push)
