@@ -14,7 +14,7 @@ jobs:
       - name: Download latest pages
         run: |
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/pRXq9EXC2Z
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/yVZAZhvSma
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/p2FUZEUiZu
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o geometry3d.html https://aka.doubaocdn.com/s/EumGT5NcuS
           test $(wc -c < index.html) -gt 500000
           test $(wc -c < teacher.html) -gt 40000
@@ -24,6 +24,8 @@ jobs:
           grep -q 'https://api.tiancha.asia' index.html
           grep -q '星衡 · 教师端' teacher.html
           grep -q 'api.tiancha.asia' teacher.html
+          grep -q 'geoDemoBtn' teacher.html
+          grep -q 'GEO_DEMO_URL' teacher.html
           grep -q '立体几何' geometry3d.html
           ls -lh index.html teacher.html geometry3d.html
       - name: Commit pages
