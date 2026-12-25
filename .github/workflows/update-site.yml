@@ -11,16 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download latest index
+      - name: Download latest pages
         run: |
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/Du45tfYc3N
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/pRXq9EXC2Z
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/yVZAZhvSma
           test $(wc -c < index.html) -gt 500000
+          test $(wc -c < teacher.html) -gt 40000
           grep -q 'voiceCallBtn' index.html
+          grep -q '打开教师端' index.html
           grep -q 'https://api.tiancha.asia' index.html
-          ls -lh index.html
-      - name: Commit index.html
+          grep -q '星衡 · 教师端' teacher.html
+          grep -q 'api.tiancha.asia' teacher.html
+          ls -lh index.html teacher.html
+      - name: Commit pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git diff --cached --quiet || (git commit -m "Fix cloud API base in production site" && git push)
+          git add index.html teacher.html
+          git diff --cached --quiet || (git commit -m "Update Star site and add teacher board" && git push)
