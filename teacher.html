@@ -159,6 +159,16 @@ button{cursor:pointer}
   .empty-state h2{font-size:18px}
   .brand{padding-top:14px}
 }
+
+.upload-btn.demo .up-ico{background:#eef0ff;color:#5b48d8}
+.empty-actions{flex-wrap:wrap}
+.demo-modal{position:fixed;inset:0;z-index:320;background:#070b16;display:flex;flex-direction:column}
+.demo-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#0d1426;color:#eaf0ff;border-bottom:1px solid rgba(140,170,255,.2)}
+.demo-bar b{display:block;font-size:14px}
+.demo-bar small{display:block;margin-top:2px;font-size:10.5px;color:#91a5ca}
+.demo-bar-actions{display:flex;align-items:center;gap:8px;flex:none}
+.demo-frame{flex:1;width:100%;border:0;background:#070b16;display:block}
+@media (max-width:640px){.demo-bar{padding:8px 10px}.demo-bar b{font-size:12.5px}.demo-bar small{display:none}.demo-bar .btn{padding:7px 9px;font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -203,7 +213,11 @@ button{cursor:pointer}
       </button>
       <button type="button" class="upload-btn geo" id="upload3DBtn">
         <span class="up-ico"><svg class="ic" style="width:18px;height:18px"><use href="#i-cube"/></svg></span>
-        <span>上传 3D 空间图形<small>立体几何图、三维示意图</small></span>
+        <span>上传 3D 示意图<small>立体几何图、三维示意图（静态图片）</small></span>
+      </button>
+      <button type="button" class="upload-btn demo" id="geoDemoBtn">
+        <span class="up-ico"><svg class="ic" style="width:18px;height:18px"><use href="#i-cube"/></svg></span>
+        <span>3D 动态演示<small>圆锥双球、勒洛四面体 · 云端互动</small></span>
       </button>
       <input type="file" id="fileInput" accept="image/*" hidden>
     </div>
@@ -240,16 +254,17 @@ button{cursor:pointer}
     </header>
 
     <section class="stage-wrap" id="stageWrap">
-      <div class="stage-tip" id="stageTip">上传题目或 3D 图形后，即可用笔、几何画笔和 3D 图形工具讲题</div>
+      <div class="stage-tip" id="stageTip">上传题目或 3D 示意图后，用笔与几何工具讲题；3D 动态演示可直接打开圆锥双球、勒洛四面体等模型</div>
       <div class="empty-state" id="emptyState">
         <div class="empty-ico"><svg class="ic" style="width:28px;height:28px"><use href="#i-cube"/></svg></div>
         <h2>上传一道题，开始讲题</h2>
         <p>支持上传题目图片和三维空间图形。上传后可在图片上直接用笔批注、画辅助线、添加标注，也可以使用正方体、长方体、圆柱、圆锥、球等 3D 工具现场作图。</p>
         <div class="empty-actions">
           <button type="button" class="btn primary" id="emptyUploadQuestion"><svg class="ic"><use href="#i-image"/></svg>上传题目图片</button>
-          <button type="button" class="btn ghost" id="emptyUpload3D"><svg class="ic"><use href="#i-cube"/></svg>上传 3D 图形</button>
+          <button type="button" class="btn ghost" id="emptyUpload3D"><svg class="ic"><use href="#i-cube"/></svg>上传 3D 示意图</button>
+          <button type="button" class="btn ghost" id="emptyGeoDemoBtn"><svg class="ic"><use href="#i-cube"/></svg>打开 3D 动态演示</button>
         </div>
-        <div class="empty-tip">也可以把图片直接拖到这个区域；图片会自动压缩并保存到你的教师端</div>
+        <div class="empty-tip">也可以把图片直接拖到这个区域；图片会自动压缩并保存到云端</div>
       </div>
       <div class="canvas-holder" id="canvasHolder" hidden>
         <canvas id="boardCanvas"></canvas>
@@ -304,6 +319,17 @@ button{cursor:pointer}
   </main>
 </div>
 
+<div class="demo-modal" id="geoDemoModal" hidden>
+  <div class="demo-bar">
+    <span><b>立体几何 · 3D 互动演示</b><small>云端加载 · 拖动旋转 · 滚轮缩放</small></span>
+    <div class="demo-bar-actions">
+      <a class="btn ghost" href="https://tiancha.asia/geometry3d.html" target="_blank" rel="noopener">新窗口打开</a>
+      <button type="button" class="btn ghost" id="geoDemoClose">关闭演示</button>
+    </div>
+  </div>
+  <iframe id="geoDemoFrame" class="demo-frame" title="立体几何 3D 互动演示" src="about:blank"></iframe>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -315,6 +341,7 @@ button{cursor:pointer}
     return '';
   })();
   const TOKEN_KEY = 'xh_learn_token_v3';
+  const GEO_DEMO_URL = 'https://tiancha.asia/geometry3d.html';
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
 
@@ -1288,10 +1315,27 @@ button{cursor:pointer}
     }
   }
 
+  function openGeoDemo() {
+    const modal = $('#geoDemoModal'), frame = $('#geoDemoFrame');
+    if (frame.getAttribute('src') !== GEO_DEMO_URL) frame.src = GEO_DEMO_URL;
+    modal.hidden = false;
+  }
+  function closeGeoDemo() {
+    const modal = $('#geoDemoModal'), frame = $('#geoDemoFrame');
+    modal.hidden = true;
+    frame.src = 'about:blank';
+  }
+
   /* ---------- 事件绑定 ---------- */
   function bindEvents() {
     $('#uploadQuestionBtn').addEventListener('click', () => pickFile('question'));
     $('#upload3DBtn').addEventListener('click', () => pickFile('geometry3d'));
+    $('#geoDemoBtn').addEventListener('click', openGeoDemo);
+    $('#emptyGeoDemoBtn').addEventListener('click', openGeoDemo);
+    $('#geoDemoClose').addEventListener('click', closeGeoDemo);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !$('#geoDemoModal').hidden) closeGeoDemo();
+    });
     $('#emptyUploadQuestion').addEventListener('click', () => pickFile('question'));
     $('#emptyUpload3D').addEventListener('click', () => pickFile('geometry3d'));
     $('#fileInput').addEventListener('change', e => {
