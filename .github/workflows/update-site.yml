@@ -15,10 +15,15 @@ jobs:
         run: |
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/pRXq9EXC2Z
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/p2FUZEUiZu
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o geometry3d.html https://aka.doubaocdn.com/s/EumGT5NcuS
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o geometry3d.html https://aka.doubaocdn.com/s/ZUBI72xaWj
+          mkdir -p vendor
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o vendor/three.module.js https://aka.doubaocdn.com/s/TQnq8GC7N3
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o vendor/OrbitControls.js https://aka.doubaocdn.com/s/FJONsPJNU3
           test $(wc -c < index.html) -gt 500000
           test $(wc -c < teacher.html) -gt 40000
           test $(wc -c < geometry3d.html) -gt 40000
+          test $(wc -c < vendor/three.module.js) -gt 1000000
+          test $(wc -c < vendor/OrbitControls.js) -gt 20000
           grep -q 'voiceCallBtn' index.html
           grep -q '打开教师端' index.html
           grep -q 'https://api.tiancha.asia' index.html
@@ -27,10 +32,12 @@ jobs:
           grep -q 'geoDemoBtn' teacher.html
           grep -q 'GEO_DEMO_URL' teacher.html
           grep -q '立体几何' geometry3d.html
-          ls -lh index.html teacher.html geometry3d.html
+          grep -q './vendor/three.module.js' geometry3d.html
+          grep -q './vendor/OrbitControls.js' geometry3d.html
+          ls -lh index.html teacher.html geometry3d.html vendor/three.module.js vendor/OrbitControls.js
       - name: Commit pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html teacher.html geometry3d.html
+          git add index.html teacher.html geometry3d.html vendor/three.module.js vendor/OrbitControls.js
           git diff --cached --quiet || (git commit -m "Update Star site, teacher board, and 3D demo" && git push)
