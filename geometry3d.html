@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>立体几何 · 3D 交互演示</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#070b16;--panel:rgba(16,24,44,.72);--line:rgba(140,170,255,.22);--txt:#eaf0ff;--sub:#9db0d4;--acc:#6ea8ff;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 70% -10%,#15244a 0%,#0a1124 45%,#05070f 100%);color:var(--txt);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+#stage{position:fixed;inset:0;}
+#stage canvas{display:block;touch-action:none;}
+.glass{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);}
+header{position:fixed;left:16px;top:14px;right:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;pointer-events:none;z-index:10;}
+.brand{pointer-events:auto;padding:10px 16px;display:flex;align-items:center;gap:10px;}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#7be0ff,#7a7bff);box-shadow:0 0 16px #6ea8ff;}
+.brand b{font-size:15px;font-weight:700;letter-spacing:.5px;white-space:nowrap;}
+.tabs{pointer-events:auto;display:flex;padding:4px;gap:4px;}
+.tab{border:0;background:transparent;color:var(--sub);font:500 13px/1 "Noto Sans SC",sans-serif;padding:9px 14px;border-radius:12px;cursor:pointer;transition:.25s;white-space:nowrap;}
+.tab:hover{color:#fff;}
+.tab.on{color:#081021;background:linear-gradient(135deg,#8fd6ff,#8d9cff);font-weight:700;box-shadow:0 4px 16px rgba(110,168,255,.35);}
+#info{position:fixed;left:16px;top:76px;width:292px;max-height:calc(100vh - 100px);overflow-y:auto;padding:13px 15px 12px;z-index:9;font-size:12.5px;line-height:1.65;color:#cfe0ff;scrollbar-width:thin;scrollbar-color:rgba(120,160,255,.4) transparent;}
+#info h2{margin:0 0 6px;font-size:14px;color:#fff;font-weight:700;}
+#info p{margin:4px 0;color:var(--sub);}
+#info .kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dashed rgba(140,170,255,.14);}
+#info .kv:last-child{border-bottom:0;}
+#info .kv span:first-child{color:var(--sub);}
+#info .kv span:last-child{color:#eaf3ff;font-weight:500;text-align:right;}
+#info .hud{margin-top:8px;padding:6px 9px;border-radius:10px;background:rgba(110,168,255,.10);border:1px solid rgba(110,168,255,.2);font-size:12px;color:#cfe4ff;line-height:1.55;}
+#info .hud b{color:#ffe27a;font-weight:700;}
+.opts{margin-top:10px;padding-top:8px;border-top:1px solid rgba(140,170,255,.2);}
+.opts-h{font-size:12px;font-weight:700;color:#fff;display:flex;justify-content:space-between;align-items:center;}
+.opts-h span{font-weight:400;font-size:10.5px;color:#7f96bd;}
+.opt-btns{display:flex;gap:5px;margin:7px 0 6px;}
+.opt-btns button{flex:1;height:27px;border-radius:8px;border:1px solid rgba(120,160,255,.3);background:rgba(70,110,190,.18);color:#cfe0ff;font:600 12px/1 "Noto Sans SC",sans-serif;cursor:pointer;transition:.18s;}
+.opt-btns button:hover{background:rgba(70,120,220,.4);}
+.opt-btns button.on{background:linear-gradient(135deg,#7fd1ff,#8e9eff);color:#071022;border-color:#a8dbff;}
+.opt-desc{font-size:11.5px;line-height:1.55;color:#a9c1e8;}
+.opt-desc .ok{color:#7ae582;font-weight:700;}
+.opt-desc .no{color:#ff8fa8;font-weight:700;}
+#info .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;margin-right:5px;background:rgba(110,168,255,.16);color:#9cc4ff;border:1px solid rgba(110,168,255,.25);}
+#tools{position:fixed;right:16px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:10;}
+#tools button{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:#dce9ff;font:600 17px/1 "Noto Sans SC",sans-serif;cursor:pointer;backdrop-filter:blur(12px);transition:.2s;display:flex;align-items:center;justify-content:center;}
+#tools button:hover{background:rgba(52,86,160,.72);border-color:#6ea8ff;transform:translateY(-1px);}
+#tools button.active{background:linear-gradient(135deg,#7fd1ff,#8e9eff);color:#071022;}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font-size:12px;color:#90a6cf;background:rgba(10,16,32,.6);border:1px solid rgba(140,170,255,.16);padding:6px 14px;border-radius:20px;white-space:nowrap;z-index:8;}
+.lbl{position:fixed;left:0;top:0;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 6px #000,0 0 12px rgba(0,0,0,.8);pointer-events:none;transform:translate(-50%,-140%);transition:opacity .2s;z-index:5;white-space:nowrap;}
+.lbl.f{color:#ffd0d8;}
+.lbl.c{color:#ffe2bd;}
+.lbl.p{color:#b9ffe9;}
+.lbl.v{color:#fff3b0;}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#070b16;z-index:99;transition:.5s;}
+#loading .ring{width:34px;height:34px;border:3px solid rgba(110,168,255,.2);border-top-color:#6ea8ff;border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading span{font-size:13px;color:#8fa5cc;}
+@media (max-width:760px){
+  header{left:10px;right:10px;top:10px;flex-direction:column;align-items:stretch;gap:8px;}
+  .brand{justify-content:center;padding:8px 12px;}
+  .tabs{justify-content:center;}
+  .tab{padding:8px 10px;font-size:12px;}
+  #info{left:10px;right:10px;top:auto;bottom:62px;width:auto;padding:9px 12px;font-size:11.5px;line-height:1.5;}
+  #info h2{font-size:12.5px;margin-bottom:3px;}
+  #info .kv{padding:1px 0;}
+  #tools{right:10px;bottom:auto;top:50%;transform:translateY(-50%);}
+  #tools button{width:38px;height:38px;}
+  #hint{bottom:12px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<header>
+  <div class="brand glass"><i class="dot"></i><b>立体几何 · 3D 交互演示</b></div>
+  <div class="tabs glass">
+    <button class="tab on" data-tab="dandelin">圆锥与 Dandelin 双球</button>
+    <button class="tab" data-tab="reuleaux">勒洛四面体（四球相交）</button>
+  </div>
+</header>
+
+<div id="info" class="glass"></div>
+
+<div id="tools">
+  <button id="play" title="重播当前动画" style="background:linear-gradient(135deg,#7fd1ff,#8e9eff);color:#071022;border-color:#9fd4ff;">▶</button>
+  <button id="pause" title="暂停 / 继续">⏸</button>
+  <button id="zin" title="放大">＋</button>
+  <button id="zout" title="缩小">－</button>
+  <button id="reset" title="重置视角" style="font-size:15px;">⟲</button>
+  <button id="auto" title="自动旋转" style="font-size:15px;">↻</button>
+</div>
+
+<div id="hint">拖动旋转 · 滚轮 / 双指缩放 · 右键拖动 / 双指拖动平移</div>
+
+<div id="loading"><div class="ring"></div><span>正在加载三维模型…</span></div>
+
+<script type="importmap">
+{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ================= 基础场景 ================= */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.localClippingEnabled = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x070b16, 0.012);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(12.5, 6.5, 17);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.rotateSpeed = 0.85;
+controls.zoomSpeed = 0.9;
+controls.panSpeed = 0.9;
+controls.screenSpacePanning = true;
+controls.minDistance = 4;
+controls.maxDistance = 70;
+controls.autoRotateSpeed = 1.3;
+controls.target.set(0, 0, 0);
+
+scene.add(new THREE.HemisphereLight(0xbfd6ff, 0x0a1024, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(8, 14, 10); scene.add(key);
+const fill = new THREE.DirectionalLight(0x7fb6ff, 1.0); fill.position.set(-10, -6, -8); scene.add(fill);
+const rim = new THREE.PointLight(0xff9c6b, 60, 60); rim.position.set(-6, 4, 8); scene.add(rim);
+const rim2 = new THREE.PointLight(0x4ce0ff, 55, 60); rim2.position.set(8, -8, -6); scene.add(rim2);
+
+// 参考网格（淡）
+const grid = new THREE.GridHelper(40, 40, 0x2f4d86, 0x1b2c52);
+grid.material.transparent = true; grid.material.opacity = 0.28;
+grid.position.y = -9.2;
+scene.add(grid);
+
+/* ================= 标签工具 ================= */
+const labelLayer = [];
+function makeLabel(text, cls, parent, pos) {
+  const el = document.createElement('div');
+  el.className = 'lbl ' + (cls || '');
+  el.textContent = text;
+  document.body.appendChild(el);
+  const o = { el, parent, pos: pos.clone(), world: new THREE.Vector3(), hidden: false };
+  labelLayer.push(o);
+  return o;
+}
+function clearLabels() { labelLayer.forEach(l => l.el.remove()); labelLayer.length = 0; }
+const _v = new THREE.Vector3();
+function updateLabels() {
+  const w = innerWidth, h = innerHeight;
+  for (const l of labelLayer) {
+    _v.copy(l.pos).applyMatrix4(l.parent.matrixWorld).project(camera);
+    const visible = _v.z < 1 && l.parent.visible && !l.hidden;
+    l.el.style.opacity = visible ? 1 : 0;
+    l.el.style.left = ((_v.x * 0.5 + 0.5) * w) + 'px';
+    l.el.style.top = ((-_v.y * 0.5 + 0.5) * h) + 'px';
+  }
+}
+
+const timeState = { now: 0, last: performance.now(), paused: false };
+
+/* ================= 模型 1：圆锥与 Dandelin 双球 ================= */
+const dandelin = new THREE.Group();
+scene.add(dandelin);
+
+const TX = Math.tan(Math.PI / 6);          // 母线与轴夹角 30°
+const NX = Math.sqrt(11) / 6, NY = 5 / 6;  // 截面法向量
+const PC = -8 / 3;                          // 平面 n·x = c
+const H_CONE = 11.9, R_BASE = H_CONE * TX;
+
+// 圆锥侧面
+const coneMat = new THREE.MeshPhysicalMaterial({
+  color: 0x4a9eff, transparent: true, opacity: 0.13, roughness: 0.25, metalness: 0.0,
+  side: THREE.DoubleSide, depthWrite: false, clearcoat: 0.6
+});
+const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.03, R_BASE, H_CONE, 120, 1, true), coneMat);
+cone.position.y = -H_CONE / 2;
+dandelin.add(cone);
+const coneParts = [cone];
+
+// 圆锥母线
+{
+  const pts = [];
+  for (let i = 0; i < 36; i++) {
+    const a = i / 36 * Math.PI * 2;
+    pts.push(new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a) * R_BASE, -H_CONE, Math.sin(a) * R_BASE));
+  }
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const meridians = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x6fb1ff, transparent: true, opacity: 0.18 }));
+  dandelin.add(meridians); coneParts.push(meridians);
+}
+// 底面圆
+function circleLine(radius, y, color, opacity) {
+  const p = [];
+  for (let i = 0; i <= 160; i++) { const a = i / 160 * Math.PI * 2; p.push(new THREE.Vector3(Math.cos(a) * radius, y, Math.sin(a) * radius)); }
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+const baseRing = circleLine(R_BASE, -H_CONE, 0x7cc4ff, 0.55);
+dandelin.add(baseRing); coneParts.push(baseRing);
+
+// 两个内切球
+function addSphere(center, radius, color, opacity, wireOpacity) {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), new THREE.MeshPhysicalMaterial({
+    color, transparent: true, opacity, roughness: 0.18, metalness: 0.0, side: THREE.DoubleSide,
+    depthWrite: false, clearcoat: 1.0, clearcoatRoughness: 0.2, emissive: color, emissiveIntensity: 0.12
+  }));
+  g.add(m);
+  const w = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.002, 28, 18), new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: wireOpacity }));
+  g.add(w);
+  g.position.copy(center);
+  dandelin.add(g);
+  return g;
+}
+const C1 = new THREE.Vector3(0, -2, 0);   // r = 1
+const C2 = new THREE.Vector3(0, -8, 0);   // r = 4
+const G1 = addSphere(C1, 1, 0xffa64d, 0.30, 0.22);
+const G2 = addSphere(C2, 4, 0x2ed6c4, 0.13, 0.10);
+
+// 球心、切点（焦点）
+const N3 = new THREE.Vector3(NX, NY, 0);
+const F1 = C1.clone().addScaledVector(N3, -1);
+const F2 = C2.clone().addScaledVector(N3, 4);
+const M3 = F1.clone().add(F2).multiplyScalar(0.5);
+
+function dot(p, r, color, emissive) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), new THREE.MeshStandardMaterial({ color, emissive: emissive || color, emissiveIntensity: 0.6, roughness: 0.3 }));
+  m.position.copy(p); dandelin.add(m); return m;
+}
+const dotC1 = dot(C1, 0.085, 0xffd9a8); const dotC2 = dot(C2, 0.11, 0xa8fff2);
+const dotF1 = dot(F1, 0.14, 0xff5577); const dotF2 = dot(F2, 0.14, 0xff5577);
+const dotM = dot(M3, 0.085, 0xffffff);
+
+// 截面 α
+const U1 = new THREE.Vector3(NY, -NX, 0);     // 平面内长轴方向
+const U2 = new THREE.Vector3(0, 0, -1);       // 平面内短轴方向
+let planeMesh, planeBorder;
+{
+  const basis = new THREE.Matrix4().makeBasis(U1, U2, N3);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 6.4), new THREE.MeshPhysicalMaterial({
+    color: 0x66ffd0, transparent: true, opacity: 0.17, side: THREE.DoubleSide, depthWrite: false,
+    roughness: 0.35, emissive: 0x1fbf9a, emissiveIntensity: 0.18, clearcoat: 0.5
+  }));
+  plane.quaternion.setFromRotationMatrix(basis);
+  plane.position.copy(M3);
+  dandelin.add(plane);
+  planeMesh = plane;
+  // 平面边框
+  const hw = 4.8, hh = 3.2, c = [];
+  const corners = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh],[-hw,-hh]].map(([x,y]) => M3.clone().addScaledVector(U1, x).addScaledVector(U2, y));
+  const border = new THREE.Line(new THREE.BufferGeometry().setFromPoints(corners), new THREE.LineBasicMaterial({ color: 0x8affe3, transparent: true, opacity: 0.5 }));
+  dandelin.add(border);
+  planeBorder = border;
+}
+
+// 截面椭圆（圆锥与平面 α 的交线）
+const ellipsePts = [];
+for (let i = 0; i < 260; i++) {
+  const phi = i / 260 * Math.PI * 2;
+  const y = PC / (NY - TX * NX * Math.cos(phi));
+  const rad = -y * TX;
+  ellipsePts.push(new THREE.Vector3(rad * Math.cos(phi), y, rad * Math.sin(phi)));
+}
+const ellipseCurve = new THREE.CatmullRomCurve3(ellipsePts, true, 'centripetal');
+const ellipseTube = new THREE.Mesh(new THREE.TubeGeometry(ellipseCurve, 420, 0.05, 12, true), new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0xff2d55, emissiveIntensity: 0.85, roughness: 0.25 }));
+dandelin.add(ellipseTube);
+
+// 球与圆锥的切点圆（相切处的小圆）
+function tangencyCircle(center, r, color) {
+  // 切点圆：在母线上的切点构成的圆
+  const phi = Math.asin(0.5); // 30°
+  const ya = center.y + r * Math.sin(phi);
+  const rr = Math.cos(phi) * Math.sqrt(r * r + (center.y - ya) * 0) ;
+  // 直接按几何：切点到轴的距离 = r*cos30，切点 y = center.y + r*sin30
+  const y = center.y + r * Math.sin(Math.PI / 6);
+  const radius = r * Math.cos(Math.PI / 6);
+  const line = circleLine(radius, y, color, 0.5);
+  line.material.dashed = true;
+  dandelin.add(line);
+  return line;
+}
+const tang1 = tangencyCircle(C1, 1, 0xffc078);
+const tang2 = tangencyCircle(C2, 4, 0x6ef0dd);
+
+// 整体上移居中
+dandelin.position.set(-0.6, 5.2, 0);
+
+// 标签
+const lC1 = makeLabel('C₁', 'c', dandelin, new THREE.Vector3(0.32, -1.75, 0.25));
+const lC2 = makeLabel('C₂', 'c', dandelin, new THREE.Vector3(0.38, -8.15, 0.3));
+const lF1 = makeLabel('F₁', 'f', dandelin, new THREE.Vector3(F1.x - 0.25, F1.y + 0.42, 0));
+const lF2 = makeLabel('F₂', 'f', dandelin, new THREE.Vector3(F2.x + 0.32, F2.y - 0.2, 0));
+const lM = makeLabel('O', '', dandelin, new THREE.Vector3(M3.x + 0.1, M3.y + 0.42, 0));
+const lAlpha = makeLabel('α', 'p', dandelin, M3.clone().addScaledVector(U1, 4.55).addScaledVector(U2, -2.95));
+const lEll = makeLabel('截面椭圆', 'f', dandelin, new THREE.Vector3(0.0, PC / NY - 0.1, -2.55));
+const lP = makeLabel('P', 'v', dandelin, new THREE.Vector3());
+
+/* ---- 动点 P 与 PF₁、PF₂ 连线 ---- */
+const pDot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), new THREE.MeshStandardMaterial({ color: 0xffe27a, emissive: 0xffb000, emissiveIntensity: 1.0, roughness: 0.2 }));
+dandelin.add(pDot);
+function makeSeg(color) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 10), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 }));
+  m.visible = false; dandelin.add(m); return m;
+}
+const segPF1 = makeSeg(0x6be7ff), segPF2 = makeSeg(0xff9bd0);
+const YUP = new THREE.Vector3(0, 1, 0);
+function setSeg(mesh, a, b) {
+  const dir = b.clone().sub(a), len = dir.length();
+  mesh.position.copy(a).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(YUP, dir.normalize());
+  mesh.scale.set(1, len, 1);
+}
+const P2A = 2 * Math.sqrt(3) / 2 * 2; // 长轴长 2a = 3√3? 椭圆半长轴 a
+const ELL_A = 3 * Math.sqrt(3) / 2;
+
+/* ---- 动画辅助 ---- */
+function setMatBase(obj){ obj.traverse(o=>{ if(!o.material) return; const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>{ if(m.userData.base===undefined) m.userData.base=m.opacity; }); }); }
+function setAlpha(obj, a){
+  if(!obj) return;
+  const vis = a > 0.002;
+  obj.visible = vis;
+  obj.traverse(o=>{ if(!o.material) return; const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>{ if(m.userData.base===undefined) m.userData.base=m.opacity; m.transparent=true; m.opacity=m.userData.base*a; }); });
+}
+[G1,G2,dotC1,dotC2,dotF1,dotF2,dotM,planeMesh,planeBorder,ellipseTube,tang1,tang2].forEach(setMatBase);
+coneParts.forEach(setMatBase);
+function smooth(x){ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); }
+const dAnim = { t: 0, t0: timeState.now };
+const D_TOTAL = 4.6, P_SPEED = 0.30;
+
+function resetDandelinAnim(){
+  dAnim.t = 0; dAnim.t0 = timeState.now;
+  lC1.hidden = lC2.hidden = lF1.hidden = lF2.hidden = lM.hidden = lAlpha.hidden = lEll.hidden = lP.hidden = true;
+  pDot.visible = false; segPF1.visible = segPF2.visible = false;
+  dotF1.visible = dotF2.visible = dotM.visible = false;
+  G1.scale.setScalar(0.001); G2.scale.setScalar(0.001);
+  setAlpha(G1, 0); setAlpha(G2, 0); setAlpha(dotC1,0); setAlpha(dotC2,0); setAlpha(tang1,0); setAlpha(tang2,0);
+  setAlpha(planeMesh, 0); setAlpha(planeBorder, 0); setAlpha(ellipseTube, 0);
+  if (typeof optDA !== 'undefined') { optDA.visible = optDB.visible = optDC.visible = optDD.visible = false; }
+}
+
+function updateDandelinAnim(T){
+  if (optKey) { updateDandelinOption(optKey, T - optState.start); return; }
+  dAnim.t = T - dAnim.t0;
+  const t = dAnim.t;
+  const aCone = smooth(t / 1.1);
+  coneParts.forEach(o => setAlpha(o, Math.max(0.05, aCone)));
+  // 球 1 生长
+  const a1 = smooth((t - 0.9) / 1.1);
+  if (a1 > 0) { G1.visible = true; G1.scale.setScalar(0.001 + 0.999 * a1); setAlpha(G1, a1 * smooth((t - 0.9) / 0.5)); }
+  dotC1.visible = t > 1.5; dotC1.material.opacity = 1;
+  tang1.visible = t > 1.4; tang1.material.opacity = 0.5 * smooth((t - 1.4) / 0.6);
+  lC1.hidden = t < 1.5;
+  // 球 2 生长
+  const a2 = smooth((t - 1.6) / 1.3);
+  if (a2 > 0) { G2.visible = true; G2.scale.setScalar(0.001 + 0.999 * a2); setAlpha(G2, a2 * smooth((t - 1.6) / 0.5)); }
+  dotC2.visible = t > 2.3; dotC2.material.opacity = 1;
+  tang2.visible = t > 2.2; tang2.material.opacity = 0.5 * smooth((t - 2.2) / 0.6);
+  lC2.hidden = t < 2.3;
+  // 截面与椭圆
+  const aPlane = smooth((t - 2.8) / 1.0);
+  setAlpha(planeMesh, aPlane); setAlpha(planeBorder, aPlane);
+  const aEll = smooth((t - 3.3) / 1.0);
+  setAlpha(ellipseTube, aEll);
+  lAlpha.hidden = t < 3.1; lEll.hidden = t < 3.6;
+  // 焦点、中点、动点 P
+  const aF = t > 3.8 ? 1 : 0;
+  setAlpha(dotF1, aF); setAlpha(dotF2, aF); setAlpha(dotM, aF);
+  lF1.hidden = lF2.hidden = lM.hidden = t < 3.8;
+  const showP = t > 4.1;
+  lP.hidden = !showP;
+  if (showP) {
+    const u = ((t - 4.1) * P_SPEED) % 1;
+    const P = ellipseCurve.getPointAt(u);
+    pDot.visible = true; pDot.position.copy(P);
+    lP.pos.copy(P).add(new THREE.Vector3(0.12, 0.38, 0.15));
+    segPF1.visible = segPF2.visible = true;
+    setSeg(segPF1, P, F1); setSeg(segPF2, P, F2);
+    const d1 = P.distanceTo(F1), d2 = P.distanceTo(F2);
+    const hud = document.getElementById('hudD');
+    if (hud) hud.innerHTML = `|PF₁| = <b>${d1.toFixed(2)}</b>　|PF₂| = <b>${d2.toFixed(2)}</b><br>|PF₁| + |PF₂| = <b>${ (d1+d2).toFixed(2) }</b> = 2a = 3√3（定值）`;
+  } else {
+    pDot.visible = false; segPF1.visible = segPF2.visible = false;
+    const hud = document.getElementById('hudD');
+    if (hud) {
+      let msg = '① 生成圆锥面';
+      if (t >= 1.0) msg = '② 放入两个内切球（Dandelin 双球）';
+      if (t >= 2.8) msg = '③ 作截面 α，与圆锥的交线是椭圆';
+      if (t >= 3.8) msg = '④ 两球与截面的切点 F₁、F₂ 即椭圆焦点';
+      hud.innerHTML = `<span style="color:#8fa9d6">${msg}</span>`;
+    }
+  }
+}
+
+
+
+/* ================= 模型 1：四个选项动画 ================= */
+const optDA = new THREE.Group(), optDB = new THREE.Group(), optDC = new THREE.Group(), optDD = new THREE.Group();
+[optDA,optDB,optDC,optDD].forEach(g=>{ g.visible=false; dandelin.add(g); });
+const beadMat = (c)=>new THREE.MeshStandardMaterial({ color:c, emissive:c, emissiveIntensity:0.8, roughness:0.3 });
+
+// A：O₁O₂ = 6
+{
+  const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,1,12), new THREE.MeshBasicMaterial({ color:0xffe27a, transparent:true, opacity:0.95 }));
+  setSeg(seg, C1, C2); optDA.add(seg);
+  const bead = new THREE.Mesh(new THREE.SphereGeometry(0.11,20,14), beadMat(0xffffff));
+  optDA.add(bead); optDA.userData.bead = bead;
+  makeLabel('O₁O₂ = 6', 'c', optDA, new THREE.Vector3(0.55, -5, 0));
+}
+// B：线面角
+{
+  const P0 = new THREE.Vector3(0, PC / NY, 0).addScaledVector(U1, -2.6);
+  const dirV = new THREE.Vector3(0,1,0);
+  const dirP = U1.clone().multiplyScalar(-1).normalize();
+  const A1 = P0.clone().addScaledVector(dirV, 2.7), B1 = P0.clone().addScaledVector(dirP, 2.7);
+  const lv = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1,12), new THREE.MeshBasicMaterial({ color:0xffe27a }));
+  setSeg(lv, P0, A1); optDB.add(lv);
+  const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1,12), new THREE.MeshBasicMaterial({ color:0x66ffd0 }));
+  setSeg(lp, P0, B1); optDB.add(lp);
+  const nPts = [P0.clone(), P0.clone().addScaledVector(N3, 2.5)];
+  const nline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(nPts), new THREE.LineDashedMaterial({ color:0xb59bff, dashSize:0.16, gapSize:0.12, transparent:true, opacity:0.85 }));
+  nline.computeLineDistances(); optDB.add(nline);
+  const TH = Math.acos(NX);
+  const arcPts = [];
+  for (let i = 0; i <= 48; i++) {
+    const a = TH * i / 48;
+    const v = dirV.clone().multiplyScalar(Math.sin(TH - a) / Math.sin(TH)).addScaledVector(dirP, Math.sin(a) / Math.sin(TH));
+    arcPts.push(P0.clone().addScaledVector(v, 1.35));
+  }
+  const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts), new THREE.LineBasicMaterial({ color:0xffe27a, linewidth:2 }));
+  optDB.add(arc); optDB.userData.arc = arc;
+  const midV = dirV.clone().multiplyScalar(Math.sin(TH/2) / Math.sin(TH)).addScaledVector(dirP, Math.sin(TH/2) / Math.sin(TH));
+  makeLabel('θ', 'v', optDB, P0.clone().addScaledVector(midV, 1.75));
+  makeLabel('n', 'f', optDB, P0.clone().addScaledVector(N3, 2.75));
+}
+// C：离心率
+{
+  const a = ELL_A, b = 2, cc = Math.sqrt(11) / 2;
+  const addSegC = (p, q, col, r=0.035) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,10), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.95 })); setSeg(m, p, q); optDC.add(m); return m; };
+  const A2 = M3.clone().addScaledVector(U1, a), A1 = M3.clone().addScaledVector(U1, -a);
+  const Bt = M3.clone().addScaledVector(U2, -b);
+  addSegC(A1, A2, 0xffe27a, 0.045);
+  addSegC(M3.clone().addScaledVector(U2, b), Bt, 0x4cc9f0, 0.04);
+  addSegC(F1, F2, 0xff7aa2, 0.045);
+  const triMats = [];
+  const addTri = (p, q, col) => { const mat = new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.95 }); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,1,10), mat); setSeg(m, p, q); optDC.add(m); triMats.push(mat); return m; };
+  addTri(M3, F2, 0xff7aa2);       // c
+  addTri(F2, Bt, 0xffb454);       // a
+  addTri(Bt, M3, 0x6be7ff);       // b
+  optDC.userData.triMats = triMats;
+  const dotB = new THREE.Mesh(new THREE.SphereGeometry(0.09,16,12), beadMat(0x6be7ff)); dotB.position.copy(Bt); optDC.add(dotB);
+  makeLabel('2b = 4', 'f', optDC, Bt.clone().add(new THREE.Vector3(0.25,0.35,0.3)));
+}
+// D：沿圆锥表面到 M 的最短路线 + PF₁
+const M_PHI = 0.95;
+const M_RC = 2 * Math.sqrt(3);
+const M_PT = new THREE.Vector3(M_RC * Math.cos(M_PHI), -6, M_RC * Math.sin(M_PHI));
+const M_SLANT = 4 * Math.sqrt(3);
+let surfTube = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color:0xffb454, emissive:0xff8a1e, emissiveIntensity:0.8, roughness:0.3 }));
+optDD.add(surfTube);
+{
+  const dm = new THREE.Mesh(new THREE.SphereGeometry(0.13,20,14), beadMat(0xffe27a)); dm.position.copy(M_PT); optDD.add(dm);
+  makeLabel('M', 'v', optDD, M_PT.clone().add(new THREE.Vector3(0.12,0.36,0.12)));
+}
+function coneSurfaceAt(s, alpha) {
+  const rho = s * 0.5, yy = -s * Math.sqrt(3) / 2;
+  return new THREE.Vector3(rho * Math.cos(alpha), yy, rho * Math.sin(alpha));
+}
+function updateSurfPath(P) {
+  const sP = -P.y / (Math.sqrt(3) / 2);
+  const betaP = 0.5 * Math.asin(THREE.MathUtils.clamp(P.z / (Math.hypot(P.x, P.z) || 1), -1, 1));
+  const alphaP = Math.atan2(P.z, P.x);
+  const k = 0.5, beta1 = k * alphaP, beta2 = k * M_PHI;
+  const x1 = sP * Math.cos(beta1), y1 = sP * Math.sin(beta1);
+  const x2 = M_SLANT * Math.cos(beta2), y2 = M_SLANT * Math.sin(beta2);
+  const pts = [];
+  for (let i = 0; i <= 44; i++) {
+    const u = i / 44;
+    const X = x1 + (x2 - x1) * u, Y = y1 + (y2 - y1) * u;
+    const s = Math.hypot(X, Y), beta = Math.atan2(Y, X);
+    pts.push(coneSurfaceAt(s, beta / k));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  surfTube.geometry.dispose();
+  surfTube.geometry = new THREE.TubeGeometry(curve, 60, 0.042, 8, false);
+  const geoLen = Math.hypot(x2 - x1, y2 - y1);
+  return { geoLen, sP };
+}
+
+function setDandelinBaseFull() {
+  coneParts.forEach(o => setAlpha(o, 1));
+  G1.visible = G2.visible = true; G1.scale.setScalar(1); G2.scale.setScalar(1);
+  setAlpha(G1, 1); setAlpha(G2, 1);
+  [dotC1,dotC2,tang1,tang2,planeMesh,planeBorder,ellipseTube,dotF1,dotF2,dotM].forEach(o => setAlpha(o, 1));
+  lC1.hidden = lC2.hidden = lF1.hidden = lF2.hidden = lM.hidden = lAlpha.hidden = lEll.hidden = false;
+  pDot.visible = false; segPF1.visible = false; segPF2.visible = false; lP.hidden = true;
+}
+
+function updateDandelinOption(key, t) {
+  setDandelinBaseFull();
+  optDA.visible = key === 'A'; optDB.visible = key === 'B'; optDC.visible = key === 'C'; optDD.visible = key === 'D';
+  const hud = document.getElementById('hudD');
+  if (key === 'A') {
+    const u = (Math.sin(t * 1.5) * 0.5 + 0.5);
+    optDA.userData.bead.position.copy(C1).lerp(C2, u);
+    if (hud) hud.innerHTML = 'O₁O₂ = R₁ + R₂ = 1 + 4 = <b>6</b>';
+  } else if (key === 'B') {
+    const a = optDB.userData.arc; a.geometry.setDrawRange(0, Math.min(49, Math.floor(smooth(t / 1.2) * 49) + 1));
+    if (hud) hud.innerHTML = 'sin θ = 5/6，cos θ = √11/6 ≈ <b>0.553</b> ≠ 5/6 → <span class="no">B 错误</span>';
+  } else if (key === 'C') {
+    const pulse = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(t * 3.2));
+    optDC.userData.triMats.forEach(m => { m.opacity = pulse; });
+    if (hud) hud.innerHTML = 'a = 3√3/2，b = 2，c = √11/2；e = c/a = <b>√33/9 ≈ 0.638</b>';
+  } else if (key === 'D') {
+    const period = 8.0;
+    const cs = Math.cos(2 * Math.PI * t / period);
+    const delta = 1.55 * Math.sign(cs) * Math.pow(Math.abs(cs), 2.5);
+    const phi = M_PHI + delta;
+    const y = PC / (NY - TX * NX * Math.cos(phi));
+    const rad = -y * TX;
+    const P = new THREE.Vector3(rad * Math.cos(phi), y, rad * Math.sin(phi));
+    updateSurfPath(P);
+    pDot.visible = true; pDot.position.copy(P);
+    lP.hidden = false; lP.pos.copy(P).add(new THREE.Vector3(0.1, 0.36, 0.12));
+    segPF1.visible = true; setSeg(segPF1, P, F1); segPF2.visible = false;
+    const pf1 = P.distanceTo(F1);
+    // 用展开图直接算锥面测地线长度（与 updateSurfPath 一致）
+    const sP = -P.y / (Math.sqrt(3) / 2);
+    const alphaP = Math.atan2(P.z, P.x);
+    const geoLen = Math.hypot(sP * Math.cos(0.5 * alphaP) - M_SLANT * Math.cos(0.5 * M_PHI), sP * Math.sin(0.5 * alphaP) - M_SLANT * Math.sin(0.5 * M_PHI));
+    const sum = geoLen + pf1;
+    const near = Math.abs(delta) < 0.12;
+    if (hud) hud.innerHTML = `PF₁ = <b>${pf1.toFixed(2)}</b>，锥面路径 PM = <b>${geoLen.toFixed(2)}</b><br>和 = <b>${sum.toFixed(3)}</b>${near ? ' → 最小值 <b>3√3 ≈ 5.196</b>（P 在母线 VM 上）' : '（最小值 3√3 ≈ 5.196）'}`;
+  }
+}
+
+/* ================= 模型 2：勒洛四面体 ================= */
+const reuleaux = new THREE.Group();
+reuleaux.visible = false;
+scene.add(reuleaux);
+
+const S = 1 / Math.SQRT2;
+const VS = [
+  new THREE.Vector3(S, S, S),     // A
+  new THREE.Vector3(S, -S, -S),   // B
+  new THREE.Vector3(-S, S, -S),   // C
+  new THREE.Vector3(-S, -S, S)    // D
+];
+const RR = 2; // 球半径 = 正四面体棱长 = 2
+const faceColors = [0xffb454, 0x4cc9f0, 0xf76b94, 0x7ae582];
+const faceNames = ['A', 'B', 'C', 'D'];
+
+// 四个球面片（用片元裁切精确取四球交集边界）
+const faceMeshes = [];
+function makeReuleauxFaceMat(i, clipPlanes, tag, transparent) {
+  const Ci = VS[i];
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: faceColors[i], roughness: 0.32, metalness: 0.04, clearcoat: 0.8, clearcoatRoughness: 0.3,
+    side: THREE.FrontSide, emissive: faceColors[i], emissiveIntensity: 0.05, transparent: transparent !== false, opacity: 1
+  });
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uC = { value: VS };
+    shader.uniforms.uR = { value: RR };
+    shader.uniforms.uIdx = { value: i };
+    shader.uniforms.uCi = { value: Ci };
+    shader.vertexShader = 'uniform vec3 uCi;\nvarying vec3 vP;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n vP = position + uCi;'
+    );
+    shader.fragmentShader = 'uniform vec3 uC[4];\nuniform float uR;\nuniform int uIdx;\nvarying vec3 vP;\n' + shader.fragmentShader.replace(
+      '#include <clipping_planes_fragment>',
+      '#include <clipping_planes_fragment>\n for(int j=0;j<4;j++){ if(j!=uIdx && distance(vP,uC[j])>uR) discard; }'
+    );
+  };
+  mat.customProgramCacheKey = () => 'reuleaux-' + i + '-' + (tag || 'base');
+  if (clipPlanes) { mat.clippingPlanes = clipPlanes; mat.clipIntersection = false; }
+  return mat;
+}
+function buildReuleauxFaces() {
+  VS.forEach((Ci, i) => {
+    const mat = makeReuleauxFaceMat(i, null, 'base', true);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(RR, 128, 96), mat);
+    mesh.position.copy(Ci);
+    reuleaux.add(mesh);
+    faceMeshes.push(mesh);
+  });
+}
+buildReuleauxFaces();
+
+// 六条圆弧棱
+let arcMat = null;
+const arcMeshes = [];
+const arcGeos = [];
+function addArcEdges() {
+  const pairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffe27a, emissive: 0xffc933, emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.95, depthWrite: false });
+  arcMat = tubeMat;
+  pairs.forEach(([i, j]) => {
+    const Ci = VS[i], Cj = VS[j];
+    const mid = Ci.clone().add(Cj).multiplyScalar(0.5);
+    const axis = Cj.clone().sub(Ci).normalize();
+    let e1 = new THREE.Vector3(0, 0, 1).cross(axis);
+    if (e1.length() < 1e-4) e1 = new THREE.Vector3(0, 1, 0).cross(axis);
+    e1.normalize();
+    const e2 = axis.clone().cross(e1).normalize();
+    const rho = Math.sqrt(RR * RR - (Ci.distanceTo(Cj) / 2) ** 2);
+    const others = [0,1,2,3].filter(k => k !== i && k !== j);
+    const N = 720, pts = [], inside = [];
+    for (let k = 0; k < N; k++) {
+      const th = k / N * Math.PI * 2;
+      const p = mid.clone().addScaledVector(e1, rho * Math.cos(th)).addScaledVector(e2, rho * Math.sin(th));
+      pts.push(p);
+      inside.push(others.every(o => p.distanceTo(VS[o]) <= RR + 2e-3));
+    }
+    // 找到连续区间（处理首尾环绕）
+    let start = -1;
+    for (let k = 0; k < N; k++) { if (inside[k] && !inside[(k - 1 + N) % N]) { start = k; break; } }
+    if (start < 0) return;
+    const run = [];
+    for (let k = 0; k < N; k++) {
+      const id = (start + k) % N;
+      if (inside[id]) run.push(pts[id]);
+      else if (run.length > 2) break;
+    }
+    if (run.length > 3) {
+      const curve = new THREE.CatmullRomCurve3(run);
+      const geo = new THREE.TubeGeometry(curve, Math.max(40, run.length * 2), 0.035, 10, false);
+      arcGeos.push(geo);
+      const tube = new THREE.Mesh(geo, tubeMat);
+      reuleaux.add(tube);
+      arcMeshes.push(tube);
+    }
+  });
+}
+addArcEdges();
+
+// 原正四面体棱（虚线参考）与顶点
+{
+  const ep = [];
+  const pairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  pairs.forEach(([i, j]) => ep.push(VS[i].clone(), VS[j].clone()));
+  const line = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ep), new THREE.LineDashedMaterial({ color: 0x8fb4ff, transparent: true, opacity: 0.35, dashSize: 0.12, gapSize: 0.09 }));
+  line.computeLineDistances();
+  reuleaux.add(line);
+}
+VS.forEach((v, i) => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 18), new THREE.MeshStandardMaterial({ color: 0xfff3b0, emissive: 0xffd75e, emissiveIntensity: 0.8 }));
+  m.position.copy(v); reuleaux.add(m);
+  makeLabel(faceNames[i], 'v', reuleaux, v.clone().multiplyScalar(1.13));
+});
+
+// 球心连线？不需要。在中心放个小的半透明核帮助感知内部
+{
+  // 内部四个球心即为顶点，略
+}
+reuleaux.position.set(0, 0, 0);
+reuleaux.rotation.set(0, 0.55, 0);
+
+/* ---- 勒洛四面体演变动画：四球生成 → 公共部分 → 两平行平面间旋转 ---- */
+const ghostGroup = new THREE.Group();
+ghostGroup.visible = false;
+reuleaux.add(ghostGroup);
+const ghostMats = [];
+VS.forEach((Ci, i) => {
+  const gm = new THREE.MeshPhysicalMaterial({
+    color: faceColors[i], transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
+    roughness: 0.25, emissive: faceColors[i], emissiveIntensity: 0.1
+  });
+  ghostMats.push(gm);
+  const gs = new THREE.Mesh(new THREE.SphereGeometry(RR, 48, 36), gm);
+  gs.position.copy(Ci);
+  ghostGroup.add(gs);
+});
+
+// 绕 y 轴旋转时 y 坐标不变：上下极值恒为 ±1.02328（数值采样验证）
+const TOP_Y = 1.02328, BOT_Y = -1.02328;
+const PLANE_GAP = TOP_Y - BOT_Y;
+
+// 上下两个平行平面（水平）
+const rotorPlanes = new THREE.Group();
+rotorPlanes.visible = false;
+scene.add(rotorPlanes);
+const planeMatR = new THREE.MeshPhysicalMaterial({
+  color: 0xffd166, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false,
+  roughness: 0.4, emissive: 0xffaa22, emissiveIntensity: 0.2, clearcoat: 0.4
+});
+const planeRingMat = new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+function addRotorPlane(y) {
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2, 96), planeMatR);
+  disc.rotation.x = -Math.PI / 2; disc.position.y = y;
+  rotorPlanes.add(disc);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.17, 2.23, 96), planeRingMat);
+  ring.rotation.x = -Math.PI / 2; ring.position.y = y;
+  rotorPlanes.add(ring);
+}
+addRotorPlane(TOP_Y); addRotorPlane(BOT_Y);
+const lPlaneTop = makeLabel('π₁', 'p', rotorPlanes, new THREE.Vector3(2.45, TOP_Y + 0.05, 0));
+const lPlaneBot = makeLabel('π₂', 'p', rotorPlanes, new THREE.Vector3(2.45, BOT_Y - 0.05, 0));
+
+const rAnim = { t: 0, t0: timeState.now };
+const R_SPIN_START = 3.9, R_SPIN_SPEED = 0.85;
+let planeBaseMat = { op: planeMatR.opacity, ring: planeRingMat.opacity };
+
+function resetReuleauxAnim() {
+  rAnim.t = 0; rAnim.t0 = timeState.now;
+  reuleaux.rotation.set(0, 0.55, 0);
+  ghostGroup.visible = false;
+  ghostMats.forEach(m => { m.opacity = 0; });
+  planeMatR.opacity = 0; planeRingMat.opacity = 0;
+  rotorPlanes.visible = false;
+  lPlaneTop.hidden = lPlaneBot.hidden = true;
+  faceMeshes.forEach(m => { m.visible = false; m.material.opacity = 1; });
+  arcMeshes.forEach(m => { m.visible = false; });
+  if (arcMat) arcMat.opacity = 0;
+  hideReuleauxOptions();
+}
+
+function hideReuleauxOptions() {
+  if (typeof optRA === 'undefined') return;
+  optRA.visible = optRD.visible = labCutB.visible = labCutC.visible = false;
+  [cutB, cutC].forEach(c => { c.h1.group.visible = c.h2.group.visible = false; c.sweep.group.visible = false; });
+}
+
+function updateReuleauxAnim(T) {
+  if (optKey) { updateReuleauxOption(optKey, T - optState.start); return; }
+  rAnim.t = T - rAnim.t0;
+  const t = rAnim.t;
+  // 1) 四球生长（交错出现）
+  const aIn = smooth((t - 0.9) / 1.2);
+  const aOut = 1 - smooth((t - 2.7) / 0.8);
+  const ga = aIn * aOut;
+  ghostGroup.visible = ga > 0.002;
+  ghostGroup.children.forEach((gs, i) => {
+    const ai = smooth((t - 0.9 - i * 0.16) / 1.0);
+    gs.scale.setScalar(Math.max(0.001, ai));
+    ghostMats[i].opacity = 0.15 * ai * aOut;
+  });
+  // 2) 公共部分（勒洛四面体）与圆弧棱出现
+  const fa = smooth((t - 2.9) / 1.2);
+  faceMeshes.forEach(m => { m.visible = fa > 0.002; m.material.opacity = fa; });
+  const aa = smooth((t - 3.1) / 1.0);
+  arcMeshes.forEach(m => { m.visible = aa > 0.002; });
+  if (arcMat) arcMat.opacity = 0.95 * aa;
+  // 3) 两平行平面出现，模型绕竖直轴旋转
+  const pa = smooth((t - R_SPIN_START) / 0.9);
+  rotorPlanes.visible = pa > 0.002;
+  planeMatR.opacity = planeBaseMat.op * pa;
+  planeRingMat.opacity = planeBaseMat.ring * pa;
+  lPlaneTop.hidden = lPlaneBot.hidden = pa < 0.5;
+  const spin = Math.max(0, t - R_SPIN_START) * R_SPIN_SPEED;
+  reuleaux.rotation.set(0, 0.55 + spin, 0);
+  // HUD
+  const hud = document.getElementById('hudR');
+  if (hud) {
+    if (t < 2.7) hud.innerHTML = '<span style="color:#8fa9d6">以 A、B、C、D 为球心，棱长为半径，作四个球…</span>';
+    else if (t < R_SPIN_START + 0.4) hud.innerHTML = '<span style="color:#8fa9d6">取四个球的公共部分 → 勒洛四面体</span>';
+    else hud.innerHTML = `上下平面间距 = <b>${PLANE_GAP.toFixed(3)}</b><br>绕竖直轴自由转动，始终与两平面相切`;
+  }
+}
+
+
+/* ================= 模型 2：四个选项动画 ================= */
+function setReuleauxBaseFull() {
+  ghostGroup.visible = false; ghostMats.forEach(m => { m.opacity = 0; });
+  rotorPlanes.visible = false; lPlaneTop.hidden = lPlaneBot.hidden = false;
+  faceMeshes.forEach(m => { m.visible = true; m.material.opacity = 1; m.material.depthWrite = true; });
+  arcMeshes.forEach(m => { m.visible = true; });
+  if (arcMat) arcMat.opacity = 0.95;
+}
+
+// ---- 通用：截面多边形（平面与四球交集） ----
+function sectionPolygon(n, d, N) {
+  N = N || 360;
+  const C0 = n.clone().multiplyScalar(d);
+  let e1 = new THREE.Vector3(0, 0, 1).cross(n);
+  if (e1.length() < 1e-4) e1 = new THREE.Vector3(0, 1, 0).cross(n);
+  e1.normalize();
+  const e2 = n.clone().cross(e1).normalize();
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const th = i / N * Math.PI * 2;
+    const dir = e1.clone().multiplyScalar(Math.cos(th)).addScaledVector(e2, Math.sin(th));
+    let rho = 1e9;
+    for (let j = 0; j < 4; j++) {
+      const w = C0.clone().sub(VS[j]);
+      const b = dir.dot(w), cc = w.lengthSq() - RR * RR;
+      const disc = b * b - cc;
+      if (disc < 0) { rho = 0; break; }
+      const r = -b + Math.sqrt(disc);
+      if (r < rho) rho = r;
+    }
+    pts.push(C0.clone().addScaledVector(dir, Math.max(0, rho)));
+  }
+  let area = 0, per = 0;
+  for (let i = 0; i < N; i++) {
+    const a = pts[i].clone().sub(C0), b = pts[(i + 1) % N].clone().sub(C0);
+    area += a.cross(b).length() * 0.5;
+    per += pts[i].distanceTo(pts[(i + 1) % N]);
+  }
+  return { pts, center: C0, e1, e2, area, perimeter: per };
+}
+function makeCapGroup(sec, color) {
+  const N = sec.pts.length;
+  const verts = [sec.center.x, sec.center.y, sec.center.z];
+  sec.pts.forEach(p => verts.push(p.x, p.y, p.z));
+  const idx = [];
+  for (let i = 0; i < N; i++) idx.push(0, i + 1, ((i + 1) % N) + 1);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.52, side: THREE.DoubleSide, depthWrite: false });
+  const mesh = new THREE.Mesh(geo, mat);
+  const outGeo = new THREE.BufferGeometry().setFromPoints([...sec.pts, sec.pts[0]]);
+  const outline = new THREE.Line(outGeo, new THREE.LineBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.95 }));
+  const g = new THREE.Group(); g.add(mesh); g.add(outline); return g;
+}
+const cutSphereGeo = new THREE.SphereGeometry(RR, 128, 96);
+function makeCutHalf(n, d, tag, side) {
+  const g = new THREE.Group(); scene.add(g); g.visible = false;
+  const plane = side > 0 ? new THREE.Plane(n.clone(), -d) : new THREE.Plane(n.clone().negate(), d);
+  const clip = [plane];
+  VS.forEach((Ci, i) => {
+    const mesh = new THREE.Mesh(cutSphereGeo, makeReuleauxFaceMat(i, clip, tag, false));
+    mesh.position.copy(Ci); g.add(mesh);
+  });
+  arcGeos.forEach(geo => {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffe27a, emissive: 0xffc933, emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.2, clippingPlanes: clip });
+    g.add(new THREE.Mesh(geo, mat));
+  });
+  return { group: g, plane, side };
+}
+function makeSweepPlane(n, d, e1, e2, color) {
+  const g = new THREE.Group(); scene.add(g); g.visible = false;
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 3.5), mat);
+  mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(e1, e2, n));
+  const hw = 1.75, cs = [[-hw,-hw],[hw,-hw],[hw,hw],[-hw,hw],[-hw,-hw]].map(([x,y]) => new THREE.Vector3(x,y,0));
+  const outline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(cs), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.7 }));
+  g.add(mesh); g.add(outline);
+  return { group: g, mesh, outline, C0: n.clone().multiplyScalar(d) };
+}
+function buildCutOption(tag, n, d, color) {
+  n = n.clone().normalize(); d = n.dot(new THREE.Vector3(0,0,0)) + d;
+  const sec = sectionPolygon(n, d, 360);
+  const h1 = makeCutHalf(n, d, tag, +1), h2 = makeCutHalf(n, d, tag, -1);
+  const cap1 = makeCapGroup(sec, color); h1.group.add(cap1);
+  const cap2 = makeCapGroup(sec, color); h2.group.add(cap2);
+  const sweep = makeSweepPlane(n, d, sec.e1, sec.e2, color);
+  return { n, d, sec, h1, h2, sweep };
+}
+
+// B：平面 ABC 截勒洛四面体（截面 = 勒洛三角形）
+const planeB_n = new THREE.Vector3().crossVectors(VS[1].clone().sub(VS[0]), VS[2].clone().sub(VS[0])).normalize();
+const planeB_d = planeB_n.dot(VS[0]);
+if (planeB_d < 0) { planeB_n.negate(); planeB_d = -planeB_d; }
+const cutB = buildCutOption('cutB', planeB_n, planeB_d, 0xff7095);
+// C：过 AB 与 CD 中点的平面 y = z（法向量 (0,-1,1)/√2）
+const cutC = buildCutOption('cutC', new THREE.Vector3(0, -1, 1).normalize(), 0, 0x6be7ff);
+
+// B/C 的顶点标签绑定到切下来的两块上，随两块一起移动
+const labCutB = new THREE.Group(); const labCutC = new THREE.Group(); // 占位（保持引用）
+// B：A、B、C 在小块（+n 侧），D 在大块（-n 侧）
+[0,1,2].forEach(i => makeLabel(faceNames[i], 'v', cutB.h1.group, VS[i].clone().multiplyScalar(1.18)));
+makeLabel('D', 'v', cutB.h2.group, VS[3].clone().multiplyScalar(1.18));
+// C：D 在 +n 块，C 在 -n 块；A、B 在截面上，跟随 +n 块
+[0,1,3].forEach(i => makeLabel(faceNames[i], 'v', cutC.h1.group, VS[i].clone().multiplyScalar(1.18)));
+makeLabel('C', 'v', cutC.h2.group, VS[2].clone().multiplyScalar(1.18));
+
+// A：二面角 A-CD-B
+const optRA = new THREE.Group(); scene.add(optRA); optRA.visible = false;
+optRA.rotation.y = 0.55;
+let arcA;
+{
+  const tri = (idx, color) => {
+    const geo = new THREE.BufferGeometry();
+    const pos = []; idx.forEach(k => pos.push(VS[k].x, VS[k].y, VS[k].z));
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex([0,1,2]); geo.computeVertexNormals();
+    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false }));
+  };
+  optRA.add(tri([0,2,3], 0x4cc9f0)); // ACD
+  optRA.add(tri([1,2,3], 0xffb454)); // BCD
+  const cd = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,1,12), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
+  setSeg(cd, VS[2], VS[3]); optRA.add(cd);
+  const mCD = VS[2].clone().add(VS[3]).multiplyScalar(0.5);
+  const ed = VS[3].clone().sub(VS[2]).normalize();
+  const vA = VS[0].clone().sub(mCD); vA.addScaledVector(ed, -vA.dot(ed)).normalize();
+  const vB = VS[1].clone().sub(mCD); vB.addScaledVector(ed, -vB.dot(ed)).normalize();
+  const TH2 = Math.acos(THREE.MathUtils.clamp(vA.dot(vB), -1, 1));
+  const pts = [];
+  for (let i = 0; i <= 48; i++) {
+    const a = TH2 * i / 48;
+    const v = vA.clone().multiplyScalar(Math.sin(TH2 - a) / Math.sin(TH2)).addScaledVector(vB, Math.sin(a) / Math.sin(TH2));
+    pts.push(mCD.clone().addScaledVector(v, 0.72));
+  }
+  arcA = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffe27a }));
+  optRA.add(arcA);
+  const mid = vA.clone().add(vB).normalize();
+  makeLabel('θ ≈ 70.5°', 'v', optRA, mCD.clone().addScaledVector(mid, 1.12));
+}
+
+// D：内切球 r = 1
+const optRD = new THREE.Group(); scene.add(optRD); optRD.visible = false;
+{
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffb454, transparent: true, opacity: 0.28, roughness: 0.2, clearcoat: 0.6, side: THREE.DoubleSide, depthWrite: false, emissive: 0xff9a2e, emissiveIntensity: 0.25 });
+  const sph = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), mat);
+  const wf = new THREE.Mesh(new THREE.SphereGeometry(1.002, 28, 18), new THREE.MeshBasicMaterial({ color: 0xffe27a, wireframe: true, transparent: true, opacity: 0.28 }));
+  optRD.add(sph); optRD.add(wf);
+  makeLabel('r = 1', 'v', optRD, new THREE.Vector3(0.78, 0.72, 0.45));
+}
+
+function focusReuleauxCamera(key) {
+  if (key === 'B') {
+    // 沿平面 ABC 法向偏置视角，正对截面又能看到两块分开
+    const n = cutB.n.clone(), e1 = cutB.sec.e1.clone();
+    camera.position.copy(n).multiplyScalar(6.8).addScaledVector(e1, 5.0).add(new THREE.Vector3(0, 2.6, 0));
+  } else if (key === 'C') {
+    camera.position.set(6.0, 2.3, 7.6);
+  } else {
+    camera.position.copy(VIEWS.reuleaux.pos);
+  }
+  controls.target.copy(VIEWS.reuleaux.target);
+  controls.update();
+}
+
+function updateReuleauxOption(key, t) {
+  // 每帧先复位
+  optRA.visible = false; optRD.visible = false;
+  cutB.h1.group.visible = cutB.h2.group.visible = false; cutB.sweep.group.visible = false;
+  cutC.h1.group.visible = cutC.h2.group.visible = false; cutC.sweep.group.visible = false;
+  reuleaux.visible = true;
+  const hud = document.getElementById('hudR');
+
+  if (key === 'A') {
+    setReuleauxBaseFull();
+    reuleaux.rotation.set(0, 0.55, 0);
+    faceMeshes.forEach(m => { m.material.opacity = 0.13; m.material.depthWrite = false; });
+    if (arcMat) arcMat.opacity = 0.32;
+    optRA.visible = true;
+    arcA.geometry.setDrawRange(0, Math.min(49, Math.floor(smooth(t / 1.1) * 49) + 1));
+    if (hud) hud.innerHTML = '正四面体二面角：cos θ = <b>1/3 ≈ 0.333</b> ≠ 1/4 → <span class="no">A 错误</span>';
+  } else if (key === 'B' || key === 'C') {
+    const cut = key === 'B' ? cutB : cutC;
+    const T0 = 2.3; // 切割时刻
+    if (t < T0) {
+      setReuleauxBaseFull();
+      reuleaux.rotation.set(0, 0.55, 0);
+      const sl = 2.2 * (1 - smooth(t / 2.0));
+      cut.sweep.group.visible = true;
+      cut.sweep.mesh.position.copy(cut.sweep.C0).addScaledVector(cut.n, sl);
+      cut.sweep.outline.position.copy(cut.sweep.mesh.position);
+      if (hud) hud.innerHTML = `<span style="color:#8fa9d6">切割平面沿法向扫过勒洛四面体…</span>`;
+    } else {
+      reuleaux.visible = false;
+      const sep = (key === 'B' ? 1.0 : 0.95) * smooth((t - T0) / 1.3);
+      cut.h1.group.visible = cut.h2.group.visible = true;
+      cut.h1.group.position.copy(cut.n).multiplyScalar(sep);
+      cut.h2.group.position.copy(cut.n).multiplyScalar(-sep);
+      cut.h1.plane.constant = -cut.d - sep;
+      cut.h2.plane.constant = cut.d - sep;
+      if (key === 'B') {
+        if (hud) hud.innerHTML = `切成两块：截面是勒洛三角形<br>面积 = <b>${cut.sec.area.toFixed(3)}</b> = 2π − 2√3 ≈ 2.819 ✓`;
+      } else {
+        if (hud) hud.innerHTML = `切成全等两块：截面周长 = <b>${cut.sec.perimeter.toFixed(2)}</b><br>小于 3√3π/2 ≈ <b>8.16</b> ✓`;
+      }
+    }
+  } else if (key === 'D') {
+    setReuleauxBaseFull();
+    reuleaux.rotation.set(0, 0.55, 0);
+    faceMeshes.forEach(m => { m.material.opacity = 0.26; m.material.depthWrite = false; });
+    if (arcMat) arcMat.opacity = 0.4;
+    optRD.visible = true;
+    const sc = 0.001 + 0.999 * smooth(t / 1.1);
+    optRD.scale.setScalar(sc);
+    optRD.rotation.y = t * 0.35;
+    if (hud) hud.innerHTML = '内切球半径 r = 1（球心到球面片距离 2 − 1 = 1）<br>S = 4πr² = <b>4π</b> ≠ (22+4√6)π ≈ 31.8π → <span class="no">D 错误</span>';
+  }
+}
+
+/* ================= 信息面板 ================= */
+const infoEl = document.getElementById('info');
+const INFO = {
+  dandelin: `<h2>圆锥与 Dandelin 双球</h2>
+    <p><span class="tag">截面</span>平面 α 与圆锥侧面的交线为椭圆，F₁、F₂ 是两个切点，即椭圆的两个焦点。</p>
+    <div class="kv"><span>母线与轴夹角</span><span>30°</span></div>
+    <div class="kv"><span>两球半径 R₁ / R₂</span><span>1 / 4</span></div>
+    <div class="kv"><span>球心距 O₁O₂</span><span>6</span></div>
+    <div class="kv"><span>焦距 F₁F₂ = 2c</span><span>√11 ≈ 3.317</span></div>
+    <div class="kv"><span>长半轴 a / 短半轴 b</span><span>3√3⁄2 / 2</span></div>
+    <div class="kv"><span>离心率 e = c⁄a</span><span>√33⁄9 ≈ 0.638</span></div>
+    <div class="hud" id="hudD"><span style="color:#8fa9d6">点击 ▶ 播放演变动画</span></div>
+    <div class="opts"><div class="opts-h">选项动画<span>点选逐项演示</span></div>
+      <div class="opt-btns"><button data-opt="BASE">总览</button><button data-opt="A">A</button><button data-opt="B">B</button><button data-opt="C">C</button><button data-opt="D">D</button></div>
+      <div class="opt-desc" id="optDesc"></div></div>`,
+  reuleaux: `<h2>勒洛四面体（四球相交）</h2>
+    <p><span class="tag">构造</span>以正四面体 ABCD 的四个顶点为球心、棱长为半径作四个球，其公共部分即图中几何体。</p>
+    <div class="kv"><span>正四面体棱长 a</span><span>2</span></div>
+    <div class="kv"><span>四个球半径 r</span><span>2（= a）</span></div>
+    <div class="kv"><span>表面</span><span>4 块球面片</span></div>
+    <div class="kv"><span>棱</span><span>6 条圆弧（圆心角 60°）</span></div>
+    <div class="kv"><span>圆弧半径 / 弧长</span><span>√3 / (√3⁄3)π</span></div>
+    <div class="kv"><span>顶点</span><span>仍为 A、B、C、D</span></div>
+    <div class="hud" id="hudR"><span style="color:#8fa9d6">点击 ▶ 播放演变动画</span></div>
+    <div class="opts"><div class="opts-h">选项动画<span>点选逐项演示</span></div>
+      <div class="opt-btns"><button data-opt="BASE">总览</button><button data-opt="A">A</button><button data-opt="B">B</button><button data-opt="C">C</button><button data-opt="D">D</button></div>
+      <div class="opt-desc" id="optDesc"></div></div>`
+};
+
+/* ================= 选项动画控制 ================= */
+let optKey = null;
+const optState = { start: 0 };
+const OPT_TEXT = {
+  dandelin: {
+    BASE: '点选 <b>A / B / C / D</b> 查看每个选项对应的动画；<b>▶</b> 重播，<b>⏸</b> 暂停 / 继续，拖动画面可自由旋转观察。',
+    A: '<span class="ok">✓ A 正确</span>　O₁O₂ = R₁ + R₂ = 1 + 4 = 6。',
+    B: '<span class="no">✗ B 错误</span>　O₁O₂ 与截面 α 所成角 θ：sin θ = 5/6，所以 cos θ = √11/6 ≈ 0.553，不是 5/6。',
+    C: '<span class="ok">✓ C 正确</span>　a = 3√3/2，b = 2，c = √11/2，e = c/a = √33/9 ≈ 0.638。',
+    D: '<span class="ok">✓ D 正确</span>　P 在母线 VM 上时 PF₁ = 到切点圆的母线长 PT₁，故 PM + PF₁ = T₁M = 4√3 − √3 = 3√3 ≈ 5.196。'
+  },
+  reuleaux: {
+    BASE: '点选 <b>A / B / C / D</b> 查看每个选项对应的动画；<b>▶</b> 重播，<b>⏸</b> 暂停 / 继续，拖动画面可自由旋转观察。',
+    A: '<span class="no">✗ A 错误</span>　二面角 A-CD-B 是正四面体面 ACD 与 BCD 的夹角，cos θ = 1/3 ≈ 0.333，不是 1/4。',
+    B: '<span class="ok">✓ B 正确</span>　平面 ABC 的截面是勒洛三角形，面积 = 2(π − √3) = 2π − 2√3 ≈ 2.819。',
+    C: '<span class="ok">✓ C 正确</span>　该平面过 AB 和 CD 中点，把勒洛四面体切成全等两块；截面周长 ≈ 6.32 < 3√3π/2 ≈ 8.162。',
+    D: '<span class="no">✗ D 错误</span>　球心到球面片距离为 2 − 1 = 1，内切球半径 r = 1，表面积 S = 4πr² = 4π，不是 (22+4√6)π。'
+  }
+};
+function updateOptionDesc() {
+  const d = document.getElementById('optDesc');
+  if (d) d.innerHTML = OPT_TEXT[currentTab][optKey || 'BASE'];
+}
+function bindOptionButtons() {
+  document.querySelectorAll('.opt-btns button').forEach(b => {
+    b.classList.toggle('on', b.dataset.opt === (optKey || 'BASE'));
+    b.onclick = () => selectOption(b.dataset.opt);
+  });
+}
+function selectOption(key) {
+  timeState.paused = false;
+  const pb = document.getElementById('pause');
+  if (pb) { pb.textContent = '⏸'; pb.classList.remove('active'); }
+  optState.start = timeState.now;
+  if (key === 'BASE') {
+    optKey = null;
+    if (currentTab === 'dandelin') resetDandelinAnim(); else resetReuleauxAnim();
+  } else {
+    optKey = key;
+    if (currentTab === 'reuleaux') focusReuleauxCamera(key);
+    else { camera.position.copy(VIEWS.dandelin.pos); controls.target.copy(VIEWS.dandelin.target); controls.update(); }
+  }
+  bindOptionButtons();
+  updateOptionDesc();
+}
+function replayCurrent() {
+  timeState.paused = false;
+  optState.start = timeState.now;
+  if (optKey) {
+    if (currentTab === 'reuleaux') focusReuleauxCamera(optKey);
+    else { camera.position.copy(VIEWS.dandelin.pos); controls.target.copy(VIEWS.dandelin.target); controls.update(); }
+    updateOptionDesc();
+  } else {
+    if (currentTab === 'dandelin') resetDandelinAnim(); else resetReuleauxAnim();
+  }
+}
+
+/* ================= 切换视图 ================= */
+let currentTab = 'dandelin';
+const VIEWS = {
+  dandelin: { pos: new THREE.Vector3(15.5, 7.6, 21.5), target: new THREE.Vector3(0, -1.1, 0), gridY: -9.2 },
+  reuleaux: { pos: new THREE.Vector3(6.2, 1.25, 7.8), target: new THREE.Vector3(0, 0, 0), gridY: -2.6 }
+};
+function setView(name, keepRotation) {
+  currentTab = name;
+  dandelin.visible = name === 'dandelin';
+  reuleaux.visible = name === 'reuleaux';
+  grid.position.y = VIEWS[name].gridY;
+  controls.target.copy(VIEWS[name].target);
+  if (!keepRotation) {
+    camera.position.copy(VIEWS[name].pos);
+  }
+  controls.update();
+  infoEl.innerHTML = INFO[name];
+  optKey = null; optState.start = timeState.now;
+  timeState.paused = false;
+  const pb = document.getElementById('pause');
+  if (pb) { pb.textContent = '⏸'; pb.classList.remove('active'); }
+  resetDandelinAnim(); resetReuleauxAnim();
+  bindOptionButtons(); updateOptionDesc();
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setView(b.dataset.tab)));
+
+/* ================= 工具栏 ================= */
+function zoomBy(f) {
+  const dir = camera.position.clone().sub(controls.target);
+  const len = THREE.MathUtils.clamp(dir.length() * f, controls.minDistance, controls.maxDistance);
+  camera.position.copy(controls.target).add(dir.normalize().multiplyScalar(len));
+  controls.update();
+}
+document.getElementById('zin').onclick = () => zoomBy(0.82);
+document.getElementById('zout').onclick = () => zoomBy(1.22);
+document.getElementById('reset').onclick = () => { controls.autoRotate = false; document.getElementById('auto').classList.remove('active'); setView(currentTab); };
+document.getElementById('auto').onclick = (e) => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('active', controls.autoRotate); };
+document.getElementById('play').onclick = () => { timeState.paused = false; document.getElementById('pause').textContent = '⏸'; document.getElementById('pause').classList.remove('active'); replayCurrent(); };
+document.getElementById('pause').onclick = (e) => { timeState.paused = !timeState.paused; e.currentTarget.textContent = timeState.paused ? '▶' : '⏸'; e.currentTarget.classList.toggle('active', timeState.paused); };
+
+/* ================= 渲染循环 ================= */
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+const clock = new THREE.Clock();
+function tickClock() {
+  const p = performance.now();
+  if (!timeState.paused) timeState.now += Math.min((p - timeState.last) / 1000, 0.5);
+  timeState.last = p;
+  return timeState.now;
+}
+function animate() {
+  requestAnimationFrame(animate);
+  const T = tickClock();
+  if (currentTab === 'dandelin') updateDandelinAnim(T);
+  else updateReuleauxAnim(T);
+  controls.update();
+  renderer.render(scene, camera);
+  updateLabels();
+}
+setView('dandelin');
+animate();
+document.getElementById('loading').style.opacity = '0';
+setTimeout(() => document.getElementById('loading').remove(), 550);
+</script>
+</body>
+</html>
