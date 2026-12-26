@@ -1,0 +1,36 @@
+name: deploy-enhance-resources-fix
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-enhance-resources-fix.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch resources refresh button and verify
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = "    let host = null;\n    if (routePage() === 'papers') host = $('#app .qw-head .qw-actions');\n    else host = $('#app .page-head');"
+          new = "    let host = null;\n    const pg = routePage();\n    if (pg === 'papers') host = $('#app .qw-head .qw-actions');\n    else if (pg === 'resources') host = $('#app .res-hero > div:last-child') || $('#app .res-hero');\n    else host = $('#app .page-head');"
+          assert s.count(old) == 1, s.count(old)
+          s = s.replace(old, new, 1)
+          b = s.encode('utf-8')
+          assert len(b) == 2858924, len(b)
+          assert hashlib.sha256(b).hexdigest() == '22de8dba9014daa0efeeacc31587acbf484df40d102b503c771709e708777310'
+          p.write_bytes(b)
+          print('patched and verified', len(b))
+          PY
+          git config user.name 'deploy-bot'
+          git config user.email 'deploy-bot@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Fix desktop refresh button on resources page'
+          git push
