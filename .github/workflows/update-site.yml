@@ -13,11 +13,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download latest pages
         run: |
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/DvcAQW9p0f
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/8cd8hp2gVm
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/uY8ky8GKiO
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o geometry3d.html https://aka.doubaocdn.com/s/ZUBI72xaWj
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o manifest.webmanifest https://aka.doubaocdn.com/s/RYgkMyrjI0
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o sw.js https://aka.doubaocdn.com/s/g4awf7n0vZ
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o sw.js https://aka.doubaocdn.com/s/TVbotEadbi
           mkdir -p vendor icons
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o vendor/three.module.js https://aka.doubaocdn.com/s/TQnq8GC7N3
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o vendor/OrbitControls.js https://aka.doubaocdn.com/s/FJONsPJNU3
