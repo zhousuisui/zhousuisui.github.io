@@ -1,17 +1,21 @@
 {
-  "name": "星衡 · 高三备考站",
-  "short_name": "星衡",
-  "description": "高三一站式备考工作台：九科教材精讲、真题原卷、全真模拟卷、可视化模型、自适应诊断与专题复习。",
+  "name": "清雾 · 高中学习站",
+  "short_name": "清雾",
+  "description": "高中学习站：视频课、电子课本、AI 答疑与学习社区。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "background_color": "#f5f7f4",
+  "theme_color": "#16201c",
   "orientation": "portrait-primary",
   "icons": [
     {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
     {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ],
+  "shortcuts": [
+    {"name": "教师端", "short_name": "教师端", "url": "./teacher.html", "icons": [{"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]},
+    {"name": "3D 动态演示", "short_name": "3D 演示", "url": "./geometry3d.html", "icons": [{"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
   ]
 }
