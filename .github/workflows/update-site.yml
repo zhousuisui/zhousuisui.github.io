@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download latest pages
         run: |
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/WUPWEgGyj8
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/2H6Zsis2Ph
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/uY8ky8GKiO
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o geometry3d.html https://aka.doubaocdn.com/s/ZUBI72xaWj
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o manifest.webmanifest https://aka.doubaocdn.com/s/RYgkMyrjI0
@@ -77,4 +77,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -f app.html || true
           git add index.html teacher.html geometry3d.html manifest.webmanifest sw.js extra.css extra.js extra-owner.css extra-owner.js icons vendor
-          git diff --cached --quiet || (git commit -m "Release Qingwu site: owner center, wrong book, AI, plans, campus, tools, papers" && git push)
+          git diff --cached --quiet || (git commit -m "Bundle extra assets into index for GH Pages reliability" && git push)
