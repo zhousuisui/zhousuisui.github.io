@@ -13,11 +13,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download latest pages
         run: |
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/8cd8hp2gVm
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/WUPWEgGyj8
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/uY8ky8GKiO
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o geometry3d.html https://aka.doubaocdn.com/s/ZUBI72xaWj
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o manifest.webmanifest https://aka.doubaocdn.com/s/RYgkMyrjI0
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o sw.js https://aka.doubaocdn.com/s/TVbotEadbi
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o sw.js https://aka.doubaocdn.com/s/GVGW2VXwe3
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o extra.css https://aka.doubaocdn.com/s/ji53cZYGpl
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o extra.js https://aka.doubaocdn.com/s/xsmbODEHxD
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o extra-owner.css https://aka.doubaocdn.com/s/6PO5hMBkVJ
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o extra-owner.js https://aka.doubaocdn.com/s/uW5xdUT8AA
           mkdir -p vendor icons
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o vendor/three.module.js https://aka.doubaocdn.com/s/TQnq8GC7N3
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o vendor/OrbitControls.js https://aka.doubaocdn.com/s/FJONsPJNU3
@@ -29,6 +33,10 @@ jobs:
           test $(wc -c < geometry3d.html) -gt 40000
           test $(wc -c < manifest.webmanifest) -gt 500
           test $(wc -c < sw.js) -gt 1000
+          test $(wc -c < extra.js) -gt 30000
+          test $(wc -c < extra-owner.js) -gt 15000
+          test $(wc -c < extra.css) -gt 3000
+          test $(wc -c < extra-owner.css) -gt 2000
           test $(wc -c < vendor/three.module.js) -gt 1000000
           test $(wc -c < vendor/OrbitControls.js) -gt 20000
           test $(wc -c < icons/icon-192.png) -gt 4000
@@ -43,6 +51,10 @@ jobs:
           grep -q 'pwaInstallBtn' index.html
           grep -q 'pwaHelp' index.html
           ! grep -q '星衡' index.html
+          grep -q 'QW_RENDER_OWNER' index.html
+          grep -q 'QW_RENDER_EXTRA' index.html
+          grep -q 'extra-owner.js' index.html
+          grep -q 'extra.js' index.html
           grep -q '清雾 · 教师端' teacher.html
           ! grep -q '星衡' teacher.html
           grep -q 'index.html#/login' teacher.html
@@ -53,15 +65,16 @@ jobs:
           grep -q 'GEO_DEMO_URL' teacher.html
           grep -q '清雾' manifest.webmanifest
           grep -q 'standalone' manifest.webmanifest
-          grep -q 'qingwu-shell-v3' sw.js
+          grep -q 'qingwu-shell-v4' sw.js
+          grep -q 'extra-owner.js' sw.js
           grep -q '立体几何' geometry3d.html
           grep -q './vendor/three.module.js' geometry3d.html
           grep -q './vendor/OrbitControls.js' geometry3d.html
-          ls -lh index.html teacher.html geometry3d.html manifest.webmanifest sw.js icons/*.png vendor/*
+          ls -lh index.html teacher.html geometry3d.html manifest.webmanifest sw.js extra.* icons/*.png vendor/*
       - name: Commit pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -f app.html || true
-          git add index.html teacher.html geometry3d.html manifest.webmanifest sw.js icons vendor
-          git diff --cached --quiet || (git commit -m "Show PWA install button and manual help" && git push)
+          git add index.html teacher.html geometry3d.html manifest.webmanifest sw.js extra.css extra.js extra-owner.css extra-owner.js icons vendor
+          git diff --cached --quiet || (git commit -m "Release Qingwu site: owner center, wrong book, AI, plans, campus, tools, papers" && git push)
