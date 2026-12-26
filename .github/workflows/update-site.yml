@@ -13,38 +13,54 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download latest pages
         run: |
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/iut6lTntad
-          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/VoUgfxJKsx
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o index.html https://aka.doubaocdn.com/s/lAPN6BoAP2
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o teacher.html https://aka.doubaocdn.com/s/uY8ky8GKiO
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o geometry3d.html https://aka.doubaocdn.com/s/ZUBI72xaWj
-          mkdir -p vendor
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o manifest.webmanifest https://aka.doubaocdn.com/s/RYgkMyrjI0
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o sw.js https://aka.doubaocdn.com/s/CreDyhQswY
+          mkdir -p vendor icons
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o vendor/three.module.js https://aka.doubaocdn.com/s/TQnq8GC7N3
           curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o vendor/OrbitControls.js https://aka.doubaocdn.com/s/FJONsPJNU3
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o icons/icon-192.png https://aka.doubaocdn.com/s/5czssbIdYY
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o icons/icon-512.png https://aka.doubaocdn.com/s/R0FQrFkcZl
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 180 -o icons/apple-touch-icon.png https://aka.doubaocdn.com/s/uNbLyDhEy3
           test $(wc -c < index.html) -gt 2500000
           test $(wc -c < teacher.html) -gt 40000
           test $(wc -c < geometry3d.html) -gt 40000
+          test $(wc -c < manifest.webmanifest) -gt 500
+          test $(wc -c < sw.js) -gt 1000
           test $(wc -c < vendor/three.module.js) -gt 1000000
           test $(wc -c < vendor/OrbitControls.js) -gt 20000
+          test $(wc -c < icons/icon-192.png) -gt 4000
+          test $(wc -c < icons/icon-512.png) -gt 10000
+          test $(wc -c < icons/apple-touch-icon.png) -gt 4000
           grep -q '<script' index.html
           grep -q 'voiceCallBtn' index.html
           grep -q '打开教师端' index.html
           grep -q 'https://api.tiancha.asia' index.html
           grep -q '清雾 · 高中学习站' index.html
+          grep -q 'manifest.webmanifest' index.html
+          grep -q 'pwaInstallBtn' index.html
           ! grep -q '星衡' index.html
           grep -q '清雾 · 教师端' teacher.html
           ! grep -q '星衡' teacher.html
           grep -q 'index.html#/login' teacher.html
           ! grep -q 'app.html' teacher.html
+          grep -q 'manifest.webmanifest' teacher.html
           grep -q 'api.tiancha.asia' teacher.html
           grep -q 'geoDemoBtn' teacher.html
           grep -q 'GEO_DEMO_URL' teacher.html
+          grep -q '清雾' manifest.webmanifest
+          grep -q 'standalone' manifest.webmanifest
+          grep -q 'qingwu-shell' sw.js
           grep -q '立体几何' geometry3d.html
           grep -q './vendor/three.module.js' geometry3d.html
           grep -q './vendor/OrbitControls.js' geometry3d.html
-          ls -lh index.html teacher.html geometry3d.html vendor/three.module.js vendor/OrbitControls.js
+          ls -lh index.html teacher.html geometry3d.html manifest.webmanifest sw.js icons/*.png vendor/*
       - name: Commit pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -f app.html || true
-          git add index.html teacher.html geometry3d.html vendor/three.module.js vendor/OrbitControls.js
-          git diff --cached --quiet || (git commit -m "Restore full app as homepage" && git push)
+          git add index.html teacher.html geometry3d.html manifest.webmanifest sw.js icons vendor
+          git diff --cached --quiet || (git commit -m "Add Qingwu PWA support" && git push)
