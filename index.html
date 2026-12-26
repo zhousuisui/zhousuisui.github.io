@@ -3,10 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f4f7fb">
+<meta name="theme-color" content="#16201c">
 <title>清雾 · 高中学习站｜视频课 · 电子课本 · AI 答疑 · 学习社区</title>
 <meta name="description" content="面向高中生的在线学习网站：按老师、教材章节和知识点整理的视频课，一数专区，站内电子课本，免费学习资源，AI 答疑与搜题，高考资讯，学习交流社区与完整管理后台。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%230e7f74'/%3E%3Cstop offset='1' stop-color='%232f6bed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M19 30.5 32 19l13 11.5V46h-8.5v-9h-9v9H19z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="清雾">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -1200,6 +1206,10 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
 .voice-card{padding:18px 16px 16px;border-radius:22px}
 .voice-avatar{width:82px;height:82px;font-size:36px}
 }
+
+.pwa-install{position:fixed;right:16px;bottom:20px;z-index:245;border:0;border-radius:999px;padding:11px 18px;background:#16201c;color:#fff;font:600 13px/1 "Noto Sans SC","PingFang SC",sans-serif;box-shadow:0 12px 30px -12px rgba(15,31,54,.55);cursor:pointer}
+.pwa-install:active{transform:scale(.98)}
+@media (max-width:640px){.pwa-install{bottom:86px}}
 </style>
 </head>
 <body>
@@ -5478,5 +5488,32 @@ async function init() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
 </script>
+
+<button type="button" id="pwaInstallBtn" class="pwa-install" hidden>安装清雾 App</button>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
+  }
+  var deferred = null;
+  var btn = document.getElementById('pwaInstallBtn');
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferred = e;
+    if (btn) btn.hidden = false;
+  });
+  if (btn) {
+    btn.addEventListener('click', function(){
+      if (!deferred) return;
+      deferred.prompt();
+      if (deferred.userChoice) {
+        deferred.userChoice.then(function(){ deferred = null; btn.hidden = true; }).catch(function(){ deferred = null; btn.hidden = true; });
+      } else { deferred = null; btn.hidden = true; }
+    });
+  }
+  window.addEventListener('appinstalled', function(){ if (btn) btn.hidden = true; });
+})();
+</script>
+
 </body>
 </html>
