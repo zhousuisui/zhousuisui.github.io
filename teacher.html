@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>星衡 · 教师端</title>
+<title>清雾 · 教师端</title>
 <style>
 :root{
   --bg:#eef3f9;--card:#ffffff;--ink:#0f1f36;--muted:#64748b;--line:#dbe4ee;
@@ -190,12 +190,12 @@ button{cursor:pointer}
 
 <div id="denied" class="gate" hidden>
   <div class="gate-card">
-    <div class="gate-mark">衡</div>
+    <div class="gate-mark">雾</div>
     <h1 id="gateTitle">需要教师权限</h1>
     <p id="gateDesc"></p>
     <div class="gate-actions">
-      <a class="btn primary" href="index.html#/login">前往星衡网站登录</a>
-      <a class="btn ghost" href="index.html">返回星衡网站</a>
+      <a class="btn primary" href="index.html#/login">前往清雾网站登录</a>
+      <a class="btn ghost" href="index.html">返回清雾网站</a>
     </div>
   </div>
 </div>
@@ -203,8 +203,8 @@ button{cursor:pointer}
 <div id="shell" class="shell" hidden>
   <aside class="library" aria-label="教师素材库">
     <div class="brand">
-      <span class="brand-mark">衡</span>
-      <span class="brand-info"><b>星衡 · 教师端</b><small>TEACHER BOARD</small></span>
+      <span class="brand-mark">雾</span>
+      <span class="brand-info"><b>清雾 · 教师端</b><small>TEACHER BOARD</small></span>
     </div>
     <div class="upload-zone">
       <button type="button" class="upload-btn" id="uploadQuestionBtn">
@@ -230,7 +230,7 @@ button{cursor:pointer}
       <div class="me-row"><span class="avatar" id="meAvatar">师</span><span style="min-width:0"><b id="meName">教师</b><small id="meRole">教师账号</small></span></div>
       <div class="lib-links">
         <a href="index.html#/portal">返回双入口</a>
-        <a href="index.html#/home">星衡网站</a>
+        <a href="index.html#/home">清雾网站</a>
       </div>
     </div>
   </aside>
@@ -479,7 +479,7 @@ button{cursor:pointer}
   async function boot() {
     try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { token = ''; }
     if (!token) {
-      showDenied('请先登录教师账号', '教师端与星衡网站共用登录状态。请先在星衡网站登录，再由管理员在管理后台为你开通教师身份，然后回到教师端。');
+      showDenied('请先登录教师账号', '教师端与清雾网站共用登录状态。请先在清雾网站登录，再由管理员在管理后台为你开通教师身份，然后回到教师端。');
       return;
     }
     let snap;
@@ -494,7 +494,7 @@ button{cursor:pointer}
     me = snap.me;
     if (!me) { showDenied('登录状态已失效', '请重新登录教师账号后再打开教师端。'); return; }
     if (me.role !== 'teacher' && me.role !== 'admin') {
-      showDenied('当前账号没有教师端权限', '教师端仅对教师账号开放。请让管理员在星衡管理后台「用户管理」中把你的账号设为教师，然后重新打开教师端。当前账号：' + me.nickname + '（' + (me.role === 'admin' ? '超级管理员' : '普通用户') + '）');
+      showDenied('当前账号没有教师端权限', '教师端仅对教师账号开放。请让管理员在清雾管理后台「用户管理」中把你的账号设为教师，然后重新打开教师端。当前账号：' + me.nickname + '（' + (me.role === 'admin' ? '超级管理员' : '普通用户') + '）');
       return;
     }
     $('#loading').hidden = true;
@@ -1294,7 +1294,7 @@ button{cursor:pointer}
     x.scale(outScale, outScale);
     x.drawImage(img, 0, 0, W, H);
     for (const s of shapes) drawShape(x, s);
-    const name = ((titleInput.value.trim() || '星衡讲解图').replace(/[\\/:*?"<>|]+/g, '_')).slice(0, 50) + '-讲解.png';
+    const name = ((titleInput.value.trim() || '清雾讲解图').replace(/[\\/:*?"<>|]+/g, '_')).slice(0, 50) + '-讲解.png';
     out.toBlob(function (blob) {
       if (!blob) { toast('导出失败，请重试', 'err'); return; }
       const url = URL.createObjectURL(blob);
