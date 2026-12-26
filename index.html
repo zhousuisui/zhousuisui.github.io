@@ -8,6 +8,8 @@
 <meta name="description" content="面向高中生的在线学习网站：按老师、教材章节和知识点整理的视频课，一数专区，站内电子课本，免费学习资源，AI 答疑与搜题，高考资讯，学习交流社区与完整管理后台。">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./extra.css">
+<link rel="stylesheet" href="./extra-owner.css">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1539,7 +1541,7 @@ function applySnapshot(snap) {
   } else {
     sessionUid = '';
   }
-  if (!me || me.role !== 'admin') { try { examClearAllCache(); } catch (e) {} }
+  if (!me || (me.role !== 'admin' && me.role !== 'owner')) { try { examClearAllCache(); } catch (e) {} }
   if (snap.presence) applyOnlineState(snap.presence);
 }
 async function refreshRemote() {
@@ -1624,7 +1626,7 @@ function currentUser() {
   if (!u || u.banned) return null;
   return u;
 }
-function isAdmin() { const u = currentUser(); return !!(u && u.role === 'admin'); }
+function isAdmin() { const u = currentUser(); return !!(u && (u.role === 'admin' || u.role === 'owner')); }
 function setSession(u) { sessionUid = u ? u.uid : ''; try { if (u) localStorage.setItem(SESSION_KEY, u.uid); else localStorage.removeItem(SESSION_KEY); } catch (e) {} }
 function avatarStyle(u) { const c = (u && u.avatarColor) || ['#0f8f83','#3568ee']; return `--av1:${c[0]};--av2:${c[1]}`; }
 function avatarHtml(u, cls = '') { const a = (u && u.avatar) || ''; if (/^data:image\//.test(a)) return `<span class="avatar has-img ${cls}" style="${avatarStyle(u)}"><img src="${esc(a)}" alt="头像"></span>`; return `<span class="avatar ${cls}" style="${avatarStyle(u)}">${esc(a || ((u && u.nickname) || '星').slice(0, 1))}</span>`; }
@@ -1821,8 +1823,13 @@ function openConfirm(title, text, onOk, okLabel = '确认', danger = true) {
 /* ---------- 顶部导航 / 移动底栏 / 页脚 ---------- */
 const NAV = [
   ['home', '首页', 'home'], ['videos', '视频课', 'video'], ['onemath', '一数', 'atom'], ['textbooks', '电子课本', 'book'],
-  ['resources', '学习资料', 'folder'], ['qa', 'AI 答疑', 'spark'], ['community', '社区', 'chat']
+  ['resources', '学习资料', 'folder'], ['qa', '题库', 'search'], ['ai', 'AI 答疑', 'spark'], ['community', '社区', 'chat'],
+  ['wrong', '错题本', 'book'], ['plans', '学习计划', 'calendar'], ['campus', '校园', 'flag'], ['tools', '工具箱', 'grid'],
+  ['papers', '试卷', 'doc'], ['academic', '升学', 'globe']
 ];
+function isOwnerUser(u) { return !!(u && u.role === 'owner'); }
+function isAdminLike(u) { return !!(u && (u.role === 'admin' || u.role === 'owner')); }
+function isPortalUser(u) { return !!(u && (u.role === 'admin' || u.role === 'owner' || u.role === 'teacher')); }
 function brandHtml() {
   return `<a class="brand" href="#/home" aria-label="清雾高中学习站首页"><span class="brand-mark">雾</span><span class="brand-text"><b>清雾</b><small>QINGWU · STUDY</small></span></a>`;
 }
@@ -1847,7 +1854,7 @@ function updateChrome(page, u) {
     <div class="nav-right">
       <button type="button" class="voice-entry" id="voiceCallBtn" title="站内实时语音通话" aria-label="打开语音通话">${icon('phone')}<span>语音</span></button>
       ${onlinePillHtml()}
-      ${u.role === 'admin' ? `<a class="admin-link" href="#/portal" title="返回双入口">${icon('grid')}<span>入口</span></a><a class="admin-link" href="#/admin">${icon('shield')}<span>管理后台</span></a>` : u.role === 'teacher' ? `<a class="admin-link" href="#/portal" title="返回双入口">${icon('grid')}<span>入口</span></a>` : ''}
+      ${u.role === 'owner' ? `<a class="admin-link" href="#/portal" title="返回双入口">${icon('grid')}<span>入口</span></a><a class="admin-link" href="#/owner">${icon('shield')}<span>全站管理中心</span></a><a class="admin-link" href="#/admin">${icon('list')}<span>管理后台</span></a>` : u.role === 'admin' ? `<a class="admin-link" href="#/portal" title="返回双入口">${icon('grid')}<span>入口</span></a><a class="admin-link" href="#/admin">${icon('shield')}<span>管理后台</span></a>` : u.role === 'teacher' ? `<a class="admin-link" href="#/portal" title="返回双入口">${icon('grid')}<span>入口</span></a>` : ''}
       <a class="user-chip" href="#/profile" title="个人中心">${avatarHtml(u)}<span style="min-width:0"><span class="u-name">${esc(u.nickname)}</span><span class="u-role">${u.verified ? '已实名' : 'UID ' + esc(u.uid)}</span></span></a>
       <button class="icon-btn" data-logout title="退出登录" aria-label="退出登录">${icon('logout')}</button>
     </div>
@@ -1859,7 +1866,7 @@ function renderFooter() {
   $('#siteFooter').innerHTML = `<div class="wrap foot">
     <div class="foot-left">
       <b>清雾 · 高中学习站</b>
-      <div class="foot-links"><a href="#/home">首页</a><a href="#/videos">视频课</a><a href="#/onemath">一数专区</a><a href="#/textbooks">电子课本</a><a href="#/qa">AI 答疑</a><a href="#/community">学习社区</a><button class="text-link" data-legal="agreement" style="font-size:12.5px">用户协议</button><button class="text-link" data-legal="privacy" style="font-size:12.5px">隐私政策</button></div>
+      <div class="foot-links"><a href="#/home">首页</a><a href="#/videos">视频课</a><a href="#/onemath">一数专区</a><a href="#/textbooks">电子课本</a><a href="#/ai">AI 答疑</a><a href="#/wrong">错题本</a><a href="#/plans">学习计划</a><a href="#/tools">工具箱</a><a href="#/community">学习社区</a><button class="text-link" data-legal="agreement" style="font-size:12.5px">用户协议</button><button class="text-link" data-legal="privacy" style="font-size:12.5px">隐私政策</button></div>
       <div>专注高中同步学习与高考备考 · 让每一份努力都有清晰的路径</div>
     </div>
     <div class="foot-right">
@@ -2094,7 +2101,7 @@ function bindAuth() {
     }
     const next = sessionStorage.getItem('xh_next'); sessionStorage.removeItem('xh_next');
     toast(blocked ? '登录成功；账号当前被限制发言，仅可浏览学习内容' : '登录成功，欢迎回来', blocked ? '' : 'ok');
-    const isAdminUser = !!(loggedUser && (loggedUser.role === 'admin' || loggedUser.role === 'teacher'));
+    const isAdminUser = !!(loggedUser && (loggedUser.role === 'admin' || loggedUser.role === 'owner' || loggedUser.role === 'teacher'));
     const target = (next && !/^#\/(login|register)/.test(next)) ? next : (isAdminUser ? '#/portal' : '#/home');
     if (location.hash === target) renderRoute(); else location.hash = target;
   });
@@ -2189,8 +2196,14 @@ function renderHome() {
     ['一数专区', '系统数学课，重新编排', '#/onemath', 'atom', '#2f6ae8', '#6a5ae8'],
     ['电子课本', '站内直接翻开阅读', '#/textbooks', 'book', '#19a991', '#61c78c'],
     ['高考资讯', '政策 · 报名 · 最新动态', '#/news', 'calendar', '#2f8fb5', '#5e7df6'],
-    ['AI 答疑', '搜题有解析，不懂再讲', '#/qa', 'spark', '#ef9a45', '#f06f91'],
-    ['学习社区', '匿名可逛，实名发言', '#/community', 'chat', '#7c66e6', '#c17be6']
+    ['AI 答疑', '三种模式讲题，不会就问', '#/ai', 'spark', '#ef9a45', '#f06f91'],
+    ['学习社区', '匿名可逛，实名发言', '#/community', 'chat', '#7c66e6', '#c17be6'],
+    ['错题本', '收录错题，按节奏复习', '#/wrong', 'book', '#0f8f83', '#38a6d8'],
+    ['学习计划', '今日任务 + 番茄钟 + 热力图', '#/plans', 'calendar', '#f08a45', '#e9b24c'],
+    ['校园生活', '动态 · 树洞 · 失物 · 二手', '#/campus', 'flag', '#5b7cf0', '#8f7ae8'],
+    ['工具箱', '公式 · 换算 · 便签 · 白噪音', '#/tools', 'grid', '#169c8d', '#55b8a6'],
+    ['升学信息', '专业 · 志愿 · 官方入口', '#/academic', 'globe', '#2f8fb5', '#5e7df6'],
+    ['试卷与组卷', '在线组卷，A4 打印', '#/papers', 'doc', '#8666e0', '#b58be8']
   ];
   const picks = ['夏梦迪-高考物理', '一数', '国家玮-开明致学', '化学老师李政'].map(name => WORKS.find(w => w.teacher === name)).filter(Boolean);
   $('#app').innerHTML = `<div class="wrap view">
@@ -3203,12 +3216,12 @@ function renderProfile() {
   const col = JSON.stringify(u.avatarColor || AV_COLORS[0]);
   $('#app').innerHTML = `<div class="wrap view">
     <div class="page-head"><div><span class="eyebrow blue">${icon('user')} 个人中心</span><h1>${esc(u.nickname)} 的学习名片</h1><p>在这里修改头像、生日，完成实名认证，管理 UID 与查看我的帖子。</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${u.role === 'admin' ? `<a class="btn btn-soft" href="#/admin">${icon('shield')} 进入管理后台</a>` : ''}<button class="btn btn-ghost" data-logout>${icon('logout')} 退出登录</button></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${u.role === 'owner' ? `<a class="btn btn-primary" href="#/owner">${icon('shield')} 进入全站管理中心</a><a class="btn btn-soft" href="#/admin">${icon('list')} 管理后台</a>` : u.role === 'admin' ? `<a class="btn btn-soft" href="#/admin">${icon('shield')} 进入管理后台</a>` : ''}<button class="btn btn-ghost" data-logout>${icon('logout')} 退出登录</button></div></div>
     <div class="profile-layout">
       <aside class="liquid-card profile-card">
         ${avatarHtml(u, 'profile-avatar')}
         <h2>${esc(u.nickname)}</h2>
-        <div class="handle">${u.role === 'admin' ? '超级管理员' : '清雾学习站成员'} · ${u.verified ? '已实名认证' : '未实名认证'}</div>
+        <div class="handle">${u.role === 'owner' ? '最高权限员' : u.role === 'admin' ? '超级管理员' : u.role === 'manager' ? '普通管理员' : u.role === 'teacher' ? '教师' : '清雾学习站成员'} · ${u.verified ? '已实名认证' : '未实名认证'}</div>
         <div class="uid-pill" id="uidPill" role="button" tabindex="0" title="连续点击 5 次有惊喜">${icon('user')} UID ${esc(u.uid)}</div>
         <div class="read-only-note">UID 每个自然年仅可修改 1 次</div>
         <div class="profile-stats">
@@ -3254,7 +3267,7 @@ function renderProfile() {
           <div class="info-grid">
             <div class="info-cell"><small>手机号</small><b>${u.phone ? maskPhone(u.phone) : '未绑定'}</b></div>
             <div class="info-cell"><small>邮箱</small><b>${u.email ? maskEmail(u.email) : '未绑定'}</b></div>
-            <div class="info-cell"><small>账号角色</small><b>${u.role === 'admin' ? '超级管理员' : (u.role === 'teacher' ? '教师' : '普通用户')}</b></div>
+            <div class="info-cell"><small>账号角色</small><b>${u.role === 'owner' ? '最高权限员' : u.role === 'admin' ? '超级管理员' : u.role === 'manager' ? '普通管理员' : (u.role === 'teacher' ? '教师' : '普通用户')}</b></div>
             <div class="info-cell"><small>账号状态</small><b>${u.banned ? '已封禁' : (u.blocked ? '限制发言（拉黑）' : '正常')}</b></div>
           </div>
         </section>
@@ -3359,7 +3372,7 @@ function bindProfile() {
 }
 
 /* ---------- 考试系统（仅超级管理员：试题 / 听力 / 答案 / 记录表格） ---------- */
-function examCanAccess() { const u = currentUser(); return !!(u && u.role === 'admin'); }
+function examCanAccess() { const u = currentUser(); return !!(u && (u.role === 'admin' || u.role === 'owner')); }
 function examClearAllCache() {
   if (typeof examBlobCache !== 'undefined') Object.keys(examBlobCache).forEach(k => {
     try { URL.revokeObjectURL(examBlobCache[k].url); } catch (e) {}
@@ -3694,7 +3707,7 @@ function examSideHtml(active, title, desc, content, actions = '') {
 function renderPortal() {
   const u = currentUser();
   if (!u) { location.hash = '#/login'; return; }
-  if (u.role !== 'admin' && u.role !== 'teacher') { location.hash = '#/home'; return; }
+  if (u.role !== 'admin' && u.role !== 'owner' && u.role !== 'teacher') { location.hash = '#/home'; return; }
   document.body.className = 'mode-portal';
   $('#siteHeader').innerHTML = ''; $('#mobileDock').innerHTML = '';
   window.scrollTo(0, 0);
@@ -3743,8 +3756,9 @@ function renderPortal() {
     <div class="portal-top">
       <a class="brand" href="#/portal" aria-label="超级管理员入口"><span class="brand-mark">雾</span><span class="brand-text"><b>清雾 · 双入口</b><small>ADMIN ACCESS</small></span></a>
       <div class="portal-top-right">
+        ${u.role === 'owner' ? `<a class="btn btn-primary btn-sm" href="#/owner">${icon('shield')} 全站管理中心</a>` : ''}
         <a class="btn btn-ghost btn-sm" href="#/admin">${icon('shield')} 管理后台</a>
-        <span class="user-chip">${avatarHtml(u)}<span style="min-width:0"><span class="u-name">${esc(u.nickname)}</span><span class="u-role">超级管理员</span></span></span>
+        <span class="user-chip">${avatarHtml(u)}<span style="min-width:0"><span class="u-name">${esc(u.nickname)}</span><span class="u-role">${u.role === 'owner' ? '最高权限员' : '超级管理员'}</span></span></span>
         <button class="icon-btn" data-logout title="退出登录" aria-label="退出登录">${icon('logout')}</button>
       </div>
     </div>
@@ -3771,6 +3785,15 @@ function renderPortal() {
           </div>
           <span class="portal-enter">进入考试系统 ${icon('arrow')}</span>
         </a>
+        ${u.role === 'owner' ? `<a class="liquid-card portal-card study" href="#/owner">
+          <div class="portal-card-top"><span class="portal-ico">${icon('shield')}</span><span class="chip teal">最高权限员</span></div>
+          <div>
+            <h2>进入全站管理中心</h2>
+            <p>管理全部用户与角色任免、全站学习数据、社区与资源审核、题库试卷、校园内容、功能开关与审计日志。</p>
+            <div class="portal-tags"><span>${icon('users')} 角色任免</span><span>${icon('chart')} 全站数据</span><span>${icon('flag')} 内容审核</span><span>${icon('list')} 审计日志</span></div>
+          </div>
+          <span class="portal-enter">打开全站管理中心 ${icon('arrow')}</span>
+        </a>` : ''}
       </div>
       <div class="portal-note">${icon('shield')} 普通用户只有「清雾网站」入口；考试系统页面和文件接口均只对超级管理员开放。</div>
     </div>
@@ -5322,9 +5345,9 @@ function renderRoute() {
   const { seg, params } = parseHash();
   const page = seg[0] || '';
   const u = currentUser();
-  if (!page) { const h = !u ? '#/login' : ((u.role === 'admin' || u.role === 'teacher') ? '#/portal' : '#/home'); if (location.hash === h) renderRoute(); else location.hash = h; return; }
-  if (page === 'login') { if (u) { location.hash = (u.role === 'admin' || u.role === 'teacher') ? '#/portal' : '#/home'; return; } renderAuth('login'); window.scrollTo(0, 0); return; }
-  if (page === 'register') { if (u) { location.hash = (u.role === 'admin' || u.role === 'teacher') ? '#/portal' : '#/home'; return; } renderAuth('register'); window.scrollTo(0, 0); return; }
+  if (!page) { const h = !u ? '#/login' : ((u.role === 'admin' || u.role === 'owner' || u.role === 'teacher') ? '#/portal' : '#/home'); if (location.hash === h) renderRoute(); else location.hash = h; return; }
+  if (page === 'login') { if (u) { location.hash = (u.role === 'admin' || u.role === 'owner' || u.role === 'teacher') ? '#/portal' : '#/home'; return; } renderAuth('login'); window.scrollTo(0, 0); return; }
+  if (page === 'register') { if (u) { location.hash = (u.role === 'admin' || u.role === 'owner' || u.role === 'teacher') ? '#/portal' : '#/home'; return; } renderAuth('register'); window.scrollTo(0, 0); return; }
   if (page === 'community') {
     if (seg[1] === 'post' && seg[2]) renderCommunityPost(seg[2]); else renderCommunityList(params);
     window.scrollTo(0, 0); return;
@@ -5335,12 +5358,12 @@ function renderRoute() {
     window.scrollTo(0, 0); return;
   }
   if (page === 'portal') {
-    if (u.role !== 'admin' && u.role !== 'teacher') { location.hash = '#/home'; return; }
+    if (u.role !== 'admin' && u.role !== 'owner' && u.role !== 'teacher') { location.hash = '#/home'; return; }
     renderPortal();
     window.scrollTo(0, 0); return;
   }
   if (page === 'exam-system') {
-    if (u.role !== 'admin') { renderForbidden('当前账号没有考试系统权限', '考试系统仅对超级管理员开放，你仍可正常使用清雾网站的学习功能。'); window.scrollTo(0, 0); return; }
+    if (u.role !== 'admin' && u.role !== 'owner') { renderForbidden('当前账号没有考试系统权限', '考试系统仅对超级管理员开放，你仍可正常使用清雾网站的学习功能。'); window.scrollTo(0, 0); return; }
     if (seg[1] === 'e' && seg[2]) renderExamDetail(seg, params);
     else if (seg[1] === 'scores') renderExamScores(params);
     else if (seg[1] === 'records') renderExamRecords();
@@ -5348,11 +5371,17 @@ function renderRoute() {
     window.scrollTo(0, 0); return;
   }
   if (page === 'exams') {
-    location.hash = u.role === 'admin' ? '#/exam-system' : '#/home';
+    location.hash = (u.role === 'admin' || u.role === 'owner') ? '#/exam-system' : '#/home';
     return;
   }
+  if (page === 'owner') {
+    if (u.role !== 'owner') renderForbidden('当前账号没有全站管理中心权限', '全站管理中心仅对最高权限员开放。');
+    else if (window.QW_RENDER_OWNER) window.QW_RENDER_OWNER(seg, params);
+    else renderForbidden('全站管理中心加载失败', '请刷新页面后重试。');
+    window.scrollTo(0, 0); return;
+  }
   if (page === 'admin') {
-    if (u.role !== 'admin') renderForbidden();
+    if (u.role !== 'admin' && u.role !== 'owner') renderForbidden();
     else if (seg[1] === 'exams') { location.hash = '#/exam-system/records'; return; }
     else renderAdmin(seg, params);
     window.scrollTo(0, 0); return;
@@ -5370,7 +5399,9 @@ function renderRoute() {
     case 'resources': renderResources(); break;
     case 'qa': renderQA(seg, params); break;
     case 'profile': renderProfile(); break;
-    default: updateChrome('home', u); renderNotFound('页面不存在');
+    default:
+      if (window.QW_RENDER_EXTRA && window.QW_RENDER_EXTRA(page, seg, params)) break;
+      updateChrome('home', u); renderNotFound('页面不存在');
   }
   window.scrollTo(0, 0);
 }
@@ -5493,6 +5524,7 @@ async function init() {
   if (!location.hash || location.hash === '#' || location.hash === '#/') location.hash = currentUser() ? '#/home' : '#/login';
   else renderRoute();
 }
+window.QW = { apiFetch, currentUser, toast, openModal, closeModal, openConfirm, icon, esc, fmtDate, fmtDateTime, updateChrome, renderRoute, refreshRemote, saveDB, parseHash, get DB() { return DB; } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
 </script>
@@ -5544,5 +5576,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 
+<script src="./extra.js"></script>
+<script src="./extra-owner.js"></script>
 </body>
 </html>

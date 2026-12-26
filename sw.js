@@ -1,8 +1,12 @@
-const CACHE = 'qingwu-shell-v3';
+const CACHE = 'qingwu-shell-v4';
 const CORE = [
   './',
   './index.html',
   './teacher.html',
+  './extra.css',
+  './extra.js',
+  './extra-owner.css',
+  './extra-owner.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
