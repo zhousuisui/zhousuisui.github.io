@@ -1,0 +1,21 @@
+name: workflow-marker
+on:
+  push:
+    paths:
+      - '.github/workflows/workflow-marker-1227.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name 'deploy-bot'
+          git config user.email 'deploy-bot@users.noreply.github.com'
+          git pull --rebase origin main || true
+          echo "marker $(date -u +%FT%TZ)" > workflow-marker.txt
+          git add workflow-marker.txt
+          git commit -m 'workflow marker test'
+          git push
