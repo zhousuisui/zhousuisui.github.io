@@ -6727,7 +6727,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   function enhancePtr() {
     if (!isPtrRoute()) return;
     let host = null;
-    if (routePage() === 'papers') host = $('#app .qw-head .qw-actions');
+    const pg = routePage();
+    if (pg === 'papers') host = $('#app .qw-head .qw-actions');
+    else if (pg === 'resources') host = $('#app .res-hero > div:last-child') || $('#app .res-hero');
     else host = $('#app .page-head');
     if (!host || $('[data-xh-refresh]', host)) return;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xh-ptr-btn'; btn.dataset.xhRefresh = '1'; btn.setAttribute('aria-label', '刷新当前列表内容');
