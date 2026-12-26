@@ -1210,6 +1210,14 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
 .pwa-install{position:fixed;right:16px;bottom:20px;z-index:245;border:0;border-radius:999px;padding:11px 18px;background:#16201c;color:#fff;font:600 13px/1 "Noto Sans SC","PingFang SC",sans-serif;box-shadow:0 12px 30px -12px rgba(15,31,54,.55);cursor:pointer}
 .pwa-install:active{transform:scale(.98)}
 @media (max-width:640px){.pwa-install{bottom:86px}}
+
+.pwa-help{position:fixed;inset:0;z-index:500;background:rgba(10,18,16,.48);display:flex;align-items:flex-end;justify-content:center;padding:16px;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.pwa-help[hidden]{display:none}
+.pwa-help-card{width:min(440px,100%);background:#fff;color:#16201c;border-radius:18px;padding:20px 20px 16px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.pwa-help-card b{display:block;font-size:16px;margin-bottom:8px}
+.pwa-help-card p{margin:0 0 10px;font-size:13px;line-height:1.7;color:#66736c}
+.pwa-help-card ul{margin:0 0 14px;padding-left:18px;font-size:13px;line-height:1.9;color:#34413b}
+.pwa-help-card button{width:100%;border:0;border-radius:10px;background:#16201c;color:#fff;padding:11px;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -5489,7 +5497,19 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 </script>
 
-<button type="button" id="pwaInstallBtn" class="pwa-install" hidden>安装清雾 App</button>
+<button type="button" id="pwaInstallBtn" class="pwa-install">安装清雾 App</button>
+<div class="pwa-help" id="pwaHelp" hidden role="dialog" aria-modal="true" aria-label="安装清雾 App">
+  <div class="pwa-help-card">
+    <b>安装清雾 App</b>
+    <p>当前浏览器没有弹出安装提示，可以手动添加：</p>
+    <ul>
+      <li>安卓 Chrome / Edge：右上角菜单 → 安装应用 / 添加到主屏幕</li>
+      <li>iPhone Safari：底部分享 → 添加到主屏幕</li>
+      <li>微信 / QQ 内打开：右上角菜单 → 在浏览器打开</li>
+    </ul>
+    <button type="button" id="pwaHelpClose">知道了</button>
+  </div>
+</div>
 <script>
 (function(){
   if ('serviceWorker' in navigator) {
@@ -5497,6 +5517,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   var deferred = null;
   var btn = document.getElementById('pwaInstallBtn');
+  var help = document.getElementById('pwaHelp');
+  var closeBtn = document.getElementById('pwaHelpClose');
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (btn && !standalone) btn.hidden = false;
   window.addEventListener('beforeinstallprompt', function(e){
     e.preventDefault();
     deferred = e;
@@ -5504,13 +5528,18 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   });
   if (btn) {
     btn.addEventListener('click', function(){
-      if (!deferred) return;
-      deferred.prompt();
-      if (deferred.userChoice) {
-        deferred.userChoice.then(function(){ deferred = null; btn.hidden = true; }).catch(function(){ deferred = null; btn.hidden = true; });
-      } else { deferred = null; btn.hidden = true; }
+      if (deferred) {
+        deferred.prompt();
+        if (deferred.userChoice) {
+          deferred.userChoice.then(function(){ deferred = null; btn.hidden = true; }).catch(function(){ deferred = null; btn.hidden = true; });
+        } else { deferred = null; btn.hidden = true; }
+        return;
+      }
+      if (help) help.hidden = false;
     });
   }
+  if (closeBtn) closeBtn.addEventListener('click', function(){ if (help) help.hidden = true; });
+  if (help) help.addEventListener('click', function(e){ if (e.target === help) help.hidden = true; });
   window.addEventListener('appinstalled', function(){ if (btn) btn.hidden = true; });
 })();
 </script>

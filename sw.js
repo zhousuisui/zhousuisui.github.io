@@ -1,4 +1,4 @@
-const CACHE = 'qingwu-shell-v2';
+const CACHE = 'qingwu-shell-v3';
 const CORE = [
   './',
   './index.html',
