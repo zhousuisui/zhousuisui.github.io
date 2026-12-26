@@ -1330,6 +1330,188 @@ body.mode-exam #siteHeader, body.mode-exam #siteFooter, body.mode-exam #mobileDo
 .pwa-help-card ul{margin:0 0 14px;padding-left:18px;font-size:13px;line-height:1.9;color:#34413b}
 .pwa-help-card button{width:100%;border:0;border-radius:10px;background:#16201c;color:#fff;padding:11px;font-size:14px;font-weight:600}
 </style>
+<style id="xhEnhanceCss">
+/* ===== 完整版交互增强层（8 项） ===== */
+:root{--xh-ease:cubic-bezier(.22,1,.36,1);--xh-coral:#e5485a;--xh-cyan:#19a991}
+@media (prefers-reduced-motion: reduce){.xh-anim,.xh-sk-shimmer::after,.xh-deck-card,.xh-deck-trail,.xh-ptr-ring,.xh-ptr-brand{animation:none!important;transition:none!important}}
+html{scroll-behavior:auto}
+
+/* 04 骨架屏 */
+#xhSkOverlay{position:fixed;left:0;right:0;top:88px;bottom:0;z-index:55;pointer-events:none;display:none;justify-content:center;padding:12px 20px 0;opacity:1;transition:opacity .18s ease;background:linear-gradient(180deg,#f2f6fb 0%,#eef4fb 55%,#f1f7fc 100%);overflow:hidden}
+#xhSkOverlay.on{display:flex}
+#xhSkOverlay.out{opacity:0}
+.xh-sk-wrap{width:min(1240px,100%);display:flex;flex-direction:column;gap:16px}
+.xh-sk-head{display:flex;flex-direction:column;gap:10px}
+.xh-sk-line{height:12px;border-radius:8px;background:rgba(15,31,54,.075);position:relative;overflow:hidden}
+.xh-sk-line.lg{height:26px;width:44%;border-radius:10px}
+.xh-sk-line.md{width:62%}
+.xh-sk-line.sm{width:32%}
+.xh-sk-shimmer{position:relative;overflow:hidden;background:rgba(15,31,54,.06)}
+.xh-sk-shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.72) 48%,transparent 82%);transform:translateX(-100%);animation:xhSkSweep 1.6s linear infinite}
+@keyframes xhSkSweep{to{transform:translateX(100%)}}
+.xh-sk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.xh-sk-card{border-radius:22px;background:rgba(255,255,255,.72);border:1px solid rgba(15,31,54,.07);box-shadow:0 18px 38px -32px rgba(18,40,74,.35);overflow:hidden;display:flex;flex-direction:column}
+.xh-sk-cover{aspect-ratio:16/9;border-radius:0;background:rgba(15,31,54,.07)}
+.xh-sk-body{padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+.xh-sk-tags{display:flex;gap:6px;margin-top:3px}
+.xh-sk-chip{height:20px;width:52px;border-radius:999px;background:rgba(15,31,54,.07)}
+.xh-sk-deck{height:236px;border-radius:26px;background:rgba(15,31,54,.05);border:1px solid rgba(15,31,54,.06)}
+.xh-sk-rowlist{display:flex;flex-direction:column;gap:10px}
+.xh-sk-row{height:96px;border-radius:16px;background:rgba(255,255,255,.65);border:1px solid rgba(15,31,54,.06)}
+.xh-sk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.xh-sk-stat{height:96px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(15,31,54,.06)}
+@media(max-width:760px){#xhSkOverlay{top:74px;padding:0 12px}.xh-sk-grid{grid-template-columns:1fr}.xh-sk-stats{grid-template-columns:repeat(2,1fr)}.xh-sk-deck{height:200px}}
+@keyframes xhContentIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.xh-content-in{animation:xhContentIn .32s var(--xh-ease) both}
+@media (prefers-reduced-motion: reduce){.xh-content-in{animation:none!important}}
+
+/* 02 下拉刷新 */
+.xh-ptr{position:fixed;top:10px;left:50%;z-index:140;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translate(-50%,-96px);opacity:0;pointer-events:none;will-change:transform,opacity;transition:opacity .18s ease}
+.xh-ptr-badge{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 34px -16px rgba(18,40,74,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+.xh-ptr-ring{position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#19a991 calc(var(--ptr-p,0) * 1turn),rgba(53,104,238,.15) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 2.5px))}
+.xh-ptr-brand{display:block;font-family:"Noto Serif SC",serif;font-weight:700;font-size:17px;color:#0f8f82;transform:rotate(var(--ptr-rot,0deg))}
+.xh-ptr-status{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink2);background:rgba(255,255,255,.88);border:1px solid rgba(15,31,54,.08);box-shadow:0 8px 22px -14px rgba(18,40,74,.4);white-space:nowrap}
+.xh-ptr.busy .xh-ptr-ring{background:conic-gradient(#19a991 0turn,#3568ee .25turn,rgba(53,104,238,.15) .25turn);animation:xhPtrSpin .9s linear infinite}
+@keyframes xhPtrSpin{to{transform:rotate(360deg)}}
+.xh-ptr-btn{display:none;align-items:center;gap:6px;min-height:38px;padding:8px 15px;border-radius:12px;border:1px solid rgba(15,31,54,.1);background:rgba(255,255,255,.82);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:transform .28s var(--xh-ease),box-shadow .28s var(--xh-ease);box-shadow:0 10px 22px -18px rgba(18,40,74,.4)}
+.xh-ptr-btn:hover{box-shadow:0 14px 26px -18px rgba(18,40,74,.5)}
+.xh-ptr-btn.xh-bounce{animation:xhBtnBounce .48s var(--xh-ease)}
+@keyframes xhBtnBounce{0%{transform:scale(1)}35%{transform:scale(.94)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(min-width:900px){.xh-ptr-btn{display:inline-flex}}
+.xh-ptr-btn:focus-visible,.xh-drag-handle:focus-visible,.xh-deck-card:focus-visible,.xh-swipe-del:focus-visible,#xhYearDeck:focus-visible{outline:2px solid #3568ee;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.xh-ptr{transition:opacity .12s}.xh-ptr-btn.xh-bounce{animation:none}.xh-ptr.busy .xh-ptr-ring{animation:none}}
+
+/* 03 滚动标题收缩 */
+#siteHeader{--xh-nav-p:0}
+#siteHeader .nav-shell{position:relative;border-color:rgba(255,255,255,calc(.95 - .22 * var(--xh-nav-p)));box-shadow:0 14px 42px -28px rgba(18,40,74,calc(.45 + .3 * var(--xh-nav-p))),0 0 0 calc(var(--xh-nav-p) * 1px) rgba(255,255,255,calc(.35 * var(--xh-nav-p)));transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+#siteHeader .nav-shell::after{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.98),transparent);opacity:var(--xh-nav-p);pointer-events:none}
+.xh-nav-title{position:absolute;left:150px;top:50%;margin-top:-11px;height:22px;line-height:22px;display:block;font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;opacity:0;transform:none;pointer-events:none;letter-spacing:-.01em;background:rgba(255,255,255,.88);border-radius:8px;padding:0 8px;border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 16px -12px rgba(18,40,74,.4)}
+.xh-scroll-title{will-change:transform,opacity;transform-origin:50% 50%}
+@media (prefers-reduced-motion: reduce){.xh-nav-title{display:none!important}.xh-scroll-title{transform:none!important;opacity:1!important}.xh-nav-scroll-hidden{display:block}#siteHeader .nav-shell::after{display:none}}
+@media(max-width:760px){.xh-nav-title{left:62px;max-width:96px;font-size:12px;padding:0 6px}}
+
+/* 05 浮动标签与错误抖动 */
+body>#authMsg.form-msg{display:block;position:fixed;left:50%;top:18px;z-index:230;width:min(420px,calc(100vw - 32px));margin:0;padding:9px 14px;border-radius:12px;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-12px);transition:opacity .2s ease,transform .2s ease;box-shadow:0 16px 36px -20px rgba(18,40,74,.4);background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body>#authMsg.form-msg.error{opacity:1;visibility:visible;transform:translate(-50%,0);background:rgba(255,241,243,.97);border:1px solid rgba(220,76,87,.3);color:#b6313d}
+body>#authMsg.form-msg.ok{opacity:1;visibility:visible;transform:translate(-50%,0);background:rgba(236,250,245,.97);border:1px solid rgba(31,157,97,.28);color:#177b4b}
+.xh-float-form .field{position:relative;padding-top:14px;margin-bottom:28px}
+.xh-float-form .field>span{position:absolute;left:13px;top:26px;margin:0;font-size:14px;font-weight:500;color:#8290a3;pointer-events:none;transform-origin:left top;transition:transform .2s var(--xh-ease),top .2s var(--xh-ease),color .2s ease;z-index:2}
+.xh-float-form .field input{padding:19px 13px 7px;height:48px;background:rgba(255,255,255,.72)}
+.xh-float-form .field.pw-field input{padding-right:46px}
+.xh-float-form .field:focus-within>span,.xh-float-form .field.xh-has-val>span{top:7px;transform:scale(.78);color:#0f8f82}
+.xh-float-form .field:focus-within input{border-color:rgba(25,169,145,.7);box-shadow:0 0 0 4px rgba(25,169,145,.13),0 0 18px -6px rgba(25,169,145,.35)}
+.xh-float-form .field input::placeholder{opacity:0!important}
+.xh-float-form .field>span{max-width:calc(100% - 52px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field.xh-invalid input,.qa-search.xh-invalid input{border-color:var(--xh-coral)!important;box-shadow:0 0 0 4px rgba(229,72,90,.12)!important}
+.field.xh-invalid>span:not(.xh-field-err){color:#8290a3!important}
+.field.xh-invalid:focus-within>span:not(.xh-field-err),.field.xh-invalid.xh-has-val>span:not(.xh-field-err){color:var(--xh-coral)!important}
+.field.xh-invalid .pw-wrap{outline:0}
+.xh-shake-x{animation:xhShakeX .12s linear 1}
+@keyframes xhShakeX{0%,100%{transform:translateX(0)}16.67%{transform:translateX(-5px)}33.33%{transform:translateX(5px)}50%{transform:translateX(-5px)}66.67%{transform:translateX(5px)}83.33%{transform:translateX(-4px)}95%{transform:translateX(0)}}
+.xh-field-err,.xh-qa-err{display:block;overflow:hidden;height:0;opacity:0;transform:translateY(-4px);font-size:12px;line-height:1.5;color:#c22d42;font-weight:600;margin:0;transition:height .22s var(--xh-ease),opacity .22s var(--xh-ease),transform .22s var(--xh-ease)}
+.xh-field-err.show,.xh-qa-err.show{height:19px;opacity:1;transform:none;margin-top:4px}
+.xh-float-form .field>span.xh-field-err{position:absolute;left:13px;right:8px;top:auto;bottom:-20px;height:18px;max-width:none;white-space:normal;overflow:hidden;opacity:0;transform:translateY(-4px);margin:0;display:block;font-size:12px;line-height:1.5;font-weight:600;color:#c22d42;pointer-events:none;transition:opacity .22s var(--xh-ease),transform .22s var(--xh-ease)}
+.xh-float-form .field>span.xh-field-err.show{opacity:1;transform:none;height:18px;margin:0;top:auto;color:#c22d42;z-index:2}
+.xh-qa-wrap{position:relative}
+.qa-search.xh-qa-wrap{margin-bottom:10px}
+.xh-qa-label{position:absolute;left:44px;top:50%;transform:translateY(-50%);font-size:15px;color:#8290a3;pointer-events:none;transition:transform .2s var(--xh-ease),top .2s var(--xh-ease),font-size .2s var(--xh-ease),opacity .2s;z-index:2;background:rgba(255,255,255,.92);padding:0 4px;border-radius:4px}
+.qa-search{position:relative;margin-top:18px}
+.qa-search .xh-qa-label{top:2px;transform:translateY(-50%) scale(.8);font-size:14px;color:#0f8f82;opacity:0}
+.qa-search.xh-focus .xh-qa-label,.qa-search.xh-has-val .xh-qa-label{opacity:1}
+.qa-search input::placeholder{opacity:0!important}
+.qa-search.xh-invalid{border-color:rgba(229,72,90,.7);box-shadow:0 0 0 4px rgba(229,72,90,.1)}
+.qa-search .xh-qa-err{position:absolute;left:46px;bottom:-20px;margin:0}
+.qa-search .xh-qa-err.show{height:18px;margin-top:0}
+@media (prefers-reduced-motion: reduce){.xh-shake-x{animation:none!important}.xh-float-form .field>span,.xh-qa-label,.xh-field-err,.xh-qa-err{transition:none!important}}
+
+/* 01 真题年份卡片堆叠 */
+.xh-rp-section{scroll-margin-top:96px;margin:6px 0 22px;padding:20px 20px 22px;border-radius:26px;background:linear-gradient(150deg,rgba(255,255,255,.86),rgba(240,248,255,.66));border:1px solid rgba(255,255,255,.95);box-shadow:0 24px 56px -40px rgba(18,40,74,.45)}
+.xh-rp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.xh-rp-head .eyebrow{color:#0b7b71;background:rgba(15,143,130,.09);border:1px solid rgba(15,143,130,.16);display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.08em}
+.xh-rp-head h2{margin:8px 0 4px;font-family:"Noto Serif SC",serif;font-size:clamp(21px,2.6vw,28px);letter-spacing:-.02em}
+.xh-rp-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.xh-deck-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr);gap:18px;align-items:center}
+.xh-deck-stage{position:relative;height:246px;margin-bottom:46px;perspective:1200px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#xhYearDeck{position:relative;height:100%;border-radius:24px;outline:none}
+.xh-deck-card{position:absolute;inset:0;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:20px 22px;color:#f2f8ff;border:1px solid rgba(255,255,255,.28);box-shadow:0 26px 54px -30px rgba(8,22,48,.55);cursor:grab;touch-action:pan-y;will-change:transform;transform-origin:50% 90%;background:var(--deck-bg,linear-gradient(145deg,#18365f,#0b1a33 55%,#1a3f66));user-select:none;-webkit-user-select:none}
+.xh-deck-card::before{content:"";position:absolute;inset:0;background:radial-gradient(85% 70% at 10% 0%,rgba(141,230,213,.34),transparent 60%),radial-gradient(70% 65% at 92% 10%,rgba(147,178,255,.34),transparent 62%),linear-gradient(160deg,rgba(255,255,255,.2),transparent 42%);pointer-events:none}
+.xh-deck-card::after{content:"";position:absolute;left:-30%;right:-30%;top:-45%;height:80%;background:radial-gradient(50% 60% at 50% 40%,rgba(255,255,255,.22),transparent 72%);pointer-events:none;transition:transform .3s var(--xh-ease),opacity .3s ease}
+.xh-deck-card[data-off="0"]::after{transform:translateX(var(--deck-shine,0px))}
+.xh-deck-card:active{cursor:grabbing}
+.xh-deck-top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.xh-deck-kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(234,246,255,.8)}
+.xh-deck-year{position:relative;z-index:2;font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(46px,6.6vw,74px);line-height:.92;letter-spacing:-.04em;text-shadow:0 10px 30px rgba(0,0,0,.3)}
+.xh-deck-sub{position:relative;z-index:2;font-size:12.5px;color:rgba(232,244,255,.85);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.xh-deck-covers{position:relative;z-index:2;display:flex;gap:6px;justify-content:flex-end}
+.xh-deck-mini{width:46px;height:60px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+.xh-deck-mini img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.xh-deck-trail{position:absolute;inset:0;border-radius:24px;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(141,230,213,.36),rgba(154,180,255,.2) 55%,transparent);filter:blur(6px);z-index:0}
+.xh-deck-hint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}
+.xh-deck-hint kbd{font:inherit;font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid rgba(15,31,54,.14);background:rgba(255,255,255,.75);color:var(--ink2)}
+.xh-deck-info{padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(15,31,54,.06);min-width:0}
+.xh-deck-info small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.xh-deck-info b{display:block;font-family:"Noto Serif SC",serif;font-size:20px;line-height:1.3}
+.xh-deck-info p{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.65}
+.xh-deck-dots{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.xh-deck-dot{border:0;width:36px;height:28px;border-radius:9px;background:rgba(15,31,54,.06);color:var(--ink2);font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:.2s}
+.xh-deck-dot.on{background:linear-gradient(120deg,#0f8f83,#3568ee);color:#fff}
+.xh-real-shelf-wrap{scroll-margin-top:96px;margin-top:18px;border-top:1px solid rgba(15,31,54,.07);padding-top:14px}
+.xh-real-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.xh-real-shelf-head h3{margin:0;font-size:15px}
+.xh-real-shelf-head span{font-size:12px;color:var(--muted)}
+.xh-real-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.xh-rp-card{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.82);border:1px solid rgba(15,31,54,.07);text-decoration:none;color:inherit;transition:transform .28s var(--xh-ease),box-shadow .28s var(--xh-ease);cursor:pointer}
+.xh-rp-card:hover{transform:translateY(-2px);box-shadow:0 16px 32px -22px rgba(18,40,74,.5)}
+.xh-rp-cover{aspect-ratio:16/10;background:#e8eff7;overflow:hidden}
+.xh-rp-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.xh-rp-body{padding:10px 11px 11px;display:flex;flex-direction:column;gap:4px}
+.xh-rp-body b{font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xh-rp-body small{font-size:11px;color:var(--muted)}
+.xh-rp-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:760px){.xh-rp-section,.xh-real-shelf-wrap{scroll-margin-top:78px}.xh-rp-section{padding:16px 14px 18px;border-radius:22px}.xh-deck-wrap{grid-template-columns:1fr}.xh-deck-stage{height:216px}.xh-deck-info{padding:13px 14px}.xh-deck-year{font-size:52px}.xh-real-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.xh-deck-mini{width:38px;height:50px}}
+@media (prefers-reduced-motion: reduce){.xh-deck-card{transition:none!important}.xh-rp-card{transition:none!important}}
+
+/* 06 排序拖拽 */
+.qw-item.xh-sortable{position:relative;transition:box-shadow .22s var(--xh-ease),transform .22s var(--xh-ease)}
+.xh-drag-handle{position:absolute;left:7px;top:14px;width:24px;height:30px;border:0;background:transparent;color:#9aa7b8;font-size:15px;line-height:1;letter-spacing:-2px;cursor:grab;border-radius:8px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;z-index:4}
+.xh-drag-handle:hover,.xh-drag-handle:focus-visible{background:rgba(15,143,130,.1);color:#0f8f82}
+.qw-item.xh-dragging{position:fixed!important;z-index:400;pointer-events:none;transform:scale(1.03);box-shadow:0 28px 60px -24px rgba(12,34,70,.55);opacity:.97;margin:0!important;transition:none!important;background:transparent!important;overflow:visible!important}
+.qw-item.xh-dragging .xh-swipe-inner{background:#fff}
+.xh-sort-placeholder{border-radius:16px;border:1.5px dashed rgba(53,104,238,.35);background:rgba(53,104,238,.05);flex:none}
+.xh-sort-live{position:fixed;left:50%;bottom:18px;z-index:130;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid rgba(15,31,54,.08);box-shadow:0 14px 34px -18px rgba(18,40,74,.5);font-size:12px;color:var(--ink2);font-weight:600;pointer-events:none}
+@media(prefers-reduced-motion: reduce){.qw-item.xh-sortable{transition:none!important}}
+
+/* 07 左滑删除与撤销 */
+.qw-item.xh-swipe-item{position:relative;overflow:hidden;padding:0!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.xh-swipe-inner{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;width:100%;padding:14px;border-radius:16px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.82);box-shadow:0 10px 26px -24px rgba(18,40,74,.45);will-change:transform;touch-action:pan-y}
+.qw-item.xh-sortable .xh-swipe-inner{padding-left:36px}
+.xh-swipe-actions{position:absolute;right:0;top:0;bottom:0;width:98px;display:flex;align-items:stretch;justify-content:flex-end;z-index:1;border-radius:0 16px 16px 0;overflow:hidden;background:linear-gradient(90deg,rgba(229,72,90,.04),rgba(229,72,90,.14))}
+.xh-swipe-del{border:0;width:98px;background:linear-gradient(135deg,#e5485a,#c93448);color:#fff;font:inherit;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;touch-action:manipulation}
+.xh-swipe-del small{font-size:10.5px;font-weight:500;opacity:.86}
+.qw-item.xh-swiping{transition:none!important}
+.qw-item.xh-settle{transition:transform .28s var(--xh-ease)}
+.qw-item.xh-collapsing{overflow:hidden;transition:height .26s var(--xh-ease),padding .26s var(--xh-ease),margin .26s var(--xh-ease),opacity .22s ease;opacity:0}
+.xh-undo-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:360;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px);padding:11px 13px 11px 18px;border-radius:999px;background:rgba(255,255,255,.9);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.98);box-shadow:0 22px 52px -22px rgba(12,34,70,.5),inset 0 1px 0 rgba(255,255,255,.95);opacity:0;pointer-events:none;transition:opacity .28s var(--xh-ease),transform .28s var(--xh-ease);font-size:13px;color:var(--ink)}
+.xh-undo-toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.xh-undo-toast b{font-weight:700}
+.xh-undo-toast button{border:0;border-radius:999px;padding:7px 14px;background:linear-gradient(120deg,#0f8f83,#3568ee);color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+@media(max-width:760px){.xh-undo-toast{bottom:calc(86px + env(safe-area-inset-bottom))}}
+
+/* 08 侧滑返回 */
+#xhSwipeLayer{position:fixed;inset:0;z-index:45;display:none;overflow:hidden;background:#eef4fb;pointer-events:none;will-change:transform}
+#xhSwipeLayer.on{display:block}
+.xh-swipe-ghost{position:absolute;inset:0;width:100vw;min-height:100vh;overflow:hidden;transform:translate3d(0,var(--xh-ghost-y,0px),0);pointer-events:none;opacity:.98}
+.xh-swipe-shade{position:absolute;inset:0;background:#071122;opacity:var(--xh-shade,0);pointer-events:none}
+#app{position:relative;z-index:46;will-change:transform}
+.xh-swipe-edge-tip{position:fixed;left:0;top:50%;width:5px;height:64px;transform:translateY(-50%);border-radius:0 6px 6px 0;background:linear-gradient(180deg,rgba(25,169,145,.55),rgba(53,104,238,.45));opacity:0;z-index:44;pointer-events:none;transition:opacity .2s}
+body.xh-detail-page .xh-swipe-edge-tip{opacity:.55}
+@media (prefers-reduced-motion: reduce){#xhSwipeLayer{transition:none!important}#app{transition:none!important}}
+
+@keyframes xhUndoIn{0%{transform:scale(.96);opacity:.35}60%{transform:scale(1.015);opacity:1}100%{transform:scale(1)}}
+.qw-item.xh-undo-in{animation:xhUndoIn .32s var(--xh-ease) both}
+@media (prefers-reduced-motion: reduce){.qw-item.xh-undo-in{animation:none!important}}
+
+</style>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"><i class="amb a"></i><i class="amb b"></i><i class="amb c"></i></div>
@@ -6053,6 +6235,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${F(p.title)}</title><style>body{font-family:"Microsoft YaHei",system-ui,sans-serif;padding:20px;line-height:1.8}h1{font-size:20px;text-align:center}pre{white-space:pre-wrap;font-family:inherit;font-size:14px}@media print{@page{size:A4;margin:15mm}}</style></head><body><h1>${F(p.title)}</h1><pre>${F(p.content || '')}</pre><script>window.onload=function(){setTimeout(function(){window.print()},250)}<\/script></body></html>`); w.document.close();
   }
 
+  window.QW_EXTRA_API = { loadState, create, patch, remove, mine, renderWrong, renderPlans, renderPapers };
   window.QW_RENDER_EXTRA = function (page, seg, params) {
     if (!me()) { location.hash = '#/login'; return true; }
     if (page === 'wrong') { renderWrong(); return true; }
@@ -6226,6 +6409,930 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     if (!data && !loading) load();
   };
   window.QW_OWNER_RELOAD = function () { data = null; load(true); };
+})();
+
+</script>
+<script id="xhEnhanceJs">
+/* ===== 完整版交互增强层（01—08） ===== */
+(function () {
+  'use strict';
+  const REAL_PAPERS = [{"id":"real-2021-hx","year":"2021","subject":"化学","sid":"hx","title":"2021广东高考化学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/jwrJK3wO","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202203/20220330235517_LAbQn7.pdf","pages":17,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RtBxb5EE7oURtUxrwnqcfcG9nKg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ajgfbzz0lozYb4xt0dCciGP8n2c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KZYBbqjjdoOyNDxZI2FcFlmRnrb"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JeVpbCLjIochwkxEaQLc8MPPnUh"},{"id":"real-2021-ls","year":"2021","subject":"历史","sid":"ls","title":"2021广东高考历史真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/Vw7XPEgo","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202106/20210615032536_Ileuha.pdf","pages":7,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VdZTbo11coQWYYxBsAhcvKn5nad"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MKGxbb7ppoR7kTxDvw7clUyznhc"},{"id":"real-2021-dl","year":"2021","subject":"地理","sid":"dl","title":"2021广东高考地理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/yw02V7D7","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202203/20220330185306_PprgZx.pdf","pages":8,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BpOUboBuVoeDrixt34acuSNRnqd"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RRK2bxfELosBVmxbYMNc4i8Un5b"},{"id":"real-2021-zz","year":"2021","subject":"政治","sid":"zz","title":"2021广东高考政治真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/5DdLVxDd","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202203/20220330225847_IMSdFH.pdf","pages":8,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ol5Fbqn8loz0xOxxAlacTZ4Unbf"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VDo7bsCWIosRPvxKlNRcVBwEnWd"},{"id":"real-2021-sx","year":"2021","subject":"数学","sid":"sx","title":"2021新高考Ⅰ卷（广东）高考数学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/5gzmKNwY","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202106/20210610075440_j8TIUk.pdf","pages":10,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GjeWb8JjwoECjrx4N5gckggjnDh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WVg5bvuyyonHqBxF9idco6Ytnkc"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R15obg9dAo789dx1atycFZ66n3c"},{"id":"real-2021-wl","year":"2021","subject":"物理","sid":"wl","title":"2021广东高考物理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/aDBZB4DG","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202203/20220330224306_1v0qLT.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ESFxbUKy4o0WLCxwfO7caIakn5N","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OtjUbWNSCoQpKEx5i9Oc7cGenmf"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XBiKbCdK9odfEqxFpiDcfuaMnpd"},{"id":"real-2021-sw","year":"2021","subject":"生物","sid":"sw","title":"2021广东高考生物真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/mDNj2xDn","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202203/20220330215134_3fAkuo.pdf","pages":13,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XFHYbCpTuoHD0rxMeW3coXGxnGg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LKYFbVOyEoJLZ8xjylLcixNWnBg"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EYwJbrOl8orlilxiIaCcJvjxn9e"},{"id":"real-2021-yy","year":"2021","subject":"英语","sid":"yy","title":"2021新高考Ⅰ卷（广东）高考英语真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/aD3PjLMJ","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202106/20210609022149_8KHxP4.pdf","pages":13,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WIxhbMhrfoGg1qxfYUhcL1AUnHc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DSavbmXzwoDiyjxbjKGcI5Y9nWh"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BK8yby2mKodsj7xG38vcREE9nze"},{"id":"real-2021-yw","year":"2021","subject":"语文","sid":"yw","title":"2021新高考Ⅰ卷（广东）高考语文真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/6Mn2pRMq","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202204/20220428025000_TWg5Iz.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MtNtbIILeoT9O4xcxmUc9li9nEf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EN4pbmEHMoSCADxfWC7cnSVPnHb"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SihLb8QoYogOusxUgOKcIn3HnHJ"},{"id":"real-2022-hx","year":"2022","subject":"化学","sid":"hx","title":"2022广东高考化学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/6gxrBO4M","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202206/20220612071637_GX805v.pdf","pages":11,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PTScbRy7Zohww3xTMlkc25WcnDg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NI4BbjCRFohsE4xz1PEcuUTFnjc"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RveMbrNXEoNH5KxCAWuc0jwonUc"},{"id":"real-2022-ls","year":"2022","subject":"历史","sid":"ls","title":"2022广东高考历史真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/yw0yA9Jg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202207/20220713020209_4EsVJI.pdf","pages":8,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CKBdbfCH2oCoi7xOvKYcE3WHnOe"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KNmlbwxqOoBmv9xUwzDcjR3Enbh"},{"id":"real-2022-dl","year":"2022","subject":"地理","sid":"dl","title":"2022广东高考地理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/5Dd4bR9D","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202206/20220616032601_9vJc6q.pdf","pages":10,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NRasbfsKRoZljpxioswcCoKPnGg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kuj8bL9tLoV07oxuuIKc51iMn4b"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BeWYbSvw9odOd9xMLWacc5jknFA"},{"id":"real-2022-zz","year":"2022","subject":"政治","sid":"zz","title":"2022广东高考政治真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/mDNVzxVD","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202207/20220712111648_7A9BJ5.pdf","pages":9,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mfecb9plWoAbB8xBTLRcK02qnCf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ejj4bGtZ1onqw0xpApYcu5Szn7f"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZhKKbnRonois6BxJVnvcxLsmnDd"},{"id":"real-2022-sx","year":"2022","subject":"数学","sid":"sx","title":"2022新高考Ⅰ卷（广东）高考数学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/KDVA12kg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202206/20220610103101_oWM3Dc.pdf","pages":20,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X3vWbeH0cozP0RxGEZ3cjQWkngf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R45ObORiWonMbaxz7etchP95nzb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vqk5bg7BEoyeJZxyP0scsv0Bnfb"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HedpbBaeto9cQvxMynNcGKmDnDf"},{"id":"real-2022-wl","year":"2022","subject":"物理","sid":"wl","title":"2022广东高考物理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/7w9bjP7g","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202305/20230519034225_yePWn9.pdf","pages":11,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CL7TbLwe9oqD7BxaewucBfMAn9e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CNEZb26EjoGyEjxrQRmcZnkGnDe"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P61Obkd5moGw3Nx2g1HcTI0Xncg"},{"id":"real-2022-sw","year":"2022","subject":"生物","sid":"sw","title":"2022广东高考生物真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/EMQLaxXD","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202206/20220613093819_cyPwKS.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LHVibsRF5otHuZxSv7IcFJqJn6g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ema2bynngottr7xDUE7coNqpnnb"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N34HbFsayo4LJVxbTnucNjLTnQe"},{"id":"real-2022-yy","year":"2022","subject":"英语","sid":"yy","title":"2022新高考Ⅰ卷（广东）高考英语真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/3wG3AaLw","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202206/20220610103357_FvKL8I.pdf","pages":29,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ps6sbpX8JoSbAIxTXCEcMGZMnSf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IWq7bBWC9oGNLxx1k4AcN8a6nmd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/J9y9bE4e9oX1fsxhfffcxy4Xnwg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RZtebghvnokwN4xvTC8c6NT3n8c"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Bd2sbifPJoMXnvxw9kFcaL8tnme"},{"id":"real-2022-yw","year":"2022","subject":"语文","sid":"yw","title":"2022新高考Ⅰ卷（广东）高考语文真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/7DRALVVg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202306/20230601072337_ur6UK5.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WVGJb4Ft7oxP1JxTOPZcIcK5nqc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SCuobwAGUoFEVJxHs5pcgnlVnTc"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JjaJbOPlXojJwRxwExtc6VTpnzf"},{"id":"real-2023-hx","year":"2023","subject":"化学","sid":"hx","title":"2023广东高考（新高考Ⅰ卷）化学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/KwWQmyoD","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202307/20230705033044_ziRhqa.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FKQ6bSbphoB9I5xncbic6oJ0njf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F76Nbd4zKoENFCxhfn8c5e8hn0c"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kh6UbOU5soXgJnxduuvcHonanae"},{"id":"real-2023-ls","year":"2023","subject":"历史","sid":"ls","title":"2023广东高考（新高考Ⅰ卷）历史真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/KwWQmj3D","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202404/20240419023842_hTez3y.pdf","pages":20,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KouCbqw04oPxcOxiV8nc9hhSnhh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ElJ7b32IUoJNiFxp1mDcIqI8nIe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PrSKbJpHFojS9OxUh2Fck2yVnEd"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XvJqbGqscohbXIxLp0fcefQgnKc"},{"id":"real-2023-dl","year":"2023","subject":"地理","sid":"dl","title":"2023广东高考（新高考Ⅰ卷）地理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/3wG38O5w","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202307/20230717064817_xZGy0o.pdf","pages":29,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XtLgbb4bYosvX4xtZAGctxVRnqe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YF6jb620uoHGUKxuN3ZcUE5FnTe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LMKnbrj4io9tcMxr1p4cabNxnBc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WftFbH64xoSOiixkPWlceRqFnvb"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XPpjbuwgnovmeWxC28fcOXGsn0g"},{"id":"real-2023-zz","year":"2023","subject":"政治","sid":"zz","title":"2023广东高考（新高考Ⅰ卷）政治真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/aD49d7JM","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202307/20230718064703_TnzDsv.pdf","pages":9,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MlM2bU31doJtujxcfm8chYLXnIc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Bh4Db0HMOoZZaqxpGf7cbSqNnne"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FeW5bFltaoGHjsxclTfc66OJn4c"},{"id":"real-2023-sx","year":"2023","subject":"数学","sid":"sx","title":"2023广东高考（新高考Ⅰ卷）数学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/PMEZA97w","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251023023133_8wQXiD.pdf","pages":13,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EDEvbQOKzohreKxPCJScLewLnld","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XRY3bCUHKod4g1xHWP4c2AW2nAh"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GMcGbpwU8oB8lqxdcgpcZ54dnQd"},{"id":"real-2023-wl","year":"2023","subject":"物理","sid":"wl","title":"2023广东高考（新高考Ⅰ卷）物理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/0gk2y65w","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202307/20230721062607_zO5BAk.pdf","pages":8,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T31zbV3tpovkezxAY3acit2InWc"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jqv9bcMuIopEzNxiEnNc2eTOnzf"},{"id":"real-2023-sw","year":"2023","subject":"生物","sid":"sw","title":"2023广东高考（新高考Ⅰ卷）生物真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/aD309GZM","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202306/20230613082135_x4AsYy.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mh2hbTC4joupHtxwylOctSgCnQc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UWsjbfTN6o9NB0xmXztcqV66nLa"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WXKIbUHjioJqQAxN48lcBRuynvc"},{"id":"real-2023-yy","year":"2023","subject":"英语","sid":"yy","title":"2023广东高考（新高考Ⅰ卷）英语真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/zwJqkN6M","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251023023529_BN8DrA.pdf","pages":20,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VaITbTj9Zohx0HxXFr3cKdqKn1e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WYrBbRXhHoJa9MxuPSBcI18rn4f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AVUxbs5xMoyM8SxjhndcI4uknnd"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UAaLb5zRho9pfoxcpyfcyaSOndc"},{"id":"real-2023-yw","year":"2023","subject":"语文","sid":"yw","title":"2023广东高考（新高考Ⅰ卷）语文真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/YMOAB8Lg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251023022912_51zGlY.pdf","pages":15,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WbUEbsxWao3KqsxQMbucWAEMnz4","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CrP8bYjddosQQLxWJ9ycqZrcnmf"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OXRRbQE9Aoki6uxZSMIcsYfFnFd"},{"id":"real-2024-hx","year":"2024","subject":"化学","sid":"hx","title":"2024广东高考（新高考Ⅰ卷）化学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/7w9bRKog","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202407/20240703021511_hg5PNo.pdf","pages":34,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VmGFbZdoxoUAD4xwIPKcIGmznag","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Js1kbudwToikDHxGb4DcaF9hnXg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QxVDbac1boSKVuxsusHc0QNznZZ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JtLObHNT9oyZwwxFLHCcoRJGnCb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CAZ3bzsWOornSkxQ7iOcQ9TvnWh"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RMLJbCJFBorvuCx2eArc2xhDnAd"},{"id":"real-2024-ls","year":"2024","subject":"历史","sid":"ls","title":"2024广东高考（新高考Ⅰ卷）历史真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/jwrxvr3D","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202407/20240712073238_JPfXyo.pdf","pages":8,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HlPTbzFF9oY8T6xp4uFcwtvcnhb"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KGdmbVlNIob6xZxssPVcXM5UnMg"},{"id":"real-2024-dl","year":"2024","subject":"地理","sid":"dl","title":"2024广东高考（新高考Ⅰ卷）地理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/yw0yBo7g","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202406/20240612092625_BpKs4i.pdf","pages":9,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CR7eb0DR4o6MBIx7sRycNlLQnnN","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BjEybTjuJoC0VpxdsQZcxld4nAb"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UyflbIleboh0dTxU7ZTcAUAFnBh"},{"id":"real-2024-zz","year":"2024","subject":"政治","sid":"zz","title":"2024广东高考（新高考Ⅰ卷）政治真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/Eg6LE92M","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202407/20240712071730_yRtNi3.pdf","pages":11,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WqOebcitqoNC7zxWlLgcXgebnRh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MS5fbg6x9oPLzXxHTvIcgoK8n6b"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G6zvbbqBsozUPJxq82tcQgLmnyZ"},{"id":"real-2024-sx","year":"2024","subject":"数学","sid":"sx","title":"2024广东高考（新高考Ⅰ卷）数学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/PMEZlGnw","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251023032552_6B5iMQ.pdf","pages":11,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G5r1bs6wwo5HjuxpJoQcLd7EnFe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HS2bbgNLcovI5Wx6t2QcA6RcnNf"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FDHTbrPjkoXyZ9xx5Ydcd7fnn5f"},{"id":"real-2024-wl","year":"2024","subject":"物理","sid":"wl","title":"2024广东高考（新高考Ⅰ卷）物理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/3wG3mORw","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202605/20260529030241_e6TKjc.pdf","pages":9,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EMyLbg3giobyz8xK0WgcdbR1nvc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jyu1bwnvpoBkizxchatc06S6nKu"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M46abhqHAo8tuzxXoaEccMytnkg"},{"id":"real-2024-sw","year":"2024","subject":"生物","sid":"sw","title":"2024广东高考（新高考Ⅰ卷）生物真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/bwKle3Rg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202407/20240712070821_wR31XC.pdf","pages":13,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LKJbbs8UKo6Xawxf0uScOLgunjd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EGribtpdmo31C4xx4xgcqSGVn6f"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NVtIbxAUcog8Jlx5zTic0PbynQf"},{"id":"real-2024-yy","year":"2024","subject":"英语","sid":"yy","title":"2024广东高考（新高考Ⅰ卷）英语真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/jMLn3BXg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202605/20260525132436_u9FKaB.pdf","pages":20,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pb3AbXCldoRbT8xb5foc0H7RnkR","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WNggbFfmMoHXbJxxJnxcYNV4nEd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RZGYbOJkroBjTAxgcBHcoNSsn2e"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Imp7bLwzBo8gkAx2QKdc68USntd"},{"id":"real-2024-yw","year":"2024","subject":"语文","sid":"yw","title":"2024广东高考（新高考Ⅰ卷）语文真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/RMedyOOD","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251023032118_DGPw3e.pdf","pages":15,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Iksvbqy2loYZ3OxSx8RcDPqLnCd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NKhIbPCAMo9xubxt3pEcnErCnVh"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CJJtb4deqo8OSVxXR3xcnRwenWh"},{"id":"real-2025-hx","year":"2025","subject":"化学","sid":"hx","title":"2025广东高考（新高考Ⅰ卷）化学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/zwJq60eM","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251031064127_ApGgtK.pdf","pages":24,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ld3yb6qzxoz1XRxgFmbcjnjXnFU","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ODhmbh6wWoDY6txGpm7cXZTKnzd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RRxWbJDX8ovmLRx9Kn2cl23Dncs"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q815bgFoNoOx1nxAMGIcIqjOnIj"},{"id":"real-2025-ls","year":"2025","subject":"历史","sid":"ls","title":"2025广东高考（新高考Ⅰ卷）历史真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/ZgPZ1plM","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251031064309_WVEIi4.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IsqxbpWPYo4v99xUl6yckJ3hn9g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y6sZbgWKXoH9saxxQz1c2QxGnLg"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NG8xb3CLAoNgBYxgRpAc3udDnBe"},{"id":"real-2025-dl","year":"2025","subject":"地理","sid":"dl","title":"2025广东高考（新高考Ⅰ卷）地理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/aD49XjKM","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251031064403_UBeYiz.pdf","pages":14,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FpbebH79Aox828xIFeLcPbCDnXd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kz47bOMXqozzZ8xAACrcf0frnfc"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HTj1bTmzioOfMExuTabc1qeQnHe"},{"id":"real-2025-zz","year":"2025","subject":"政治","sid":"zz","title":"2025广东高考（新高考Ⅰ卷）政治真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/dgX1JYrD","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251031064243_cuWTmh.pdf","pages":23,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UTJDbmKeGoI6AtxmOOlcm3PXnIf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K7DUbXifOodDhuxXWBVc1XmUnqd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y6AHbyQQdofarwxpemUc4UXZnig"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F8wpbSuCPomnLEx90DRc8TQRnre"},{"id":"real-2025-sx","year":"2025","subject":"数学","sid":"sx","title":"2025广东高考（新高考Ⅰ卷）数学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/PMjlVxZg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202606/20260609013338_8uX9fL.pdf","pages":40,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DowMbsEw9oszmzxCNHScJgyPnUg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FMmcbSbcgotkW2xzxIMcLYsAn2b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NzsbbUk9ooKlAixef1vc2CBbnlV","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SvMKbShzLoH8BWxjiYyc1R72nle","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W0BsbtFhsoCuFNxKAmScPdCtnIn"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NAyebbuNwoeRbuxeDgDcakkLn9f"},{"id":"real-2025-wl","year":"2025","subject":"物理","sid":"wl","title":"2025广东高考（新高考Ⅰ卷）物理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/YMOAy21g","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251031064103_uXLkxl.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JfWjbbCWIonThpx07kZcNHshnRd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZchQbSUKboJIk4xdp3zcE8DxnBB"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ld8KbFC2ZovVY3x0LttcFplYnpb"},{"id":"real-2025-sw","year":"2025","subject":"生物","sid":"sw","title":"2025广东高考（新高考Ⅰ卷）生物真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/Pgvnypog","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251031064208_3Z1nUY.pdf","pages":25,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ETpmb2WQooRdM1xQij5ceBC5nLb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IyghbUqIFoTlfGxspUwcYByXn5b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PAOcb7fKyo1ExcxH0hOcBa0VnLf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QFRxb5eCiopeOMxglfLcx69bntg"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CHDMb71pHoKNuOxyUiPcLMiJnQh"},{"id":"real-2025-yy","year":"2025","subject":"英语","sid":"yy","title":"2025广东高考（新高考Ⅰ卷）英语真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/VMpodOND","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251029034414_ILBRtU.pdf","pages":33,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VrqXbBfQboN0IBx7u56cdU0Jneg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OfXPbUHx4oldbRxJp1TcMh81n7y","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V0K2b9g7Xouiq6xQuyLclw9Infh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fgtib1Oj6or3T6xBDgIcSZhGnFr","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Sng3bt1rjo4clJxcda6cNQv1nFf"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mr9abeLj3oKcW7xgkvbcKB78n6d"},{"id":"real-2025-yw","year":"2025","subject":"语文","sid":"yw","title":"2025广东高考（新高考Ⅰ卷）语文真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/7DRARPkg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202510/20251029033505_OrxMYU.pdf","pages":19,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D0MCbQLt1oFJpOxxBZjcyOrfndb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CrRpbd7O8oDDMoxg0vxcM9Pbncd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E2DPbyuwFoujbCx7gUicX6ynnFb"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q81ubb4MEoCKy8xvUeucYAxTn2b"},{"id":"real-2026-hx","year":"2026","subject":"化学","sid":"hx","title":"2026广东高考（新高考Ⅰ卷）化学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/PMjB2mOM","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202609/20260908080446_Ccm6Wo.pdf","pages":37,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T6lrb4loto8FZOxeUpdc47NwnBc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jrq2bwvAcoLNkHxG3eNcKxoHnDg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ar3ObldIJo8ButxBmZ0cLeuQn2f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M0Gkbytrfoxfzrx75I4cwqmnn2c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U7vwbDe6VobpKxxCcPvcFY8rn0c"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/L0wnbOZQeo4vPqxe1acc0nxenjg"},{"id":"real-2026-ls","year":"2026","subject":"历史","sid":"ls","title":"2026广东高考（新高考Ⅰ卷）历史试题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/aD4LzBJD","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202608/20260820025337_hJ5VlL.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Wj1UbSiw4oTWrUx7vLucoisanKh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KcdpbMr2SoILJAxhFQMcXH2AnOe"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QvXJbrx7VojfIaxigEhc0UDintf"},{"id":"real-2026-dl","year":"2026","subject":"地理","sid":"dl","title":"2026广东高考（新高考Ⅰ卷）地理回忆版试题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/7DR8B0jw","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202607/20260707033744_N43dAQ.pdf","pages":8,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Uy4kbsZU8otuuax8jZjcYQGbnog"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UHRUbYPgBoWReOxks82cKKjLnvb"},{"id":"real-2026-zz","year":"2026","subject":"政治","sid":"zz","title":"2026广东高考（新高考Ⅰ卷）政治真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/Ew5Lz72M","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202607/20260707033645_TCuHbk.pdf","pages":16,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D3R1bODZQo1wm9xRtHWc6sEGnMb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q8wAbdWpvok7P4xk9kzc67lbnzg"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Tkidb0QfpoEo5pxa9GGckzdBnnf"},{"id":"real-2026-sx","year":"2026","subject":"数学","sid":"sx","title":"2026广东高考（新高考Ⅰ卷）数学真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/Pgv6jrrg","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202609/20260908063950_GLX486.pdf","pages":33,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YyZLbe7XcosgKlxjBTzc9l4gnOd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RReOb2cFAo6oyHxLGChcq0csnRd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TuuqbRT3voHQXGxFsv8c1cc8nqb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H2MQbFNzVodDTyx9UIDcpcJ8ntd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SGygbgowAoL0K3xIIrzcjyKXnXg"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CerGbFRW9o2WLIxSRa0cRdginiY"},{"id":"real-2026-wl","year":"2026","subject":"物理","sid":"wl","title":"2026广东高考（新高考Ⅰ卷）物理真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/dgXrB04M","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202607/20260714070109_r3Rv8M.pdf","pages":12,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GvONbWXqrooJpHxILUhcyF3qnKD","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FLLgbexVuoVxfWxVkC5c4gZUnPf"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZcsUb5K4Moq26Ax2OHCckCiFnPb"},{"id":"real-2026-sw","year":"2026","subject":"生物","sid":"sw","title":"2026广东高考（新高考Ⅰ卷）生物真题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/jw2y7m8M","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202609/20260908081059_qxfPul.pdf","pages":28,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HikvbiLbToITzTxnXxgcTcCvnhh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Oc2VblofooQGm7x32Pgce9sEnQh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QyUFbwQMpo9c42x2Zf0cnNOCnef","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HSC4bGehhoSs7bxtxqKcpvLvnec"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LzdObFflHoWDmMxrFOncNc49nsS"},{"id":"real-2026-yy","year":"2026","subject":"英语","sid":"yy","title":"2026广东高考（新高考Ⅰ卷）英语试题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/3gqVXWZD","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202609/20260908070812_8PODdw.pdf","pages":38,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EMi7bz2AEoRSmNxEseTcbCAFnXb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B4fWbln6joGlS5xl4Kfclwe1nXe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IU92bYX70oifJTx4Ow2cvBgCnre","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BLPcbY2y8oKd2Yxl1AMcm2Hynqh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KUJPbGleGoeN4CxyZzScSjKGnad"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UXqbbMvS1ob8X4xU4N5caVAlnpd"},{"id":"real-2026-yw","year":"2026","subject":"语文","sid":"yw","title":"2026广东高考（新高考Ⅰ卷）语文试题及参考答案","paperType":"新课标Ⅰ卷 · 广东","source":"高考直通车","sourcePage":"https://app.gaokaozhitongche.com/newsexam/h/zwJZkdPw","sourcePdf":"https://img.gaokaozhitongche.com/resource/pdf/paper/202609/20260908062712_c8lyBw.pdf","pages":32,"pageW":720,"strips":["https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GxNJbSCZkoD7xyxjCaAc7V05nAA","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NeCCbDdhYoSiC7xDHjdchMUenjd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I5gNbt3xTotHX8xYWhNcpcQbn6e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XZjQbYeAEoj5JuxrF9Qc8Gylntf"],"thumb":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TQYfbwIu8o6NzZxfUbGcHA4Sn5c"}];
+  const REAL_YEARS = ['2026', '2025', '2024', '2023', '2022', '2021'];
+  const REAL_BG = {
+    '2026': 'linear-gradient(145deg,#173a63,#0a1830 56%,#1d4770)',
+    '2025': 'linear-gradient(145deg,#123f52,#08202e 56%,#17556a)',
+    '2024': 'linear-gradient(145deg,#263b73,#0d1838 56%,#3a4f8f)',
+    '2023': 'linear-gradient(145deg,#1c4a5e,#0a1f2e 56%,#2a627a)',
+    '2022': 'linear-gradient(145deg,#2b3b61,#0d1730 56%,#3c5385)',
+    '2021': 'linear-gradient(145deg,#1d4560,#0b1d2d 56%,#235c7a)'
+  };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (v) => v == null ? '' : String(v);
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const raf = (fn) => requestAnimationFrame(fn);
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const currentHash = () => location.hash || '#/home';
+  const routePage = () => { const h = currentHash(); const m = h.match(/^#\/([^/?]+)/); return m ? m[1] : 'home'; };
+  const isRemote = () => !!(window.XH_API && window.XH_API.enabled !== false && (window.XH_API.mode === 'api' || window.XH_API.base || window.XH_API.token));
+  const EXT = () => window.QW_EXTRA_API || null;
+  const toast = (msg, type) => { try { if (typeof window.toast === 'function') window.toast(msg, type); } catch (e) {} };
+  const today = () => new Date().toLocaleDateString('sv-SE');
+  const userId = () => { try { return (window.currentUser && window.currentUser() || {}).uid || 'guest'; } catch (e) { return 'guest'; } };
+  const storeGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+  const storeSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+
+  let booted = false, skReplacing = false, suppressSk = false, skActive = false;
+  let pendingRaf = 0;
+
+  /* ============ 04 骨架屏 ============ */
+  function skCard() {
+    return `<div class="xh-sk-card"><div class="xh-sk-cover xh-sk-shimmer"></div><div class="xh-sk-body"><div class="xh-sk-line lg xh-sk-shimmer" style="width:72%;height:16px"></div><div class="xh-sk-line md xh-sk-shimmer"></div><div class="xh-sk-line sm xh-sk-shimmer"></div><div class="xh-sk-tags"><span class="xh-sk-chip"></span><span class="xh-sk-chip"></span><span class="xh-sk-chip"></span></div></div></div>`;
+  }
+  function skRouteHTML(page) {
+    if (page === 'wrong' || page === 'plans') {
+      return `<div class="xh-sk-stats">${Array(4).fill('<div class="xh-sk-stat xh-sk-shimmer"></div>').join('')}</div><div class="xh-sk-card" style="padding:18px"><div class="xh-sk-line lg xh-sk-shimmer" style="width:30%"></div><div class="xh-sk-line xh-sk-shimmer" style="margin-top:14px"></div><div class="xh-sk-line md xh-sk-shimmer" style="margin-top:9px"></div></div><div class="xh-sk-rowlist">${Array(3).fill('<div class="xh-sk-row xh-sk-shimmer"></div>').join('')}</div>`;
+    }
+    if (page === 'papers') {
+      return `<div class="xh-sk-head"><div class="xh-sk-line lg xh-sk-shimmer"></div><div class="xh-sk-line md xh-sk-shimmer"></div></div><div class="xh-sk-deck xh-sk-shimmer"></div><div class="xh-sk-rowlist">${Array(3).fill('<div class="xh-sk-row xh-sk-shimmer"></div>').join('')}</div>`;
+    }
+    return `<div class="xh-sk-head"><div class="xh-sk-line lg xh-sk-shimmer"></div><div class="xh-sk-line md xh-sk-shimmer"></div></div><div class="xh-sk-grid">${Array(3).fill(skCard()).join('')}</div>`;
+  }
+  function ensureSkOverlay() {
+    let el = $('#xhSkOverlay');
+    if (!el) { el = document.createElement('div'); el.id = 'xhSkOverlay'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<div class="xh-sk-wrap"></div>'; document.body.appendChild(el); }
+    return el;
+  }
+  function showSkeleton() {
+    if (reduced()) { /* 静态骨架仍显示，只是无动画 */ }
+    const el = ensureSkOverlay();
+    el.querySelector('.xh-sk-wrap').innerHTML = skRouteHTML(routePage());
+    el.classList.remove('out'); el.classList.add('on'); skActive = true;
+  }
+  function hideSkeleton() {
+    const el = $('#xhSkOverlay'); if (!el || !el.classList.contains('on')) { skActive = false; return; }
+    skActive = false;
+    el.classList.add('out');
+    setTimeout(() => { el.classList.remove('on', 'out'); el.querySelector('.xh-sk-wrap').innerHTML = ''; }, reduced() ? 30 : 190);
+  }
+  const SK_PAGES = new Set(['wrong', 'plans', 'papers', 'ai', 'campus', 'tools', 'academic']);
+  function isLoadingPlaceholder() {
+    if (!SK_PAGES.has(routePage())) return false;
+    const app = $('#app'); if (!app) return false;
+    const empty = app.querySelector(':scope > .wrap.view > .empty.glass');
+    if (!empty) return false;
+    return /正在|加载/.test(empty.textContent || '');
+  }
+
+  /* ============ 01 真题年份卡片堆叠甩动 ============ */
+  let realYear = '2026', deckBusy = false, deckDrag = null;
+  const realByYear = (y) => REAL_PAPERS.filter(p => p.year === y);
+  function subjectShort(s) { const map = {语文:'语',数学:'数',英语:'英',物理:'物',化学:'化',生物:'生',政治:'政',历史:'史',地理:'地'}; return map[s] || s; }
+  function realShelfHTML(year) {
+    const list = realByYear(year);
+    return list.map(p => `<a class="xh-rp-card" data-real-id="${esc(p.id)}" href="${esc(p.sourcePage || p.sourcePdf || '#')}" target="_blank" rel="noopener" style="text-decoration:none"><div class="xh-rp-cover"><img src="${esc(p.thumb || '')}" alt="${esc(p.title)} 封面" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="xh-rp-body"><b>${esc(p.title)}</b><small>${esc(p.subject)} · ${esc(p.paperType || '')} · ${esc(p.pages)} 页</small></div></a>`).join('');
+  }
+  function deckCardsHTML() {
+    return REAL_YEARS.map(y => {
+      const list = realByYear(y);
+      const covers = list.slice(0, 3).map(p => `<span class="xh-deck-mini"><img src="${esc(p.thumb || '')}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"></span>`).join('');
+      return `<article class="xh-deck-card" data-year="${y}" tabindex="-1" aria-label="${y} 年高考真题原卷，共 ${list.length} 套" style="--deck-bg:${REAL_BG[y] || REAL_BG['2026']}">
+        <div class="xh-deck-top"><span class="xh-deck-kicker">GAOKAO · 原卷扫描</span><span class="xh-deck-kicker">${list.length} 套 · ${list.reduce((a, p) => a + (Number(p.pages) || 0), 0)} 页</span></div>
+        <div><div class="xh-deck-covers">${covers}</div><div class="xh-deck-year">${y}</div></div>
+        <div class="xh-deck-sub"><span>九科高考真题原卷 + 参考答案</span><span>点击查看该年真题 →</span></div>
+      </article>`;
+    }).join('');
+  }
+  function currentFront() { const deck = $('#xhYearDeck'); return deck ? deck.querySelector('.xh-deck-card[data-off="0"]') : null; }
+  function layoutDeck(progress) {
+    const deck = $('#xhYearDeck'); if (!deck) return;
+    const cards = $$('.xh-deck-card', deck);
+    const ai = Math.max(0, REAL_YEARS.indexOf(realYear));
+    cards.forEach((card, i) => {
+      let off = i - ai; if (off < 0) off += REAL_YEARS.length;
+      card.dataset.off = String(off);
+      card.style.zIndex = String(off === 0 ? 30 : 20 - off);
+      card.style.pointerEvents = off === 0 ? 'auto' : 'none';
+      card.style.transition = 'transform .32s cubic-bezier(.22,1,.36,1), opacity .26s ease';
+      if (off === 0) { card.style.opacity = '1'; card.style.transform = 'translate3d(0,0,0) scale(1) rotate(0deg)'; }
+      else if (off === 1) { const p = Math.max(0, Math.min(1, progress || 0)); card.style.opacity = '1'; card.style.transform = `translate3d(0,${(14 * (1 - p)).toFixed(1)}px,0) scale(${(0.94 + 0.06 * p).toFixed(3)})`; }
+      else if (off === 2) { card.style.opacity = '.88'; card.style.transform = 'translate3d(0,28px,0) scale(.88)'; }
+      else if (off === 3) { card.style.opacity = '.5'; card.style.transform = 'translate3d(0,42px,0) scale(.82)'; }
+      else { card.style.opacity = '0'; card.style.transform = 'translate3d(0,56px,0) scale(.76)'; }
+    });
+    $$('.xh-deck-dot', $('#xhRealPapers') || document).forEach(b => b.classList.toggle('on', b.dataset.year === realYear));
+    const info = $('#xhDeckInfo'); if (info) { const list = realByYear(realYear); info.innerHTML = `<small>当前年份 · ${esc(realYear)}</small><b>${list.length} 套九科原卷</b><p>共 ${list.reduce((a, p) => a + (Number(p.pages) || 0), 0)} 页扫描图，点击最上层卡片直达该年真题货架。</p>`; }
+  }
+  function renderShelf() {
+    const shelf = $('#xhRealShelf'); if (!shelf) return;
+    shelf.innerHTML = realShelfHTML(realYear);
+    const title = $('#xhRealShelfTitle'), count = $('#xhRealShelfCount');
+    if (title) title.textContent = `${realYear} 年 · 九科原卷`;
+    if (count) count.textContent = `${realByYear(realYear).length} 套 · 共 ${realByYear(realYear).reduce((a, p) => a + (Number(p.pages) || 0), 0)} 页扫描图`;
+  }
+  function setRealYear(y, animate) {
+    realYear = y; layoutDeck(0); renderShelf();
+    const front = currentFront();
+    if (front && animate && !reduced() && front.animate) {
+      try {
+        front.animate([{ transform: 'translate3d(0,14px,0) scale(.94)' }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+        front.style.setProperty('--deck-shine', '34px');
+        setTimeout(() => front.style.setProperty('--deck-shine', '0px'), 260);
+      } catch (e) {}
+    }
+  }
+  function stepRealYear(dir) {
+    const i = Math.max(0, REAL_YEARS.indexOf(realYear));
+    setRealYear(REAL_YEARS[(i + dir + REAL_YEARS.length) % REAL_YEARS.length], true);
+  }
+  function flyDeck(pxDir) {
+    const deck = $('#xhYearDeck'); if (!deck || deckBusy) return;
+    const front = currentFront(); if (!front) return;
+    if (reduced()) { stepRealYear(pxDir < 0 ? 1 : -1); return; }
+    deckBusy = true;
+    const trail = $('.xh-deck-trail', deck);
+    const nextIdx = (Math.max(0, REAL_YEARS.indexOf(realYear)) + (pxDir < 0 ? 1 : -1) + REAL_YEARS.length) % REAL_YEARS.length;
+    const nextYear = REAL_YEARS[nextIdx];
+    const w = deck.clientWidth || 420;
+    const dir = pxDir < 0 ? -1 : 1;
+    let finished = false;
+    const done = () => {
+      if (finished) return; finished = true;
+      deckBusy = false;
+      front.style.visibility = 'hidden';
+      setRealYear(nextYear, true);
+      requestAnimationFrame(() => { if (front.isConnected) front.style.visibility = ''; });
+    };
+    if (front.animate) {
+      try {
+        const fly = front.animate([
+          { transform: front.style.transform || 'translate3d(0,0,0)' },
+          { transform: `translate3d(${dir * (w + 110)}px, ${dir * -16}px, 0) rotate(${dir * 17}deg)` }
+        ], { duration: 300, easing: 'cubic-bezier(.22,.85,.32,1)' });
+        fly.onfinish = done; fly.oncancel = done;
+      } catch (e) { done(); }
+      if (trail && trail.animate) { try { trail.animate([{ opacity: 0, transform: `translateX(${dir * 18}px)` }, { opacity: .85, transform: `translateX(${dir * -16}px)` }, { opacity: 0, transform: `translateX(${dir * -42}px)` }], { duration: 300, easing: 'ease-out' }); } catch (e) {} }
+      setTimeout(done, 380);
+    } else done();
+  }
+  function bindDeck() {
+    const deck = $('#xhYearDeck'); if (!deck || deck.dataset.bound) return;
+    deck.dataset.bound = '1';
+    deck.style.touchAction = 'pan-y';
+    deck.addEventListener('dragstart', e => e.preventDefault());
+    deck.addEventListener('pointerdown', e => {
+      if (deckBusy || e.button !== 0 && e.pointerType === 'mouse') return;
+      const front = e.target.closest && e.target.closest('.xh-deck-card'); if (!front || front.dataset.off !== '0') return;
+      const target = e.target;
+      if (target && target.closest && target.closest('button')) return;
+      deckDrag = { id: e.pointerId, card: front, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, active: false, startT: performance.now(), samples: [], moved: false };
+    });
+    deck.addEventListener('pointermove', e => {
+      const s = deckDrag; if (!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.startX, dy = e.clientY - s.startY;
+      if (!s.active) {
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) { deckDrag = null; return; }
+        if (Math.abs(dx) < 8) return;
+        s.active = true; s.moved = true;
+        try { deck.setPointerCapture(e.pointerId); } catch (err) {}
+        s.t0 = performance.now();
+      }
+      s.x = e.clientX; s.y = e.clientY; s.samples.push({ x: e.clientX, t: performance.now() }); if (s.samples.length > 8) s.samples.shift();
+      const w = deck.clientWidth || 420;
+      s.card.style.transition = 'none';
+      const rot = Math.max(-10, Math.min(10, dx / 22));
+      s.card.style.transform = `translate3d(${dx}px, ${Math.min(0, Math.abs(dx) * .02)}px, 0) rotate(${rot}deg)`;
+      s.card.style.setProperty('--deck-shine', `${Math.min(40, dx * .12)}px`);
+      const prog = Math.min(1, Math.abs(dx) / (w * .28));
+      const next = deck.querySelector('.xh-deck-card[data-off="1"]');
+      if (next) { next.style.transition = 'none'; next.style.opacity = '1'; next.style.transform = `translate3d(0,${(14 * (1 - prog)).toFixed(1)}px,0) scale(${(0.94 + 0.06 * prog).toFixed(3)})`; }
+      const trail = $('.xh-deck-trail', deck);
+      if (trail) { trail.style.opacity = String(prog * .62); trail.style.background = dx < 0 ? 'linear-gradient(270deg,rgba(141,230,213,.4),rgba(154,180,255,.22) 55%,transparent)' : 'linear-gradient(90deg,rgba(154,180,255,.4),rgba(141,230,213,.22) 55%,transparent)'; }
+      if (e.cancelable) e.preventDefault();
+    });
+    const endDrag = (e) => {
+      const s = deckDrag; if (!s || e.pointerId !== s.id) return;
+      deckDrag = null;
+      if (!s.active) return;
+      const dx = s.x - s.startX, dt = Math.max(1, performance.now() - (s.t0 || performance.now()));
+      const recent = s.samples.length ? s.samples[s.samples.length - 1].x - s.samples[0].x : dx;
+      const recentT = s.samples.length > 1 ? Math.max(1, s.samples[s.samples.length - 1].t - s.samples[0].t) : dt;
+      const v = Math.max(Math.abs(dx) / dt, Math.abs(recent) / recentT);
+      const w = deck.clientWidth || 420;
+      const shouldFly = Math.abs(dx) > w * .28 || (v > 0.5 && Math.abs(dx) > 12);
+      const trail = $('.xh-deck-trail', deck);
+      if (shouldFly) {
+        if (trail) trail.style.opacity = '0';
+        s.card.style.transition = 'none';
+        flyDeck(dx < 0 ? -1 : 1);
+      } else {
+        if (trail) trail.style.opacity = '0';
+        s.card.style.transition = 'transform .3s cubic-bezier(.22,1,.36,1)';
+        s.card.style.transform = 'translate3d(0,0,0) scale(1) rotate(0deg)';
+        s.card.style.setProperty('--deck-shine', '0px');
+        layoutDeck(0);
+        // 保留卡片过渡；撤销 layout 的内联 transition 覆盖以让位回弹明显
+      }
+    };
+    deck.addEventListener('pointerup', endDrag);
+    deck.addEventListener('pointercancel', endDrag);
+    deck.addEventListener('click', e => {
+      const card = e.target.closest && e.target.closest('.xh-deck-card');
+      if (!card || card.dataset.off !== '0') return;
+      if (deckBusy) return;
+      const shelf = $('#xhRealShelfWrap');
+      if (shelf) shelf.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+    });
+    deck.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); if (!deckBusy) { deckBusy = true; const front = currentFront(); if (front && front.animate && !reduced()) { front.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-160px,0,0) rotate(-6deg)', opacity: .2 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => { deckBusy = false; stepRealYear(1); }; } else { deckBusy = false; stepRealYear(1); } } }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (!deckBusy) { deckBusy = true; const front = currentFront(); if (front && front.animate && !reduced()) { front.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(160px,0,0) rotate(6deg)', opacity: .2 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => { deckBusy = false; stepRealYear(-1); }; } else { deckBusy = false; stepRealYear(-1); } } }
+    });
+    const dots = $('#xhDeckDots');
+    if (dots) dots.addEventListener('click', e => { const b = e.target.closest('.xh-deck-dot'); if (!b || deckBusy) return; if (b.dataset.year !== realYear) setRealYear(b.dataset.year, true); });
+  }
+  function openRealPaperModal(id) {
+    const p = REAL_PAPERS.find(x => x.id === id); if (!p) return;
+    const strips = (p.strips || []).map(src => `<img class="xh-rp-pageimg" src="${esc(src)}" alt="${esc(p.title)} 原卷" loading="lazy" referrerpolicy="no-referrer" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid rgba(15,31,54,.08);margin-bottom:10px">`).join('');
+    const html = `<div class="modal-head"><div><h3>${esc(p.title)}</h3><p class="qw-muted">${esc(p.year)} · ${esc(p.subject)} · ${esc(p.paperType || '')} · ${esc(p.pages)} 页</p></div><button class="modal-close" data-close-modal aria-label="关闭">${window.icon ? window.icon('close') : '×'}</button></div><div class="modal-body"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><a class="btn btn-primary btn-sm" href="${esc(p.sourcePage || p.sourcePdf || '#')}" target="_blank" rel="noopener">打开来源页</a>${p.sourcePdf ? `<a class="btn btn-ghost btn-sm" href="${esc(p.sourcePdf)}" target="_blank" rel="noopener">下载原 PDF</a>` : ''}</div>${strips || '<div class="qw-empty">暂无扫描图，请打开来源页查看。</div>'}</div><div class="modal-foot"><button class="btn btn-ghost" data-close-modal>关闭</button></div>`;
+    if (typeof window.openModal === 'function') window.openModal(html, true);
+    else window.open(p.sourcePage || p.sourcePdf, '_blank', 'noopener');
+  }
+  function enhancePapers() {
+    if (routePage() !== 'papers') return;
+    const pageEl = $('#app .qw-page'); if (!pageEl || $('#xhRealPapers')) return;
+    const sec = document.createElement('section'); sec.id = 'xhRealPapers'; sec.className = 'xh-rp-section';
+    sec.innerHTML = `<div class="xh-rp-head"><div><span class="eyebrow blue">2021—2026 · 九科真题</span><h2>九科高考真题原卷</h2><p>左右拖动最上层年份卡片切换年份，点击卡片直达该年真题货架。</p></div><div class="xh-deck-dots" id="xhDeckDots">${REAL_YEARS.map(y => `<button type="button" class="xh-deck-dot" data-year="${y}">${y}</button>`).join('')}</div></div>
+      <div class="xh-deck-wrap"><div><div class="xh-deck-stage"><div id="xhYearDeck" tabindex="0" role="group" aria-label="2021 到 2026 年高考真题卡片堆叠，可左右拖动或用方向键切换"><div class="xh-deck-trail"></div>${deckCardsHTML()}</div></div><div class="xh-deck-hint"><span>拖动卡片 / 轻甩切换年份</span><kbd>←</kbd><kbd>→</kbd><span>也可用方向键</span></div></div><div class="xh-deck-info" id="xhDeckInfo"></div></div>
+      <div class="xh-real-shelf-wrap" id="xhRealShelfWrap"><div class="xh-real-shelf-head"><h3 id="xhRealShelfTitle"></h3><span id="xhRealShelfCount"></span></div><div class="xh-real-shelf" id="xhRealShelf"></div></div>`;
+    const head = pageEl.querySelector('.qw-head'); if (head) pageEl.insertBefore(sec, head); else pageEl.insertBefore(sec, pageEl.firstChild);
+    bindDeck(); layoutDeck(0); renderShelf();
+    sec.addEventListener('click', e => { const a = e.target.closest('[data-real-id]'); if (!a) return; e.preventDefault(); openRealPaperModal(a.dataset.realId); });
+    // 防止图片原生拖拽
+    $$('img', sec).forEach(img => { img.draggable = false; img.style.pointerEvents = 'none'; });
+  }
+
+  /* ============ 02 弹性下拉刷新 ============ */
+  let ptrEl = null, ptrBusy = false, ptrTouch = null, ptrRaf = 0;
+  const PTR_ROUTES = { textbooks: 1, resources: 1, papers: 1 };
+  function isPtrRoute() {
+    const h = currentHash(), p = routePage();
+    if (!PTR_ROUTES[p]) return false;
+    if (p === 'textbooks' && /kp=/.test(h)) return false;
+    return true;
+  }
+  function ptrDamp(dy) { return 110 * (1 - Math.exp(-Math.max(0, dy) / 110)); }
+  function ensurePtr() {
+    if (ptrEl && ptrEl.isConnected) return ptrEl;
+    ptrEl = document.createElement('div'); ptrEl.id = 'xhPtr'; ptrEl.className = 'xh-ptr'; ptrEl.setAttribute('aria-hidden', 'true');
+    ptrEl.innerHTML = '<div class="xh-ptr-badge"><span class="xh-ptr-ring"></span><span class="xh-ptr-brand">雾</span></div><span class="xh-ptr-status">下拉刷新</span>';
+    document.body.appendChild(ptrEl); return ptrEl;
+  }
+  function setPtrVisual(d, text, busy) {
+    const el = ensurePtr();
+    el.style.transition = d === null ? 'transform .3s cubic-bezier(.22,1,.36,1), opacity .2s ease' : 'none';
+    if (d === null) { el.style.transform = 'translate(-50%,-96px)'; el.style.opacity = '0'; el.classList.remove('busy'); return; }
+    const y = -96 + Math.min(118, d);
+    el.style.transform = `translate(-50%, ${y}px)`;
+    el.style.opacity = String(Math.min(1, Math.max(0, d / 34)));
+    el.style.setProperty('--ptr-p', String(Math.min(1, d / 60)));
+    el.style.setProperty('--ptr-rot', `${(d * 2.4).toFixed(1)}deg`);
+    el.classList.toggle('busy', !!busy);
+    const st = el.querySelector('.xh-ptr-status'); if (st && text) st.textContent = text;
+  }
+  async function performRefresh(source) {
+    if (ptrBusy) return false;
+    ptrBusy = true;
+    const btn = source === 'button' ? $('[data-xh-refresh]') : null;
+    if (btn) { btn.classList.remove('xh-bounce'); void btn.offsetWidth; btn.classList.add('xh-bounce'); }
+    const el = ensurePtr(); setPtrVisual(58, '正在同步题库…', true);
+    const started = performance.now();
+    try {
+      const p = routePage();
+      if (p === 'papers' && EXT()) { await EXT().loadState(true); suppressSk = true; try { await EXT().renderPapers(); } finally { suppressSk = false; } }
+      else if (isRemote() && typeof window.refreshRemote === 'function') { await window.refreshRemote(); }
+      else if (typeof window.loadDB === 'function') { try { window.DB = window.loadDB(); } catch (e) {} }
+      const wait = Math.max(0, 520 - (performance.now() - started)); if (wait) await sleep(wait);
+      setPtrVisual(58, '内容已更新', false);
+      el.querySelector('.xh-ptr-ring').style.setProperty('--ptr-p', '1');
+      await sleep(680); setPtrVisual(null);
+      return true;
+    } catch (err) {
+      setPtrVisual(58, '同步失败，请重试', false);
+      toast((err && err.message) || '同步失败，请检查网络', 'err');
+      await sleep(900); setPtrVisual(null);
+      return false;
+    } finally { ptrBusy = false; }
+  }
+  function enhancePtr() {
+    if (!isPtrRoute()) return;
+    let host = null;
+    if (routePage() === 'papers') host = $('#app .qw-head .qw-actions');
+    else host = $('#app .page-head');
+    if (!host || $('[data-xh-refresh]', host)) return;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xh-ptr-btn'; btn.dataset.xhRefresh = '1'; btn.setAttribute('aria-label', '刷新当前列表内容');
+    btn.innerHTML = '<span aria-hidden="true" style="font-size:16px;line-height:1">↻</span> 刷新内容';
+    btn.addEventListener('click', () => performRefresh('button'));
+    host.appendChild(btn);
+  }
+  function bindPtrTouch() {
+    if (window.__xhPtrBound) return; window.__xhPtrBound = true;
+    document.addEventListener('touchstart', e => {
+      if (!isPtrRoute() || ptrBusy || e.touches.length !== 1) return;
+      if (window.scrollY > 0) return;
+      const t = e.target; if (t && t.closest && t.closest('input,textarea,select,.modal,.modal-backdrop,.xh-deck-card,#aiDrawer,.xh-swipe-inner')) return;
+      ptrTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY, active: false, d: 0 };
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      const s = ptrTouch; if (!s || ptrBusy || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
+      if (!s.active) {
+        if (window.scrollY > 0) { ptrTouch = null; return; }
+        if (dy <= 0 || Math.abs(dx) > Math.abs(dy) * .9) { if (Math.abs(dx) > 10) ptrTouch = null; return; }
+        if (dy < 6) return; s.active = true;
+      }
+      s.d = ptrDamp(dy);
+      if (e.cancelable) e.preventDefault();
+      const txt = s.d >= 60 ? '松手刷新' : '下拉刷新';
+      setPtrVisual(s.d, txt, false);
+    }, { passive: false });
+    const end = () => {
+      const s = ptrTouch; ptrTouch = null; if (!s || !s.active) return;
+      if (s.d >= 60) performRefresh('gesture'); else setPtrVisual(null);
+    };
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', end, { passive: true });
+  }
+
+  /* ============ 03 首页/科目页标题滚动收缩 ============ */
+  let scrollEl = null, navTitleEl = null, scrollBase = null, scrollTicking = false;
+  function ensureNavTitle() {
+    const shell = $('#siteHeader .nav-shell'); if (!shell) return null;
+    let el = shell.querySelector('.xh-nav-title'); if (el) { navTitleEl = el; return el; }
+    el = document.createElement('span'); el.className = 'xh-nav-title'; el.id = 'xhNavTitle'; el.setAttribute('aria-hidden', 'true');
+    const brand = shell.querySelector('.brand'); if (brand && brand.nextSibling) shell.insertBefore(el, brand.nextSibling); else shell.appendChild(el);
+    navTitleEl = el; return el;
+  }
+  function bindScrollTitle() {
+    const el = $('#app .hero-main h1, #app .page-head h1, #app .res-hero h1');
+    if (scrollEl && scrollEl !== el) { scrollEl.classList.remove('xh-scroll-title'); scrollEl.style.transform = ''; scrollEl.style.opacity = ''; }
+    scrollEl = el || null;
+    if (!scrollEl) { if (navTitleEl) { navTitleEl.style.opacity = '0'; } return; }
+    const nt = ensureNavTitle(); if (!nt) return;
+    let title = '';
+    if (scrollEl.closest('.hero-main')) { const b = $('#siteHeader .brand-text b'); title = (b ? b.textContent.trim() : '清雾') + ' · 高中学习站'; }
+    else title = (scrollEl.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 20) || '清雾';
+    nt.textContent = title;
+    scrollEl.classList.add('xh-scroll-title');
+    scrollEl.style.transform = 'none'; scrollEl.style.opacity = '1';
+    const r = scrollEl.getBoundingClientRect();
+    const nr = nt.getBoundingClientRect();
+    scrollBase = { top: r.top + window.scrollY, left: r.left, w: r.width, h: r.height, targetTop: nr.top, targetCenter: nr.left + nr.width / 2, targetH: Math.max(14, nr.height) };
+    updateScrollTitle();
+  }
+  function updateScrollTitle() {
+    const header = $('#siteHeader');
+    if (!header) return;
+    const p = Math.max(0, Math.min(1, window.scrollY / 140));
+    if (reduced()) {
+      header.style.setProperty('--xh-nav-p', '0');
+      if (scrollEl) { scrollEl.style.transform = 'none'; scrollEl.style.opacity = '1'; }
+      if (navTitleEl) navTitleEl.style.opacity = '0';
+      return;
+    }
+    header.style.setProperty('--xh-nav-p', p.toFixed(3));
+    header.classList.toggle('xh-nav-scrolled', p > .18);
+    if (!scrollEl || !scrollBase || !navTitleEl) return;
+    const b = scrollBase;
+    const cur = scrollEl.getBoundingClientRect();
+    // 以未变换时的文档坐标计算目标位移，保证随滚动连续变化
+    const centerX = b.left + b.w / 2;
+    const dx = (b.targetCenter - centerX) * p;
+    // 缩放以中心为原点：让标题中心从初始位置连续移动到导航标题中心
+    const baseCenterY = b.top + b.h / 2;
+    const targetCenterY = b.targetTop + b.targetH / 2;
+    const dy = window.scrollY + (targetCenterY - baseCenterY) * p;
+    const scale = 1 - p * (1 - Math.min(0.5, Math.max(.32, b.targetH / Math.max(1, b.h))));
+    const op = p <= .72 ? 1 : Math.max(0, 1 - (p - .72) / .2);
+    scrollEl.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+    scrollEl.style.opacity = op.toFixed(3);
+    const np = Math.max(0, Math.min(1, (p - .72) / .22));
+    navTitleEl.style.opacity = np.toFixed(3);
+  }
+  function bindScrollListener() {
+    if (window.__xhScrollBound) return; window.__xhScrollBound = true;
+    window.addEventListener('scroll', () => {
+      if (scrollEl && scrollEl.isConnected) {
+        if (!scrollBase || Math.abs((scrollEl.getBoundingClientRect().top + window.scrollY) - scrollBase.top) > 400) { /* 保持基准 */ }
+      }
+      if (scrollTicking) return; scrollTicking = true;
+      raf(() => { scrollTicking = false; updateScrollTitle(); if (lastPage && lastPage.hash === currentHash()) lastPage.y = window.scrollY; });
+    }, { passive: true });
+    window.addEventListener('resize', () => { if (scrollEl) bindScrollTitle(); });
+  }
+
+  /* ============ 05 浮动标签与错误抖动 ============ */
+  function fieldInput(field) { const pw = field.querySelector('.pw-wrap input'); return pw || field.querySelector('input,textarea,select'); }
+  function fieldErrorEl(field) {
+    let err = field.querySelector('.xh-field-err');
+    if (!err) { err = document.createElement('span'); err.className = 'xh-field-err'; err.setAttribute('role', 'alert'); const target = field.querySelector('.pw-wrap') || field.querySelector('input'); if (target) target.insertAdjacentElement('afterend', err); }
+    return err;
+  }
+  function markInvalid(field, msg, shake) {
+    const inp = fieldInput(field); if (!inp) return;
+    field.classList.add('xh-invalid'); inp.setAttribute('aria-invalid', 'true');
+    const err = fieldErrorEl(field); err.textContent = msg || '请填写此项';
+    requestAnimationFrame(() => err.classList.add('show'));
+    if (shake && !reduced()) {
+      const target = field.querySelector('.pw-wrap') || inp;
+      target.classList.remove('xh-shake-x'); void target.offsetWidth; target.classList.add('xh-shake-x');
+      setTimeout(() => target.classList.remove('xh-shake-x'), 160);
+    }
+  }
+  function clearInvalid(field) {
+    const inp = fieldInput(field); if (!inp) return;
+    field.classList.remove('xh-invalid'); inp.removeAttribute('aria-invalid');
+    const err = field.querySelector('.xh-field-err'); if (err) err.classList.remove('show');
+  }
+  function enhanceAuth() {
+    const card = $('#app .auth-card');
+    if (!card) { $$('body > #authMsg').forEach(el => el.remove()); return; }
+    const cardMsg = card.querySelector('#authMsg');
+    const msgEl = cardMsg || $('#authMsg');
+    if (msgEl) {
+      $$('body > #authMsg').forEach(el => { if (el !== msgEl) el.remove(); });
+      msgEl.classList.add('xh-auth-global-msg');
+      if (msgEl.parentElement !== document.body) document.body.appendChild(msgEl);
+    }
+    const form = card.querySelector('form'); if (!form) return;
+    card.classList.add('xh-float-form');
+    const fields = $$('.field', card).filter(f => f.querySelector('input') && f.querySelector(':scope > span'));
+    fields.forEach(field => {
+      const inp = fieldInput(field); if (!inp) return;
+      if (inp.type === 'password' || field.querySelector('.pw-wrap')) field.classList.add('pw-field');
+      const sync = () => field.classList.toggle('xh-has-val', String(inp.value || '').length > 0);
+      sync();
+      if (field.dataset.xhFloatBound) return; field.dataset.xhFloatBound = '1';
+      inp.addEventListener('focus', sync); inp.addEventListener('blur', sync); inp.addEventListener('input', () => { sync(); clearInvalid(field); });
+    });
+    if (form.dataset.xhAuthSubmitBound) return; form.dataset.xhAuthSubmitBound = '1';
+    form.addEventListener('submit', e => {
+      const login = form.id === 'loginForm';
+      if (login) {
+        const acc = $('#loginAccount'), pw = $('#loginPassword');
+        const accF = acc && acc.closest('.field'), pwF = pw && pw.closest('.field');
+        let bad = false;
+        if (accF && !String(acc.value || '').trim()) { markInvalid(accF, '请输入手机号或邮箱', true); bad = true; }
+        if (pwF && !String(pw.value || '')) { markInvalid(pwF, '请输入登录密码', true); bad = true; }
+        if (bad) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const msg = $('#authMsg'); if (msg) { msg.className = 'form-msg error xh-auth-global-msg'; msg.textContent = '请填写账号和密码'; }
+          return;
+        }
+      } else {
+        let bad = false;
+        fields.forEach(field => {
+          const inp = fieldInput(field); if (!inp || inp.type === 'checkbox' || inp.disabled) return;
+          if (!String(inp.value || '').trim() && /手机|邮箱|密码|昵称|姓名|验证码/.test((field.querySelector(':scope > span') || {}).textContent || '')) { markInvalid(field, '请填写此项', true); bad = true; }
+        });
+        if (bad) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }
+    }, true);
+    const authMsg = $('#authMsg');
+    if (authMsg && !authMsg.dataset.xhWatch) {
+      authMsg.dataset.xhWatch = '1';
+      const mo = new MutationObserver(() => {
+        if (!authMsg.textContent || !authMsg.classList.contains('error')) return;
+        const text = authMsg.textContent;
+        if (!/账号|密码|手机号|邮箱/.test(text)) return;
+        fields.forEach(field => {
+          const inp = fieldInput(field); if (!inp) return;
+          if (['loginAccount', 'loginPassword'].includes(inp.id) || inp.type === 'password') markInvalid(field, text, true);
+        });
+      });
+      mo.observe(authMsg, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+  }
+  function enhanceQA() {
+    const form = $('#qaForm'); if (!form) return;
+    const input = $('#qaInput'); if (!input) return;
+    form.classList.add('xh-qa-wrap');
+    if (!form.querySelector('.xh-qa-label')) {
+      const label = document.createElement('span'); label.className = 'xh-qa-label'; label.setAttribute('aria-hidden', 'true'); label.textContent = '输入题目关键词或题干';
+      form.insertBefore(label, input);
+    }
+    if (!form.querySelector('.xh-qa-err')) { const err = document.createElement('span'); err.className = 'xh-qa-err'; err.setAttribute('role', 'alert'); form.appendChild(err); }
+    const sync = () => { form.classList.toggle('xh-has-val', String(input.value || '').length > 0); form.classList.toggle('xh-focus', document.activeElement === input); };
+    sync();
+    if (form.dataset.xhQaBound) return; form.dataset.xhQaBound = '1';
+    const err = form.querySelector('.xh-qa-err');
+    const clear = () => { form.classList.remove('xh-invalid'); input.removeAttribute('aria-invalid'); if (err) err.classList.remove('show'); };
+    input.addEventListener('input', () => { sync(); clear(); });
+    input.addEventListener('focus', sync); input.addEventListener('blur', () => { setTimeout(sync, 0); });
+    form.addEventListener('submit', e => {
+      if (!String(input.value || '').trim()) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        form.classList.add('xh-invalid'); input.setAttribute('aria-invalid', 'true');
+        if (err) { err.textContent = '请输入题目关键词或题干'; err.classList.add('show'); }
+        if (!reduced()) { form.classList.remove('xh-shake-x'); void form.offsetWidth; form.classList.add('xh-shake-x'); setTimeout(() => form.classList.remove('xh-shake-x'), 160); }
+        input.focus();
+      }
+    }, true);
+  }
+
+  /* ============ 06 / 07 列表排序与滑动删除 ============ */
+  let sortState = null, autoScrollRAF = 0, suppressClickUntil = 0, swipeActive = null, undoTimer = 0, undoHideTimer = 0, undoState = null, pendingUndo = null;
+  function listConfig() {
+    const p = routePage();
+    if (p === 'wrong') return { col: 'wrongQuestions', kind: 'wrong', key: 'xh_enh_wrong_order_' + userId() };
+    if (p === 'plans') return { col: 'studyPlans', kind: 'plans', key: 'xh_enh_plan_order_' + today() + '_' + userId() };
+    return null;
+  }
+  function rowId(item) {
+    const el = item.querySelector('[data-w-del],[data-w-toggle],[data-plan-del],[data-plan-check]'); if (!el) return '';
+    return el.dataset.wDel || el.dataset.wToggle || el.dataset.planDel || el.dataset.planCheck || '';
+  }
+  function listContainer() {
+    const pageEl = $('#app .qw-page'); if (!pageEl) return null;
+    const lists = $$('.qw-list', pageEl);
+    for (const l of lists) if (l.querySelector(':scope > .qw-item')) return l;
+    return null;
+  }
+  function saveOrder(container, cfg) { const ids = $$(':scope > .qw-item', container).map(it => it.dataset.xhId).filter(Boolean); if (ids.length) storeSet(cfg.key, ids); return ids; }
+  function applySavedOrder(container, cfg) {
+    const items = $$(':scope > .qw-item', container); if (!items.length) return;
+    const saved = storeGet(cfg.key, []); if (!Array.isArray(saved) || !saved.length) return;
+    const map = new Map(items.map(it => [it.dataset.xhId, it]));
+    const ordered = []; saved.forEach(id => { if (map.has(id)) { ordered.push(map.get(id)); map.delete(id); } }); items.forEach(it => { if (map.has(it.dataset.xhId)) ordered.push(it); });
+    const cur = items.map(it => it.dataset.xhId).join('|'), want = ordered.map(it => it.dataset.xhId).join('|');
+    if (cur !== want) ordered.forEach(it => container.appendChild(it));
+  }
+  function enhanceRow(item, cfg, container, inner, id) {
+    item.dataset.xhId = id;
+    item.classList.add('xh-sortable', 'xh-swipe-item');
+    let handle = item.querySelector(':scope > .xh-drag-handle');
+    if (!handle) {
+      handle = document.createElement('button'); handle.type = 'button'; handle.className = 'xh-drag-handle'; handle.setAttribute('aria-label', '拖动排序，或按上下方向键移动'); handle.title = '长按拖动排序（键盘 ↑ ↓）'; handle.textContent = '⋮⋮';
+      handle.addEventListener('pointerdown', e => startSortPress(e, item, handle, container, cfg));
+      handle.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        const sib = e.key === 'ArrowUp' ? item.previousElementSibling : item.nextElementSibling;
+        if (!sib || !sib.classList.contains('qw-item')) return;
+        if (e.key === 'ArrowUp') container.insertBefore(item, sib); else container.insertBefore(sib, item);
+        saveOrder(container, cfg);
+        handle.focus();
+        item.animate && !reduced() && item.animate([{ transform: 'translateY(' + (e.key === 'ArrowUp' ? '-6px' : '6px') + ')' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
+      });
+      item.appendChild(handle);
+    }
+    if (!inner) {
+      inner = document.createElement('div'); inner.className = 'xh-swipe-inner';
+      Array.from(item.children).forEach(ch => { if (ch !== handle && !ch.classList.contains('xh-swipe-actions')) inner.appendChild(ch); });
+      item.appendChild(inner);
+    }
+    let actions = item.querySelector(':scope > .xh-swipe-actions');
+    if (!actions) {
+      actions = document.createElement('div'); actions.className = 'xh-swipe-actions';
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'xh-swipe-del'; del.setAttribute('aria-label', '删除这个条目'); del.innerHTML = '删除<small>左滑触发 · 可撤销</small>';
+      del.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (Date.now() < suppressClickUntil) return; autoDeleteRow(item, cfg, id, container, inner); });
+      actions.appendChild(del); item.appendChild(actions);
+    }
+    if (!inner.dataset.xhSwipeBound) { inner.dataset.xhSwipeBound = '1'; bindSwipeEvents(item, inner, cfg, container); }
+  }
+  function enhanceList() {
+    if (sortState) return;
+    const cfg = listConfig(); if (!cfg) return;
+    const container = listContainer(); if (!container) return;
+    const items = $$(':scope > .qw-item', container);
+    items.forEach(item => { const id = rowId(item); if (!id) return; const inner = item.querySelector(':scope > .xh-swipe-inner'); enhanceRow(item, cfg, container, inner, id); });
+    applySavedOrder(container, cfg);
+    if (pendingUndo && pendingUndo.col === cfg.col) {
+      const target = $$(':scope > .qw-item', container).find(it => it.dataset.xhId === pendingUndo.id);
+      pendingUndo = null;
+      if (target) { target.classList.add('xh-undo-in'); setTimeout(() => target.classList.remove('xh-undo-in'), 500); }
+    }
+  }
+  function updateSortPlaceholder(clientY) {
+    const s = sortState; if (!s) return;
+    const parent = s.placeholder.parentNode; if (!parent) return;
+    const siblings = $$(':scope > .qw-item', parent).filter(el => el !== s.item && el !== s.placeholder);
+    let target = null;
+    for (const el of siblings) { const r = el.getBoundingClientRect(); if (clientY < r.top + r.height / 2) { target = el; break; } }
+    const before = new Map(); siblings.forEach(el => before.set(el, el.getBoundingClientRect()));
+    if (target) parent.insertBefore(s.placeholder, target); else if (siblings.length) parent.insertBefore(s.placeholder, siblings[siblings.length - 1].nextSibling); else parent.appendChild(s.placeholder);
+    siblings.forEach(el => {
+      const old = before.get(el); if (!old) return; const nw = el.getBoundingClientRect(); const dy = old.top - nw.top;
+      if (Math.abs(dy) > .5) {
+        if (el.animate && !reduced()) { try { el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' }); } catch (e) {} }
+      }
+    });
+  }
+  function beginSortDrag(e, item, handle, container, cfg) {
+    const rect = item.getBoundingClientRect();
+    const ph = document.createElement('div'); ph.className = 'xh-sort-placeholder'; ph.style.height = rect.height + 'px';
+    container.insertBefore(ph, item);
+    item.classList.add('xh-dragging'); item.style.width = rect.width + 'px'; item.style.height = rect.height + 'px'; item.style.left = rect.left + 'px'; item.style.top = rect.top + 'px';
+    document.body.appendChild(item);
+    sortState = { item, container, placeholder: ph, offsetY: e.clientY - rect.top, lastY: e.clientY, cfg, handle };
+    suppressClickUntil = Date.now() + 700;
+    document.body.classList.add('xh-sorting');
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+    cancelAnimationFrame(autoScrollRAF);
+    const tick = () => {
+      if (!sortState) return;
+      const y = sortState.lastY, edge = 76; let sp = 0;
+      if (y < edge) sp = -((edge - y) / edge) * 12; else if (y > window.innerHeight - edge) sp = ((y - (window.innerHeight - edge)) / edge) * 12;
+      if (sp) { window.scrollBy(0, sp); updateSortPlaceholder(y); sortState.item.style.top = (y - sortState.offsetY) + 'px'; }
+      autoScrollRAF = requestAnimationFrame(tick);
+    };
+    autoScrollRAF = requestAnimationFrame(tick);
+  }
+  function finishSortDrag() {
+    const s = sortState; if (!s) return; sortState = null; cancelAnimationFrame(autoScrollRAF); document.body.classList.remove('xh-sorting');
+    const { item, container, placeholder, cfg } = s;
+    if (placeholder.parentNode) placeholder.parentNode.insertBefore(item, placeholder);
+    placeholder.remove();
+    item.classList.remove('xh-dragging'); item.style.width = ''; item.style.height = ''; item.style.left = ''; item.style.top = '';
+    const ids = saveOrder(container, cfg);
+    const idx = ids.indexOf(item.dataset.xhId) + 1;
+    let live = $('.xh-sort-live'); if (!live) { live = document.createElement('div'); live.className = 'xh-sort-live'; live.setAttribute('role', 'status'); document.body.appendChild(live); }
+    live.textContent = '已移动到第 ' + idx + ' 项'; setTimeout(() => { if (live) live.remove(); }, 900);
+  }
+  function startSortPress(e, item, handle, container, cfg) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (sortState) return;
+    e.preventDefault();
+    const startX = e.clientX, startY = e.clientY; let lastX = startX, lastY = startY, dragging = false, timer = 0, pid = e.pointerId;
+    try { handle.setPointerCapture(pid); } catch (err) {}
+    const cleanup = () => { clearTimeout(timer); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); };
+    const onMove = ev => {
+      if (ev.pointerId !== pid) return;
+      lastX = ev.clientX; lastY = ev.clientY;
+      if (!dragging) { if (Math.hypot(lastX - startX, lastY - startY) > 8) { clearTimeout(timer); cleanup(); } return; }
+      if (sortState) { sortState.lastY = lastY; sortState.item.style.top = (lastY - sortState.offsetY) + 'px'; updateSortPlaceholder(lastY); }
+      if (ev.cancelable) ev.preventDefault();
+    };
+    const onUp = ev => { if (ev.pointerId !== pid) return; cleanup(); if (dragging) finishSortDrag(); };
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+    timer = setTimeout(() => { dragging = true; beginSortDrag({ clientY: lastY }, item, handle, container, cfg); }, 320);
+  }
+  function bindSwipeEvents(item, inner, cfg, container) {
+    let s = null;
+    inner.addEventListener('pointerdown', e => {
+      if (sortState || swipeActive) return; if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const t = e.target; if (t && t.closest && t.closest('button,input,textarea,select,a,.xh-drag-handle')) return;
+      if (Date.now() < suppressClickUntil) return;
+      const rect = item.getBoundingClientRect();
+      s = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, startT: performance.now(), active: false, width: rect.width, item, inner, cfg, container };
+    });
+    inner.addEventListener('pointermove', e => {
+      if (!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.startX, dy = e.clientY - s.startY;
+      if (!s.active) { if (Math.abs(dx) < 8 || Math.abs(dy) > Math.abs(dx) || dx > 0) return; s.active = true; swipeActive = s; try { inner.setPointerCapture(e.pointerId); } catch (err) {} item.classList.add('xh-swiping'); inner.style.transition = 'none'; }
+      s.lastX = e.clientX; s.lastY = e.clientY;
+      const max = Math.max(96, s.width * .68); const shift = Math.max(-max, Math.min(0, dx));
+      s.shift = shift; inner.style.transform = `translate3d(${shift}px,0,0)`;
+      if (e.cancelable) e.preventDefault();
+    });
+    const end = e => {
+      if (!s || e.pointerId !== s.id) return; const st = s; s = null; if (!st.active) return;
+      if (swipeActive === st) swipeActive = null;
+      const shift = st.shift || 0;
+      suppressClickUntil = Date.now() + 220;
+      if (Math.abs(shift) > st.width * .45) {
+        autoDeleteRow(st.item, st.cfg, st.item.dataset.xhId, st.container, st.inner);
+      } else {
+        item.classList.remove('xh-swiping'); inner.style.transition = 'transform .28s cubic-bezier(.22,1,.36,1)'; inner.style.transform = 'translate3d(0,0,0)';
+        setTimeout(() => { if (inner.isConnected && !swipeActive) { inner.style.transition = ''; inner.style.transform = ''; } }, 300);
+      }
+    };
+    inner.addEventListener('pointerup', end); inner.addEventListener('pointercancel', end);
+  }
+  function showUndoToast(state) {
+    let el = $('#xhUndoToast');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'xhUndoToast'; el.className = 'xh-undo-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+      el.innerHTML = '<span><b>已删除</b> · <span id="xhUndoCount">5</span> 秒内可撤销</span><button type="button" id="xhUndoBtn">撤销</button>';
+      document.body.appendChild(el);
+      el.querySelector('#xhUndoBtn').addEventListener('click', () => { const u = undoState; hideUndoToast(); if (u) runUndo(u); });
+    }
+    undoState = state; el.classList.add('show'); el.querySelector('#xhUndoCount').textContent = '5';
+    clearInterval(undoTimer); clearTimeout(undoHideTimer);
+    const endAt = Date.now() + 5000;
+    undoTimer = setInterval(() => { const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); if (el) el.querySelector('#xhUndoCount').textContent = String(left); if (left <= 0) hideUndoToast(); }, 250);
+    undoHideTimer = setTimeout(hideUndoToast, 5050);
+  }
+  function hideUndoToast() { clearInterval(undoTimer); clearTimeout(undoHideTimer); undoTimer = 0; undoHideTimer = 0; const el = $('#xhUndoToast'); if (el) el.classList.remove('show'); setTimeout(() => { if (el && !el.classList.contains('show')) undoState = null; }, 300); }
+  async function autoDeleteRow(item, cfg, id, container, inner) {
+    const api = EXT(); if (!api) return;
+    let original = null;
+    try { const st = await api.loadState(); original = ((st && st.state && st.state[cfg.col]) || []).find(x => x.id === id) || null; } catch (e) {}
+    const prevOrder = $$(':scope > .qw-item', container).map(it => it.dataset.xhId).filter(Boolean);
+    const index = Math.max(0, prevOrder.indexOf(id));
+    const rect = item.getBoundingClientRect();
+    item.classList.remove('xh-swiping'); item.classList.add('xh-collapsing');
+    item.style.height = rect.height + 'px'; item.style.overflow = 'hidden';
+    if (!reduced()) { inner.style.transition = 'transform .18s ease-out'; inner.style.transform = 'translate3d(-100%,0,0)'; }
+    requestAnimationFrame(() => { item.style.height = '0px'; item.style.paddingTop = '0px'; item.style.paddingBottom = '0px'; item.style.opacity = '0'; });
+    let ok = false, errMsg = '';
+    try { ok = await api.remove(cfg.col, id); } catch (e) { ok = false; errMsg = (e && e.message) || ''; }
+    if (!ok) {
+      item.classList.remove('xh-collapsing'); item.style.transition = 'height .28s cubic-bezier(.22,1,.36,1), opacity .22s ease, padding .28s cubic-bezier(.22,1,.36,1)';
+      requestAnimationFrame(() => { item.style.height = rect.height + 'px'; item.style.paddingTop = ''; item.style.paddingBottom = ''; item.style.opacity = '1'; });
+      inner.style.transition = 'transform .28s cubic-bezier(.22,1,.36,1)'; inner.style.transform = 'translate3d(0,0,0)';
+      setTimeout(() => { item.style.transition = ''; item.style.height = ''; item.style.overflow = ''; inner.style.transition = ''; }, 320);
+      toast(errMsg || '删除失败，已恢复原条目', 'err');
+      return;
+    }
+    setTimeout(() => { if (item.parentNode) item.remove(); }, reduced() ? 20 : 280);
+    const remaining = prevOrder.filter(x => x !== id);
+    storeSet(cfg.key, remaining);
+    showUndoToast({ cfg, original, prevOrder, index, id });
+  }
+  async function runUndo(u) {
+    const api = EXT(); if (!api) return;
+    if (!u.original) { toast('无法撤销：未找到原始条目', 'err'); return; }
+    const clean = Object.assign({}, u.original); delete clean.id; delete clean.createdAt; delete clean.updatedAt; delete clean.ownerUid;
+    let created = null; try { created = await api.create(u.cfg.col, clean); } catch (e) {}
+    if (!created || !created.id) { toast('撤销失败，请稍后重试', 'err'); return; }
+    const order = u.prevOrder.slice(); if (order.indexOf(u.id) >= 0) order[order.indexOf(u.id)] = created.id; else order.splice(u.index, 0, created.id);
+    storeSet(u.cfg.key, order);
+    pendingUndo = { col: u.cfg.col, id: created.id };
+    try { if (u.cfg.kind === 'wrong') await api.renderWrong(); else await api.renderPlans(); } catch (e) {}
+  }
+
+  /* ============ 08 移动端详情页侧滑返回视差 ============ */
+  let lastPage = null, prevPage = null, restoreTarget = null, swipeBack = null;
+  function detailParent(h) {
+    if (/^#\/textbooks\/[^/?]+\?/.test(h)) return h.split('?')[0];
+    if (/^#\/textbooks\/[^/]+\/unit\//.test(h)) return h.replace(/\/unit\/.*$/, '');
+    if (/^#\/videos\/(teacher|collection)\//.test(h)) return '#/videos';
+    if (/^#\/community\/post\//.test(h)) return '#/community';
+    if (/^#\/news\//.test(h)) return '#/news';
+    if (/^#\/campus\/post\//.test(h)) return '#/campus';
+    return null;
+  }
+  function sanitizeSnapshot(html) { return String(html || '').replace(/\sid="[^"]*"/g, '').replace(/\sdata-xh-[a-z-]+="[^"]*"/gi, ''); }
+  function capturePage() {
+    const app = $('#app'); if (!app || sortState) return;
+    const h = currentHash();
+    if (lastPage && lastPage.hash !== h) prevPage = { hash: lastPage.hash, html: lastPage.html, y: lastPage.y || 0 };
+    if (lastPage && lastPage.hash === h) lastPage.y = window.scrollY;
+    const n = { hash: h, html: sanitizeSnapshot(app.innerHTML), y: window.scrollY };
+    if (lastPage && lastPage.hash === h && lastPage.html === n.html) { lastPage.y = window.scrollY; return; }
+    lastPage = n;
+  }
+  function ensureSwipeLayer(prev) {
+    const app = $('#app'); let layer = $('#xhSwipeLayer');
+    if (!layer) {
+      layer = document.createElement('div'); layer.id = 'xhSwipeLayer'; layer.className = 'xh-swipe-layer'; layer.setAttribute('aria-hidden', 'true');
+      layer.innerHTML = '<div class="xh-swipe-ghost" inert></div><div class="xh-swipe-shade"></div>';
+      app.parentNode.insertBefore(layer, app);
+    }
+    const ghost = layer.querySelector('.xh-swipe-ghost');
+    const html = prev && prev.html ? prev.html : '<div style="min-height:100vh;background:var(--bg)"></div>';
+    if (ghost.dataset.sig !== (prev ? prev.hash + '|' + (prev.y || 0) : 'blank')) {
+      ghost.innerHTML = html;
+      ghost.dataset.sig = prev ? prev.hash + '|' + (prev.y || 0) : 'blank';
+    }
+    ghost.style.transform = `translate3d(0, ${-(prev ? prev.y || 0 : 0)}px, 0)`;
+    layer.style.transition = 'none';
+    layer.style.transform = 'translate3d(-100%,0,0)';
+    layer.classList.add('on');
+    return layer;
+  }
+  function cancelSwipeBack() {
+    const app = $('#app'), layer = $('#xhSwipeLayer');
+    if (app) { app.style.transition = reduced() ? 'none' : 'transform .3s cubic-bezier(.22,1,.36,1)'; app.style.transform = 'translate3d(0,0,0)'; setTimeout(() => { app.style.transition = ''; app.style.transform = ''; }, 320); }
+    if (layer) { layer.style.transition = reduced() ? 'none' : 'transform .3s cubic-bezier(.22,1,.36,1)'; layer.style.transform = 'translate3d(-100%,0,0)'; setTimeout(() => { if (!swipeBack) { layer.classList.remove('on'); layer.style.transition = ''; layer.style.transform = ''; } }, 330); }
+  }
+  function completeSwipeBack() {
+    const app = $('#app'), layer = $('#xhSwipeLayer'), cur = currentHash(), parent = detailParent(cur) || '#/home';
+    const prev = prevPage && prevPage.hash === parent ? prevPage : { hash: parent, html: prevPage ? prevPage.html : '', y: prevPage ? prevPage.y : 0 };
+    restoreTarget = { hash: parent, y: prev.y || 0 };
+    if (app) { app.style.transition = 'none'; app.style.transform = 'translate3d(0,0,0)'; }
+    if (layer) { layer.style.transition = reduced() ? 'none' : 'transform .26s cubic-bezier(.22,1,.36,1)'; layer.style.transform = 'translate3d(-100%,0,0)'; setTimeout(() => { if (!swipeBack) { layer.classList.remove('on'); layer.style.transition = ''; layer.style.transform = ''; } }, 280); }
+    const useBack = prevPage && prevPage.hash === parent && window.history.length > 1;
+    if (useBack) {
+      window.history.back();
+      setTimeout(() => { if (currentHash() === cur) location.hash = parent; }, 280);
+    } else { location.hash = parent; }
+  }
+  function bindClickSuppress() {
+    if (window.__xhClickSuppressBound) return; window.__xhClickSuppressBound = true;
+    document.addEventListener('click', e => {
+      if (Date.now() >= suppressClickUntil) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('.xh-swipe-item, .qh-sortable, .qw-item.xh-sortable, .xh-deck-card')) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  }
+  function bindSwipeBack() {
+    if (window.__xhSwipeBackBound) return; window.__xhSwipeBackBound = true;
+    document.addEventListener('pointerdown', e => {
+      if (swipeBack || sortState) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (window.innerWidth > 900 && e.pointerType !== 'mouse') return;
+      const cur = currentHash(); if (!detailParent(cur)) return;
+      if (e.clientX > 24) return;
+      const t = e.target; if (t && t.closest && t.closest('.modal,.modal-backdrop,#xhSwipeLayer,.xh-deck-card,.xh-ptr-btn')) return;
+      swipeBack = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastT: performance.now(), v: 0, active: false, pointerType: e.pointerType || 'touch', prev: prevPage || null };
+      try { document.documentElement.setPointerCapture(e.pointerId); } catch (err) {}
+    }, true);
+    document.addEventListener('pointermove', e => {
+      const s = swipeBack; if (!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.startX, dy = e.clientY - s.startY;
+      if (!s.active) {
+        if (dx < 8) { if (Math.abs(dy) > 14) swipeBack = null; return; }
+        if (Math.abs(dy) > Math.abs(dx) * 1.2) { swipeBack = null; return; }
+        s.active = true;
+        const app = $('#app'); if (app) app.style.transition = 'none';
+        ensureSwipeLayer(s.prev);
+      }
+      const now = performance.now(), dt = Math.max(1, now - s.lastT), vx = (e.clientX - s.lastX) / dt;
+      s.v = s.v * .5 + vx * .5; s.lastX = e.clientX; s.lastT = now;
+      const W = window.innerWidth;
+      let max = Math.max(40, W * .92);
+      const desktop = s.pointerType === 'mouse' || window.innerWidth > 900;
+      if (desktop) max = 26;
+      s.dx = Math.max(0, Math.min(max, dx));
+      s.W = W;
+      const app = $('#app'), layer = $('#xhSwipeLayer');
+      if (app) app.style.transform = `translate3d(${s.dx}px,0,0)`;
+      if (layer) {
+        const off = -W + (s.dx / 3);
+        layer.style.transform = `translate3d(${off.toFixed(2)}px,0,0)`;
+        const shade = layer.querySelector('.xh-swipe-shade'); if (shade) shade.style.opacity = String(Math.min(.55, (s.dx / W) * .62));
+      }
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false, capture: true });
+    const end = e => {
+      const s = swipeBack; if (!s || e.pointerId !== s.id) return; swipeBack = null;
+      if (!s.active) return;
+      const W = s.W || window.innerWidth;
+      const desktop = s.pointerType === 'mouse' || window.innerWidth > 900;
+      const dx = s.dx || 0;
+      const complete = !desktop && !reduced() && (dx > W * .35 || (s.v > 0.5 && dx > 40));
+      if (complete) completeSwipeBack(); else cancelSwipeBack();
+    };
+    document.addEventListener('pointerup', end, true);
+    document.addEventListener('pointercancel', end, true);
+  }
+
+  /* ============ 渲染后统一增强 ============ */
+  function afterRender() {
+    if (!booted) return;
+    if (sortState) return;
+    const app = $('#app'); if (!app) return;
+    const page = routePage();
+    if (page === 'portal' || page === 'admin' || page === 'owner' || page === 'exam-system') { if (skActive) hideSkeleton(); return; }
+    const content = app.firstElementChild;
+    if (!SK_PAGES.has(page) && skActive) hideSkeleton();
+    const loading = isLoadingPlaceholder();
+    if (!suppressSk) {
+      if (loading) {
+        if (!skReplacing) { skReplacing = true; app.innerHTML = ''; showSkeleton(); skReplacing = false; }
+        return;
+      }
+      if (content) {
+        if (skActive) hideSkeleton();
+        if (app.querySelector('.wrap.view') && !app.querySelector('.wrap.view.xh-content-in')) app.querySelector('.wrap.view').classList.add('xh-content-in');
+        if (app.querySelector('.qw-page') && !app.querySelector('.qw-page.xh-content-in')) app.querySelector('.qw-page').classList.add('xh-content-in');
+      } else {
+        return;
+      }
+    }
+    ensureNavTitle();
+    enhanceQA();
+    enhanceAuth();
+    enhancePapers();
+    enhancePtr();
+    bindScrollTitle();
+    enhanceList();
+    capturePage();
+    if (restoreTarget && currentHash() === restoreTarget.hash) {
+      const y = restoreTarget.y || 0; restoreTarget = null;
+      requestAnimationFrame(() => requestAnimationFrame(() => { window.scrollTo(0, y); if (lastPage && lastPage.hash === currentHash()) lastPage.y = y; updateScrollTitle(); }));
+    }
+  }
+  function scheduleAfterRender() {
+    if (pendingRaf) return;
+    pendingRaf = raf(() => { pendingRaf = 0; afterRender(); });
+  }
+  function boot() {
+    if (booted) return; booted = true;
+    ensureSkOverlay(); bindPtrTouch(); bindScrollListener(); bindSwipeBack(); bindClickSuppress();
+    const app = $('#app');
+    if (app) {
+      const mo = new MutationObserver(() => scheduleAfterRender());
+      mo.observe(app, { childList: true, subtree: true });
+    }
+    window.addEventListener('hashchange', () => { scheduleAfterRender(); setTimeout(scheduleAfterRender, 80); setTimeout(scheduleAfterRender, 320); });
+    window.addEventListener('pagehide', () => { if (lastPage) lastPage.y = window.scrollY; });
+    scheduleAfterRender();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
 </script>
