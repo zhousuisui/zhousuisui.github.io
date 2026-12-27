@@ -1,8 +1,9 @@
-const CACHE = 'qingwu-shell-v5';
+const CACHE = 'qingwu-shell-v6';
 const CORE = [
   './',
   './index.html',
   './teacher.html',
+  './geometry3d.html',
   './extra.css',
   './extra.js',
   './extra-owner.css',
@@ -39,17 +40,20 @@ self.addEventListener('fetch', event => {
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
+      const pageKey = url.pathname.endsWith('/geometry3d.html') ? './geometry3d.html'
+        : url.pathname.endsWith('/teacher.html') ? './teacher.html'
+        : './index.html';
       try {
         const fresh = new Request(req, { cache: 'no-store' });
         const res = await fetch(fresh);
         if (res && res.ok) {
           const cache = await caches.open(CACHE);
-          cache.put('./index.html', res.clone()).catch(() => {});
+          cache.put(pageKey, res.clone()).catch(() => {});
         }
         return res;
       } catch (err) {
         const cache = await caches.open(CACHE);
-        return (await cache.match('./index.html')) || Response.error();
+        return (await cache.match(pageKey)) || Response.error();
       }
     })());
     return;

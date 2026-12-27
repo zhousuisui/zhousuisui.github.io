@@ -16,7 +16,9 @@ header{position:fixed;left:16px;top:14px;right:16px;display:flex;gap:12px;align-
 .brand{pointer-events:auto;padding:10px 16px;display:flex;align-items:center;gap:10px;}
 .brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#7be0ff,#7a7bff);box-shadow:0 0 16px #6ea8ff;}
 .brand b{font-size:15px;font-weight:700;letter-spacing:.5px;white-space:nowrap;}
-.tabs{pointer-events:auto;display:flex;padding:4px;gap:4px;}
+.tabs{pointer-events:auto;display:flex;padding:4px;gap:4px;max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;}
 .tab{border:0;background:transparent;color:var(--sub);font:500 13px/1 "Noto Sans SC",sans-serif;padding:9px 14px;border-radius:12px;cursor:pointer;transition:.25s;white-space:nowrap;}
 .tab:hover{color:#fff;}
 .tab.on{color:#081021;background:linear-gradient(135deg,#8fd6ff,#8d9cff);font-weight:700;box-shadow:0 4px 16px rgba(110,168,255,.35);}
@@ -62,8 +64,8 @@ header{position:fixed;left:16px;top:14px;right:16px;display:flex;gap:12px;align-
   #info{left:10px;right:10px;top:auto;bottom:62px;width:auto;padding:9px 12px;font-size:11.5px;line-height:1.5;}
   #info h2{font-size:12.5px;margin-bottom:3px;}
   #info .kv{padding:1px 0;}
-  #tools{right:10px;bottom:auto;top:50%;transform:translateY(-50%);}
-  #tools button{width:38px;height:38px;}
+  #tools{right:10px;bottom:auto;top:98px;transform:none;gap:6px;}
+  #tools button{width:36px;height:36px;border-radius:11px;}
   #hint{bottom:12px;font-size:11px;}
 }
 </style>
@@ -76,6 +78,8 @@ header{position:fixed;left:16px;top:14px;right:16px;display:flex;gap:12px;align-
   <div class="tabs glass">
     <button class="tab on" data-tab="dandelin">圆锥与 Dandelin 双球</button>
     <button class="tab" data-tab="reuleaux">勒洛四面体（四球相交）</button>
+    <button class="tab" data-tab="cube">正方体三球</button>
+    <button class="tab" data-tab="pyramid">正三棱锥两球</button>
   </div>
 </header>
 
@@ -154,11 +158,16 @@ function makeLabel(text, cls, parent, pos) {
 }
 function clearLabels() { labelLayer.forEach(l => l.el.remove()); labelLayer.length = 0; }
 const _v = new THREE.Vector3();
+function isChainVisible(obj) {
+  let o = obj;
+  while (o) { if (!o.visible) return false; o = o.parent; }
+  return true;
+}
 function updateLabels() {
   const w = innerWidth, h = innerHeight;
   for (const l of labelLayer) {
     _v.copy(l.pos).applyMatrix4(l.parent.matrixWorld).project(camera);
-    const visible = _v.z < 1 && l.parent.visible && !l.hidden;
+    const visible = _v.z < 1 && isChainVisible(l.parent) && !l.hidden;
     l.el.style.opacity = visible ? 1 : 0;
     l.el.style.left = ((_v.x * 0.5 + 0.5) * w) + 'px';
     l.el.style.top = ((-_v.y * 0.5 + 0.5) * h) + 'px';
@@ -984,6 +993,302 @@ function updateReuleauxOption(key, t) {
   }
 }
 
+
+/* ================= 模型 3：正方体的外接球 / 内切球 / 棱切球 ================= */
+const cubeModel = new THREE.Group();
+cubeModel.visible = false;
+scene.add(cubeModel);
+
+const CUBE_A = 4, CUBE_HALF = CUBE_A / 2;
+const CUBE_R_OUT = CUBE_HALF * Math.sqrt(3);   // 2√3
+const CUBE_R_EDGE = CUBE_HALF * Math.sqrt(2);  // 2√2
+const CUBE_R_IN = CUBE_HALF;                   // 2
+
+// 通用玻璃球（实心半透明球 + 线框球 + 赤道环）
+function makeGlassSphere(radius, color, solidOpacity, wireOpacity) {
+  const g = new THREE.Group();
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 56, 36), new THREE.MeshPhysicalMaterial({
+    color, transparent: true, opacity: solidOpacity, roughness: 0.18, metalness: 0, side: THREE.DoubleSide,
+    depthWrite: false, clearcoat: 1.0, clearcoatRoughness: 0.2, emissive: color, emissiveIntensity: 0.14
+  }));
+  mesh.renderOrder = 2;
+  g.add(mesh);
+  const wire = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.0015, 20, 12), new THREE.MeshBasicMaterial({
+    color, wireframe: true, transparent: true, opacity: wireOpacity, depthWrite: false
+  }));
+  wire.renderOrder = 3;
+  g.add(wire);
+  const ringPts = [];
+  for (let i = 0; i <= 128; i++) {
+    const a = i / 128 * Math.PI * 2;
+    ringPts.push(new THREE.Vector3(Math.cos(a) * radius * 1.002, 0, Math.sin(a) * radius * 1.002));
+  }
+  const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({
+    color, transparent: true, opacity: Math.min(0.55, wireOpacity * 2.2), depthWrite: false
+  }));
+  ring.renderOrder = 4;
+  g.add(ring);
+  g.userData.wire = wire;
+  return g;
+}
+function makeGlowDot(color, radius = 0.085) {
+  return new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), new THREE.MeshStandardMaterial({
+    color, emissive: color, emissiveIntensity: 0.85, roughness: 0.25
+  }));
+}
+function makeRadiusSeg(color, radius = 0.042, opacity = 0.92) {
+  return new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 10), new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity
+  }));
+}
+
+/* ---- 正方体本体 ---- */
+const cubeBase = new THREE.Group();
+cubeModel.add(cubeBase);
+{
+  const face = new THREE.Mesh(new THREE.BoxGeometry(CUBE_A, CUBE_A, CUBE_A), new THREE.MeshPhysicalMaterial({
+    color: 0x5b86ff, transparent: true, opacity: 0.055, roughness: 0.25, metalness: 0, side: THREE.DoubleSide,
+    depthWrite: false, clearcoat: 0.8, emissive: 0x1d3f9a, emissiveIntensity: 0.12
+  }));
+  cubeBase.add(face);
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xd9ebff, transparent: true, opacity: 0.9 });
+  const CV = [];
+  for (const x of [-CUBE_HALF, CUBE_HALF]) for (const y of [-CUBE_HALF, CUBE_HALF]) for (const z of [-CUBE_HALF, CUBE_HALF]) CV.push(new THREE.Vector3(x, y, z));
+  let edgeCount = 0;
+  for (let i = 0; i < CV.length; i++) for (let j = i + 1; j < CV.length; j++) {
+    if (CV[i].distanceTo(CV[j]) < CUBE_A + 0.001) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 8), edgeMat);
+      setSeg(m, CV[i], CV[j]); cubeBase.add(m); edgeCount++;
+    }
+  }
+  const vMat = new THREE.MeshStandardMaterial({ color: 0x9fe2ff, emissive: 0x4fb8ff, emissiveIntensity: 0.8, roughness: 0.25 });
+  CV.forEach(p => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), vMat); d.position.copy(p); cubeBase.add(d); });
+  makeLabel('O', '', cubeBase, new THREE.Vector3(0.12, 0.24, 0.25));
+}
+
+/* ---- 外接球：过 8 个顶点，R = 2√3 ---- */
+const cubeOutGroup = makeGlassSphere(CUBE_R_OUT, 0x6ea8ff, 0.11, 0.14);
+cubeModel.add(cubeOutGroup);
+{
+  const A = new THREE.Vector3(CUBE_HALF, CUBE_HALF, CUBE_HALF);
+  const seg = makeRadiusSeg(0xffe27a); setSeg(seg, new THREE.Vector3(0, 0, 0), A); cubeOutGroup.add(seg);
+  const dot = makeGlowDot(0xffe27a, 0.11); dot.position.copy(A); cubeOutGroup.add(dot);
+  makeLabel('R = 2√3 ≈ 3.46', 'c', cubeOutGroup, new THREE.Vector3(0.95, 1.42, 0.85));
+}
+
+/* ---- 棱切球：与 12 条棱相切于棱中点，r = 2√2 ---- */
+const cubeEdgeGroup = makeGlassSphere(CUBE_R_EDGE, 0x4ce0c0, 0.14, 0.16);
+cubeModel.add(cubeEdgeGroup);
+{
+  const midA = new THREE.Vector3(CUBE_HALF, CUBE_HALF, 0);
+  const seg = makeRadiusSeg(0xffe27a); setSeg(seg, new THREE.Vector3(0, 0, 0), midA); cubeEdgeGroup.add(seg);
+  for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) {
+    [[0, s1 * CUBE_HALF, s2 * CUBE_HALF], [s1 * CUBE_HALF, 0, s2 * CUBE_HALF], [s1 * CUBE_HALF, s2 * CUBE_HALF, 0]].forEach(arr => {
+      const d = makeGlowDot(0xb8ffef, 0.075); d.position.set(arr[0], arr[1], arr[2]); cubeEdgeGroup.add(d);
+    });
+  }
+  makeLabel('r = 2√2 ≈ 2.83', 'p', cubeEdgeGroup, new THREE.Vector3(1.05, 1.28, 0.25));
+}
+
+/* ---- 内切球：与 6 个面相切于面中心，r = 2 ---- */
+const cubeInGroup = makeGlassSphere(CUBE_R_IN, 0xffb454, 0.24, 0.16);
+cubeModel.add(cubeInGroup);
+{
+  const faceA = new THREE.Vector3(CUBE_HALF, 0, 0);
+  const seg = makeRadiusSeg(0xffe27a); setSeg(seg, new THREE.Vector3(0, 0, 0), faceA); cubeInGroup.add(seg);
+  [[CUBE_HALF, 0, 0], [-CUBE_HALF, 0, 0], [0, CUBE_HALF, 0], [0, -CUBE_HALF, 0], [0, 0, CUBE_HALF], [0, 0, -CUBE_HALF]].forEach(arr => {
+    const d = makeGlowDot(0xffd36a, 0.085); d.position.set(arr[0], arr[1], arr[2]); cubeInGroup.add(d);
+  });
+  makeLabel('r = 2', 'v', cubeInGroup, new THREE.Vector3(1.12, 0.38, 0.38));
+}
+
+const CUBE_SPHERES = { OUT: cubeOutGroup, EDGE: cubeEdgeGroup, IN: cubeInGroup };
+const CUBE_META = {
+  OUT: { name: '外接球', hud: '外接球：过正方体的 <b>8 个顶点</b>　R = √3/2·a = <b>2√3 ≈ 3.46</b>' },
+  EDGE: { name: '棱切球', hud: '棱切球：与 <b>12 条棱</b>都相切，切点为各棱中点　r = √2/2·a = <b>2√2 ≈ 2.83</b>' },
+  IN: { name: '内切球', hud: '内切球：与 <b>6 个面</b>都相切，切点为各面中心　r = a/2 = <b>2</b>' }
+};
+[ { g: cubeBase }, { g: cubeOutGroup }, { g: cubeEdgeGroup }, { g: cubeInGroup } ].forEach(o => setMatBase(o.g));
+const cubeAnim = { t: 0, t0: timeState.now };
+const CUBE_CYCLE = ['EDGE', 'OUT', 'IN'], CUBE_PHASE = 3.2;
+
+function resetCubeAnim() {
+  cubeAnim.t = 0; cubeAnim.t0 = timeState.now;
+  setAlpha(cubeBase, 1);
+  Object.values(CUBE_SPHERES).forEach(g => { setAlpha(g, 0); g.scale.setScalar(1); g.rotation.set(0, 0, 0); });
+}
+function setCubeSphereState(activeKey, alpha, grow, spin) {
+  Object.keys(CUBE_SPHERES).forEach(k => { if (k !== activeKey) setAlpha(CUBE_SPHERES[k], 0); });
+  const g = CUBE_SPHERES[activeKey];
+  setAlpha(g, alpha);
+  if (alpha > 0.002) {
+    g.scale.setScalar(0.001 + 0.999 * grow);
+    if (g.userData.wire) {
+      g.userData.wire.rotation.y = spin * 0.42;
+      g.userData.wire.rotation.x = Math.sin(spin * 0.3) * 0.12;
+    }
+  }
+}
+function updateCubeOption(key, t) {
+  const grow = smooth(t / 0.95);
+  setCubeSphereState(key, grow, grow, t);
+  const hud = document.getElementById('hudC');
+  if (hud) hud.innerHTML = CUBE_META[key].hud;
+}
+function updateCubeAnim(T) {
+  if (optKey) { updateCubeOption(optKey, T - optState.start); return; }
+  const t = T - cubeAnim.t0;
+  const idx = Math.floor(t / CUBE_PHASE) % CUBE_CYCLE.length;
+  const local = t % CUBE_PHASE;
+  const key = CUBE_CYCLE[idx];
+  const grow = smooth(local / 0.9);
+  const fade = 1 - smooth((local - 2.55) / 0.55);
+  setCubeSphereState(key, grow * fade, grow, t);
+  const hud = document.getElementById('hudC');
+  if (hud) hud.innerHTML = CUBE_META[key].hud;
+}
+
+/* ================= 模型 4：正三棱锥的内切球 / 外接球 ================= */
+const pyrModel = new THREE.Group();
+pyrModel.visible = false;
+pyrModel.position.set(0, -1.9, 0);
+scene.add(pyrModel);
+
+const PY_A = 4, PY_H = 4;
+const PY_RB = PY_A / Math.sqrt(3);
+const PY_SLANT = Math.sqrt(PY_H * PY_H + PY_A * PY_A / 12);
+const PY_SBASE = Math.sqrt(3) / 4 * PY_A * PY_A;
+const PY_SSIDE = 0.5 * PY_A * PY_SLANT;
+const PY_RIN = PY_SBASE * PY_H / (PY_SBASE + 3 * PY_SSIDE);
+const PY_ROUT = (PY_H * PY_H + PY_RB * PY_RB) / (2 * PY_H);
+const PY_YC = PY_H - PY_ROUT;
+const PY_V = {
+  A: new THREE.Vector3(PY_RB, 0, 0),
+  B: new THREE.Vector3(-PY_RB / 2, 0, PY_A / 2),
+  C: new THREE.Vector3(-PY_RB / 2, 0, -PY_A / 2),
+  P: new THREE.Vector3(0, PY_H, 0)
+};
+function planeFoot(pt, a, b, c) {
+  const ab = new THREE.Vector3().subVectors(b, a), ac = new THREE.Vector3().subVectors(c, a);
+  const n = new THREE.Vector3().crossVectors(ab, ac).normalize();
+  return pt.clone().addScaledVector(n, -n.dot(new THREE.Vector3().subVectors(pt, a)));
+}
+
+/* ---- 正三棱锥本体 ---- */
+const pyrBase = new THREE.Group();
+pyrModel.add(pyrBase);
+{
+  const addTri = (pts, color, opacity) => {
+    const geo = new THREE.BufferGeometry();
+    const arr = []; pts.forEach(p => arr.push(p.x, p.y, p.z));
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+    geo.setIndex([0, 1, 2]); geo.computeVertexNormals();
+    return new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+      color, transparent: true, opacity, roughness: 0.32, metalness: 0, side: THREE.DoubleSide,
+      depthWrite: false, clearcoat: 0.5, emissive: color, emissiveIntensity: 0.07
+    }));
+  };
+  pyrBase.add(addTri([PY_V.A, PY_V.B, PY_V.C], 0x6c8cff, 0.10));
+  pyrBase.add(addTri([PY_V.P, PY_V.A, PY_V.B], 0x5ec8ff, 0.10));
+  pyrBase.add(addTri([PY_V.P, PY_V.B, PY_V.C], 0x53b6ff, 0.09));
+  pyrBase.add(addTri([PY_V.P, PY_V.C, PY_V.A], 0x7f9bff, 0.10));
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xd9ebff, transparent: true, opacity: 0.9 });
+  const pairs = [[PY_V.A, PY_V.B], [PY_V.B, PY_V.C], [PY_V.C, PY_V.A], [PY_V.P, PY_V.A], [PY_V.P, PY_V.B], [PY_V.P, PY_V.C]];
+  pairs.forEach(([a, b]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 8), edgeMat); setSeg(m, a, b); pyrBase.add(m); });
+  const vMat = new THREE.MeshStandardMaterial({ color: 0x9fe2ff, emissive: 0x4fb8ff, emissiveIntensity: 0.8, roughness: 0.25 });
+  Object.values(PY_V).forEach(p => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), vMat); d.position.copy(p); pyrBase.add(d); });
+  const axis = new THREE.Line(new THREE.BufferGeometry().setFromPoints([PY_V.P.clone(), new THREE.Vector3(0, 0, 0)]),
+    new THREE.LineDashedMaterial({ color: 0x9fc7ff, transparent: true, opacity: 0.55, dashSize: 0.16, gapSize: 0.10 }));
+  axis.computeLineDistances(); pyrBase.add(axis);
+  makeLabel('P', 'c', pyrBase, PY_V.P.clone().add(new THREE.Vector3(0.14, 0.34, 0.05)));
+  makeLabel('A', 'c', pyrBase, PY_V.A.clone().add(new THREE.Vector3(0.30, 0.16, 0)));
+  makeLabel('B', 'c', pyrBase, PY_V.B.clone().add(new THREE.Vector3(-0.20, 0.14, 0.26)));
+  makeLabel('C', 'c', pyrBase, PY_V.C.clone().add(new THREE.Vector3(-0.20, 0.14, -0.26)));
+  var pyrLabelO = makeLabel('O', '', pyrBase, new THREE.Vector3(0.25, 0.05, 0.28));
+}
+
+/* ---- 内切球：球心 I 在高 PO 上，半径 r = 3V / S表 ---- */
+const pyrInGroup = new THREE.Group();
+pyrInGroup.position.set(0, PY_RIN, 0);
+pyrModel.add(pyrInGroup);
+{
+  pyrInGroup.add(makeGlassSphere(PY_RIN, 0xffb454, 0.30, 0.22));
+  pyrInGroup.add(makeGlowDot(0xffe27a, 0.065));
+  const baseFoot = new THREE.Vector3(0, -PY_RIN, 0);
+  const seg = makeRadiusSeg(0xffe27a, 0.038, 0.95); setSeg(seg, new THREE.Vector3(0, 0, 0), baseFoot); pyrInGroup.add(seg);
+  const bd = makeGlowDot(0xffe27a, 0.075); bd.position.copy(baseFoot); pyrInGroup.add(bd);
+  const I = pyrInGroup.position.clone();
+  [[PY_V.P, PY_V.B, PY_V.C], [PY_V.P, PY_V.C, PY_V.A], [PY_V.P, PY_V.A, PY_V.B]].forEach(f => {
+    const foot = planeFoot(I, f[0], f[1], f[2]); const rel = foot.clone().sub(I);
+    const fm = makeGlowDot(0xffd36a, 0.07); fm.position.copy(rel); pyrInGroup.add(fm);
+    const rs = makeRadiusSeg(0xffd36a, 0.024, 0.55); setSeg(rs, new THREE.Vector3(0, 0, 0), rel); pyrInGroup.add(rs);
+  });
+  makeLabel('r ≈ ' + PY_RIN.toFixed(2), 'v', pyrInGroup, new THREE.Vector3(0.95, -0.55, 0.20));
+}
+
+/* ---- 外接球：球心 O₁ 在高线所在直线上，R = (h² + a²/3)/(2h) ---- */
+const pyrOutGroup = new THREE.Group();
+pyrOutGroup.position.set(0, PY_YC, 0);
+pyrModel.add(pyrOutGroup);
+{
+  pyrOutGroup.add(makeGlassSphere(PY_ROUT, 0x6ea8ff, 0.11, 0.14));
+  pyrOutGroup.add(makeGlowDot(0x9fd0ff, 0.07));
+  const relA = PY_V.A.clone().sub(pyrOutGroup.position);
+  const seg = makeRadiusSeg(0xffe27a, 0.04, 0.95); setSeg(seg, new THREE.Vector3(0, 0, 0), relA); pyrOutGroup.add(seg);
+  const ad = makeGlowDot(0xffe27a, 0.09); ad.position.copy(relA); pyrOutGroup.add(ad);
+  makeLabel('O₁', 'c', pyrOutGroup, new THREE.Vector3(0.22, 0.16, 0.18));
+  makeLabel('R ≈ ' + PY_ROUT.toFixed(2), 'v', pyrOutGroup, new THREE.Vector3(1.15, -0.38, 0.25));
+}
+
+const PYR_SPHERES = { IN: pyrInGroup, OUT: pyrOutGroup };
+const PYR_META = {
+  IN: { name: '内切球', hud: '内切球：与 <b>4 个面</b>都相切，球心 I 在高 PO 上　r = 3V/S表 ≈ <b>' + PY_RIN.toFixed(2) + '</b>' },
+  OUT: { name: '外接球', hud: '外接球：过 <b>4 个顶点</b>，球心 O₁ 在高线所在直线上　R = (h² + a²/3)/(2h) ≈ <b>' + PY_ROUT.toFixed(2) + '</b>' }
+};
+[ { g: pyrBase }, { g: pyrInGroup }, { g: pyrOutGroup } ].forEach(o => setMatBase(o.g));
+const pyrAnim = { t: 0, t0: timeState.now };
+const PYR_CYCLE = ['IN', 'OUT'], PYR_PHASE = 3.5;
+
+function resetPyrAnim() {
+  pyrAnim.t = 0; pyrAnim.t0 = timeState.now;
+  if (pyrLabelO) pyrLabelO.hidden = false;
+  setAlpha(pyrBase, 1);
+  Object.values(PYR_SPHERES).forEach(g => { setAlpha(g, 0); g.scale.setScalar(1); g.rotation.set(0, 0, 0); });
+}
+function setPyrSphereState(activeKey, alpha, grow, spin) {
+  Object.keys(PYR_SPHERES).forEach(k => { if (k !== activeKey) setAlpha(PYR_SPHERES[k], 0); });
+  const g = PYR_SPHERES[activeKey];
+  setAlpha(g, alpha);
+  if (alpha > 0.002) {
+    g.scale.setScalar(0.001 + 0.999 * grow);
+    const inner = g.children[0];
+    if (inner && inner.userData && inner.userData.wire) {
+      inner.userData.wire.rotation.y = spin * 0.42;
+      inner.userData.wire.rotation.x = Math.sin(spin * 0.3) * 0.12;
+    }
+  }
+}
+function updatePyrOption(key, t) {
+  const grow = smooth(t / 0.95);
+  setPyrSphereState(key, grow, grow, t);
+  if (pyrLabelO) pyrLabelO.hidden = key === 'IN';
+  const hud = document.getElementById('hudP');
+  if (hud) hud.innerHTML = PYR_META[key].hud;
+}
+function updatePyrAnim(T) {
+  if (optKey) { updatePyrOption(optKey, T - optState.start); return; }
+  const t = T - pyrAnim.t0;
+  const idx = Math.floor(t / PYR_PHASE) % PYR_CYCLE.length;
+  const local = t % PYR_PHASE;
+  const key = PYR_CYCLE[idx];
+  const grow = smooth(local / 0.95);
+  const fade = 1 - smooth((local - 2.8) / 0.6);
+  setPyrSphereState(key, grow * fade, grow, t);
+  if (pyrLabelO) pyrLabelO.hidden = key === 'IN';
+  const hud = document.getElementById('hudP');
+  if (hud) hud.innerHTML = PYR_META[key].hud;
+}
+
 /* ================= 信息面板 ================= */
 const infoEl = document.getElementById('info');
 const INFO = {
@@ -1010,6 +1315,28 @@ const INFO = {
     <div class="hud" id="hudR"><span style="color:#8fa9d6">点击 ▶ 播放演变动画</span></div>
     <div class="opts"><div class="opts-h">选项动画<span>点选逐项演示</span></div>
       <div class="opt-btns"><button data-opt="BASE">总览</button><button data-opt="A">A</button><button data-opt="B">B</button><button data-opt="C">C</button><button data-opt="D">D</button></div>
+      <div class="opt-desc" id="optDesc"></div></div>`,
+  cube: `<h2>正方体 · 外接球 / 内切球 / 棱切球</h2>
+    <p><span class="tag">模型</span>棱长为 a 的正方体，三个球的球心都在正方体中心 O，分别与顶点、面、棱相切或相接。</p>
+    <div class="kv"><span>棱长 a</span><span>4（图中比例）</span></div>
+    <div class="kv"><span>外接球半径 R</span><span>√3/2·a = 2√3 ≈ 3.46</span></div>
+    <div class="kv"><span>棱切球半径 r₁</span><span>√2/2·a = 2√2 ≈ 2.83</span></div>
+    <div class="kv"><span>内切球半径 r₂</span><span>a/2 = 2</span></div>
+    <div class="kv"><span>半径比</span><span>R : r₁ : r₂ = √3 : √2 : 1</span></div>
+    <div class="hud" id="hudC"><span style="color:#8fa9d6">点击 ▶ 查看三球循环演变动画</span></div>
+    <div class="opts"><div class="opts-h">演示动画<span>点选逐项演示</span></div>
+      <div class="opt-btns"><button data-opt="BASE">总览</button><button data-opt="EDGE">棱切球</button><button data-opt="OUT">外接球</button><button data-opt="IN">内切球</button></div>
+      <div class="opt-desc" id="optDesc"></div></div>`,
+  pyramid: `<h2>正三棱锥 · 内切球 / 外接球</h2>
+    <p><span class="tag">模型</span>底面是正三角形，顶点 P 在底面中心 O 的正上方；内切球、外接球的球心都在高 PO 所在直线上。</p>
+    <div class="kv"><span>底面边长 a</span><span>4</span></div>
+    <div class="kv"><span>高 h</span><span>4</span></div>
+    <div class="kv"><span>底面外接圆半径</span><span>a/√3 ≈ 2.31</span></div>
+    <div class="kv"><span>内切球半径 r</span><span>3V/S表 ≈ ${PY_RIN.toFixed(2)}</span></div>
+    <div class="kv"><span>外接球半径 R</span><span>(h² + a²/3)/(2h) ≈ ${PY_ROUT.toFixed(2)}</span></div>
+    <div class="hud" id="hudP"><span style="color:#8fa9d6">点击 ▶ 查看内切球、外接球演变动画</span></div>
+    <div class="opts"><div class="opts-h">演示动画<span>点选逐项演示</span></div>
+      <div class="opt-btns"><button data-opt="BASE">总览</button><button data-opt="IN">内切球</button><button data-opt="OUT">外接球</button></div>
       <div class="opt-desc" id="optDesc"></div></div>`
 };
 
@@ -1030,6 +1357,17 @@ const OPT_TEXT = {
     B: '<span class="ok">✓ B 正确</span>　平面 ABC 的截面是勒洛三角形，面积 = 2(π − √3) = 2π − 2√3 ≈ 2.819。',
     C: '<span class="ok">✓ C 正确</span>　该平面过 AB 和 CD 中点，把勒洛四面体切成全等两块；截面周长 ≈ 6.32 < 3√3π/2 ≈ 8.162。',
     D: '<span class="no">✗ D 错误</span>　球心到球面片距离为 2 − 1 = 1，内切球半径 r = 1，表面积 S = 4πr² = 4π，不是 (22+4√6)π。'
+  },
+  cube: {
+    BASE: '三球循环演示；点选 <b>棱切球 / 外接球 / 内切球</b> 查看单项动画，<b>▶</b> 重播，拖动画面可旋转观察。',
+    EDGE: '<span class="ok">✓ 棱切球</span>　与 12 条棱都相切，切点是各棱中点，r = √2/2·a = 2√2 ≈ 2.83。',
+    OUT: '<span class="ok">✓ 外接球</span>　过 8 个顶点，R = √3/2·a = 2√3 ≈ 3.46。',
+    IN: '<span class="ok">✓ 内切球</span>　与 6 个面都相切，切点是各面中心，r = a/2 = 2。'
+  },
+  pyramid: {
+    BASE: '内切球、外接球循环演示；点选 <b>内切球 / 外接球</b> 查看单项动画，拖动画面可旋转观察。',
+    IN: '<span class="ok">✓ 内切球</span>　球心 I 在高 PO 上，r = 3V/S表 ≈ ' + PY_RIN.toFixed(2) + '。',
+    OUT: '<span class="ok">✓ 外接球</span>　球心 O₁ 在高线所在直线上，R = (h² + a²/3)/(2h) ≈ ' + PY_ROUT.toFixed(2) + '。'
   }
 };
 function updateOptionDesc() {
@@ -1049,11 +1387,15 @@ function selectOption(key) {
   optState.start = timeState.now;
   if (key === 'BASE') {
     optKey = null;
-    if (currentTab === 'dandelin') resetDandelinAnim(); else resetReuleauxAnim();
+    if (currentTab === 'dandelin') resetDandelinAnim();
+    else if (currentTab === 'reuleaux') resetReuleauxAnim();
+    else if (currentTab === 'cube') resetCubeAnim();
+    else resetPyrAnim();
   } else {
     optKey = key;
     if (currentTab === 'reuleaux') focusReuleauxCamera(key);
-    else { camera.position.copy(VIEWS.dandelin.pos); controls.target.copy(VIEWS.dandelin.target); controls.update(); }
+    else if (currentTab === 'dandelin') { camera.position.copy(VIEWS.dandelin.pos); controls.target.copy(VIEWS.dandelin.target); controls.update(); }
+    else { camera.position.copy(getViewPos(currentTab)); controls.target.copy(VIEWS[currentTab].target); controls.update(); }
   }
   bindOptionButtons();
   updateOptionDesc();
@@ -1063,10 +1405,13 @@ function replayCurrent() {
   optState.start = timeState.now;
   if (optKey) {
     if (currentTab === 'reuleaux') focusReuleauxCamera(optKey);
-    else { camera.position.copy(VIEWS.dandelin.pos); controls.target.copy(VIEWS.dandelin.target); controls.update(); }
+    else { camera.position.copy(getViewPos(currentTab)); controls.target.copy(VIEWS[currentTab].target); controls.update(); }
     updateOptionDesc();
   } else {
-    if (currentTab === 'dandelin') resetDandelinAnim(); else resetReuleauxAnim();
+    if (currentTab === 'dandelin') resetDandelinAnim();
+    else if (currentTab === 'reuleaux') resetReuleauxAnim();
+    else if (currentTab === 'cube') resetCubeAnim();
+    else resetPyrAnim();
   }
 }
 
@@ -1074,28 +1419,52 @@ function replayCurrent() {
 let currentTab = 'dandelin';
 const VIEWS = {
   dandelin: { pos: new THREE.Vector3(15.5, 7.6, 21.5), target: new THREE.Vector3(0, -1.1, 0), gridY: -9.2 },
-  reuleaux: { pos: new THREE.Vector3(6.2, 1.25, 7.8), target: new THREE.Vector3(0, 0, 0), gridY: -2.6 }
+  reuleaux: { pos: new THREE.Vector3(6.2, 1.25, 7.8), target: new THREE.Vector3(0, 0, 0), gridY: -2.6 },
+  cube: { pos: new THREE.Vector3(8.8, 6.8, 10.8), target: new THREE.Vector3(0, 0, 0), gridY: -4.4 },
+  pyramid: { pos: new THREE.Vector3(8.4, 5.2, 9.8), target: new THREE.Vector3(0, -0.1, 0), gridY: -3.9 }
 };
+function isNarrowMobile() {
+  return innerWidth <= 760 && innerHeight > innerWidth * 1.25;
+}
+function applyViewOffset(name) {
+  if ((name === 'cube' || name === 'pyramid') && isNarrowMobile()) {
+    const shift = Math.round(innerHeight * 0.13);
+    camera.setViewOffset(innerWidth, innerHeight, 0, shift, innerWidth, innerHeight);
+  } else {
+    camera.clearViewOffset();
+  }
+}
+function getViewPos(name) {
+  const v = VIEWS[name];
+  if ((name === 'cube' || name === 'pyramid') && camera.aspect < 0.72) {
+    const factor = Math.min(3.2, 1.15 / camera.aspect);
+    return v.target.clone().add(v.pos.clone().sub(v.target).multiplyScalar(factor));
+  }
+  return v.pos;
+}
 function setView(name, keepRotation) {
   currentTab = name;
   dandelin.visible = name === 'dandelin';
   reuleaux.visible = name === 'reuleaux';
+  cubeModel.visible = name === 'cube';
+  pyrModel.visible = name === 'pyramid';
   grid.position.y = VIEWS[name].gridY;
   controls.target.copy(VIEWS[name].target);
   if (!keepRotation) {
-    camera.position.copy(VIEWS[name].pos);
+    camera.position.copy(getViewPos(name));
   }
+  applyViewOffset(name);
   controls.update();
   infoEl.innerHTML = INFO[name];
   optKey = null; optState.start = timeState.now;
   timeState.paused = false;
   const pb = document.getElementById('pause');
   if (pb) { pb.textContent = '⏸'; pb.classList.remove('active'); }
-  resetDandelinAnim(); resetReuleauxAnim();
+  resetDandelinAnim(); resetReuleauxAnim(); resetCubeAnim(); resetPyrAnim();
   bindOptionButtons(); updateOptionDesc();
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
 }
-document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setView(b.dataset.tab)));
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { setView(b.dataset.tab); if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }));
 
 /* ================= 工具栏 ================= */
 function zoomBy(f) {
@@ -1114,6 +1483,7 @@ document.getElementById('pause').onclick = (e) => { timeState.paused = !timeStat
 /* ================= 渲染循环 ================= */
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
+  applyViewOffset(currentTab);
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
@@ -1128,7 +1498,9 @@ function animate() {
   requestAnimationFrame(animate);
   const T = tickClock();
   if (currentTab === 'dandelin') updateDandelinAnim(T);
-  else updateReuleauxAnim(T);
+  else if (currentTab === 'reuleaux') updateReuleauxAnim(T);
+  else if (currentTab === 'cube') updateCubeAnim(T);
+  else updatePyrAnim(T);
   controls.update();
   renderer.render(scene, camera);
   updateLabels();
