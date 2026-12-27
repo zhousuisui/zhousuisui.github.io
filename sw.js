@@ -1,4 +1,4 @@
-const CACHE = 'qingwu-shell-v4';
+const CACHE = 'qingwu-shell-v5';
 const CORE = [
   './',
   './index.html',
@@ -40,15 +40,16 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const res = await fetch(req);
+        const fresh = new Request(req, { cache: 'no-store' });
+        const res = await fetch(fresh);
         if (res && res.ok) {
           const cache = await caches.open(CACHE);
-          cache.put(req, res.clone()).catch(() => {});
+          cache.put('./index.html', res.clone()).catch(() => {});
         }
         return res;
       } catch (err) {
         const cache = await caches.open(CACHE);
-        return (await cache.match(req)) || (await cache.match('./index.html')) || Response.error();
+        return (await cache.match('./index.html')) || Response.error();
       }
     })());
     return;
