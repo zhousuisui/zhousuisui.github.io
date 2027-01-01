@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网页资源嗅探 · 清雾工具箱</title>
+<style>
+  :root{--bg:#0a0f1e;--panel:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);
+        --text:#e9edf8;--muted:#8c96b0;--acc:#5b8cff;--acc2:#a06bff;--green:#3ddc97;--red:#ff7b7b;--amber:#ffb84d;
+        --mono:"SFMono-Regular",Consolas,Menlo,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(900px 500px at 15% -10%,rgba(91,140,255,.22),transparent 60%),
+       radial-gradient(800px 500px at 90% 0%,rgba(160,107,255,.18),transparent 60%),var(--bg);
+       color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+       padding:28px 16px 48px;line-height:1.6;min-height:100vh}
+  .wrap{max-width:920px;margin:0 auto}
+  header{text-align:center;margin-bottom:22px}
+  .badge{display:inline-block;font-size:12px;color:var(--green);border:1px solid rgba(61,220,151,.4);
+         background:rgba(61,220,151,.08);padding:4px 14px;border-radius:999px;margin-bottom:12px}
+  h1{font-size:28px;background:linear-gradient(95deg,#dbe6ff,#7fa6ff 45%,#b28bff);
+     -webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{color:var(--muted);font-size:14px;margin-top:8px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;backdrop-filter:blur(6px)}
+  .ptitle{font-size:14px;font-weight:600;color:#c9d4ee;display:flex;align-items:center;gap:8px}
+  .ptitle::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,var(--acc),var(--acc2))}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  #url{flex:1;min-width:220px;height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);
+       background:rgba(0,0,0,.28);color:var(--text);font-family:var(--mono);font-size:14px;outline:none}
+  #url:focus{border-color:rgba(91,140,255,.7);box-shadow:0 0 0 3px rgba(91,140,255,.18)}
+  .btn{height:46px;padding:0 24px;border-radius:10px;border:none;cursor:pointer;color:#fff;font-weight:600;
+       font-size:14px;background:linear-gradient(95deg,var(--acc),var(--acc2));font-family:inherit;transition:.15s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(91,140,255,.35)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .hint{margin-top:12px;font-size:12px;color:#6a7590;line-height:1.8}
+  #log{margin-top:12px;font-family:var(--mono);font-size:12.5px;color:#9fb0d6;white-space:pre-wrap;
+       word-break:break-all;max-height:200px;overflow:auto}
+  .ok{color:var(--green)}.err{color:var(--red)}.warn{color:var(--amber)}.cmd{color:#7fa6ff}
+  .hidden{display:none}
+  .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .tag{font-size:11px;padding:2px 10px;border-radius:999px;color:var(--green);
+       border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.1);white-space:nowrap}
+  .tag.warn{color:var(--amber);border-color:rgba(255,184,77,.4);background:rgba(255,184,77,.08)}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .stat{flex:1;min-width:130px;background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat .k{font-size:11px;color:var(--muted)}
+  .stat .v{font-size:17px;font-weight:700;margin-top:4px;word-break:break-all}
+  .stat .v.small{font-size:13px;font-weight:500;font-family:var(--mono)}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);
+        border-radius:12px;padding:12px 14px;transition:.2s}
+  .item:hover{border-color:rgba(91,140,255,.5);background:rgba(91,140,255,.07)}
+  .item .ic{width:38px;height:38px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+            background:rgba(91,140,255,.14);font-size:17px}
+  .item .meta{flex:1;min-width:0}
+  .item .name{font-size:14px;font-weight:600;word-break:break-all}
+  .item .sub{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-all}
+  .item .sub b{color:#a9bbf5;font-weight:500}
+  .item .url{font-size:11px;color:#6a7590;font-family:var(--mono);margin-top:2px;word-break:break-all}
+  .copy{height:32px;padding:0 12px;font-size:12px;border-radius:8px;flex:none;cursor:pointer;
+        background:rgba(91,140,255,.16);border:1px solid rgba(91,140,255,.35);color:#bcd0ff}
+  .copy:hover{background:rgba(91,140,255,.28)}
+  .excerpt{margin-top:16px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .excerpt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .excerpt h4{font-size:13px;color:#c9d4ee}
+  .excerpt p{font-size:13.5px;color:#c2cee8;line-height:1.9;white-space:pre-wrap}
+  .more{margin-top:8px;font-size:12px;color:#6a7590}
+  footer{margin-top:22px;text-align:center;font-size:12px;color:#5d6884;line-height:1.8}
+  footer a{color:#7fa6ff;text-decoration:none}
+  @media(max-width:600px){h1{font-size:22px}#url,.btn{width:100%}.item{flex-wrap:wrap}.copy{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">真实抓取 · 服务端解析</div>
+    <h1>网页资源嗅探</h1>
+    <p>输入视频页或小说页网址，解析页面里的视频地址（m3u8 / mp4，含真实时长）或正文内容</p>
+  </header>
+
+  <section class="panel">
+    <div class="ptitle">目标地址</div>
+    <div class="row">
+      <input id="url" type="text" placeholder="粘贴视频页 / 小说页 / m3u8 地址" autocomplete="off">
+      <button id="go" class="btn">开始嗅探</button>
+    </div>
+    <div class="hint">请求由 tiancha.asia 的服务端发起（api.tiancha.asia），不受浏览器跨域限制；页面内容靠 JS 动态加载的站点可能解析不到资源，会如实报错。</div>
+  </section>
+
+  <section class="panel">
+    <div class="ptitle">日志</div>
+    <pre id="log">[待命] 输入网址后点击“开始嗅探”。</pre>
+  </section>
+
+  <section class="panel hidden" id="res">
+    <div class="rhead">
+      <div class="ptitle" id="rtitle">结果</div>
+      <div class="tag" id="rtag">真实抓取结果</div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="list" id="list"></div>
+    <div class="excerpt hidden" id="exbox">
+      <div class="excerpt-head">
+        <h4 id="extitle">正文</h4>
+        <button class="copy" id="copyall">复制全文</button>
+      </div>
+      <p id="extext"></p>
+      <div class="more" id="exmore"></div>
+    </div>
+  </section>
+
+  <footer>仅用于学习与演示，请遵守目标网站服务条款与版权规定。<br><a href="https://tiancha.asia/">← 返回清雾 · 高中学习站</a></footer>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var urlEl=$('url'),goEl=$('go'),logEl=$('log'),res=$('res'),rtitle=$('rtitle'),rtag=$('rtag'),
+      stats=$('stats'),list=$('list'),exbox=$('exbox'),extitle=$('extitle'),
+      extext=$('extext'),exmore=$('exmore'),copyall=$('copyall');
+  var running=false,fullText='';
+
+  function log(html,cls){
+    var t=new Date(),p=function(n){return n<10?'0'+n:''+n;};
+    var line=document.createElement('span');
+    line.innerHTML='['+p(t.getHours())+':'+p(t.getMinutes())+':'+p(t.getSeconds())+'] '+
+      '<span class="'+(cls||'')+'">'+html+'</span>\n';
+    logEl.appendChild(line); logEl.scrollTop=logEl.scrollHeight;
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  function statCard(k,v,small){
+    return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v'+(small?' small':'')+'">'+esc(v)+'</div></div>';
+  }
+  function copyText(text,btn){
+    var done=function(){var o=btn.textContent;btn.textContent='已复制 ✓';
+      setTimeout(function(){btn.textContent=o;},1300);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fb(text);done();});
+    }else{fb(text);done();}
+  }
+  function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';
+    document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(a);}
+
+  function run(){
+    if(running) return;
+    var raw=urlEl.value.trim();
+    if(!raw){urlEl.focus();return;}
+    running=true; goEl.disabled=true; goEl.textContent='嗅探中…';
+    res.classList.add('hidden'); logEl.innerHTML='';
+    log('目标：'+esc(raw),'cmd');
+    log('请求服务端抓取并解析，稍等…','cmd');
+
+    fetch('https://api.tiancha.asia/api/sniff?url='+encodeURIComponent(raw))
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d.ok){ log('失败：'+esc(d.error||'未知错误'),'err'); return; }
+        log('抓取成功 · 耗时 '+d.elapsed+'s','ok');
+        log('页面标题：'+esc(d.title||'(无)'));
+        log('视频地址 '+d.media.length+' 条 · 正文 '+d.wordCount+' 字 / '+d.paragraphCount+' 段');
+        render(d);
+      })
+      .catch(function(e){ log('请求出错：'+esc(e.message||e),'err'); })
+      .then(function(){ running=false; goEl.disabled=false; goEl.textContent='开始嗅探'; });
+  }
+
+  function render(d){
+    res.classList.remove('hidden');
+    rtag.className='tag';
+    rtag.textContent='真实抓取结果';
+    stats.innerHTML='';
+    if(d.kind==='video'){
+      rtitle.textContent='视频资源提取结果';
+      stats.insertAdjacentHTML('beforeend',statCard('目标站点',d.host||'',true));
+      stats.insertAdjacentHTML('beforeend',statCard('页面标题',d.title,true));
+      stats.insertAdjacentHTML('beforeend',statCard('识别到视频地址',d.media.length+' 条',false));
+      if(d.media[0]&&d.media[0].durationText)
+        stats.insertAdjacentHTML('beforeend',statCard('首个资源时长',d.media[0].durationText,false));
+      list.innerHTML='';
+      d.media.forEach(function(m,i){
+        var name='媒体流 '+(i+1);
+        try{var p=new URL(m.url).pathname.split('/').filter(Boolean);
+            if(p.length)name=decodeURIComponent(p[p.length-1]);}catch(e){}
+        var parts=['<b>'+esc(m.type)+'</b>'];
+        if(m.durationText) parts.push('时长 <b>'+esc(m.durationText)+'</b>');
+        if(m.streams&&m.streams.length) parts.push('清晰度：'+esc(m.streams.join(' / ')));
+        if(m.segments) parts.push('共 '+m.segments+' 个分片');
+        if(m.parseError) parts.push('时长解析失败：'+esc(m.parseError));
+        var div=document.createElement('div');div.className='item';
+        div.innerHTML='<div class="ic">🎬</div><div class="meta"><div class="name">'+esc(name)+
+          '</div><div class="sub">'+parts.join(' · ')+'</div><div class="url">'+esc(m.url)+'</div></div>'+
+          '<button class="copy">复制链接</button>';
+        div.querySelector('.copy').onclick=function(){copyText(m.url,this);};
+        list.appendChild(div);
+      });
+      exbox.classList.add('hidden');
+    } else {
+      rtitle.textContent='小说 / 正文提取结果';
+      if(d.kind==='page'){ rtag.className='tag warn'; rtag.textContent='未识别到视频，仅提取了正文'; }
+      fullText=d.text||'';
+      stats.insertAdjacentHTML('beforeend',statCard('目标站点',d.host||'',true));
+      stats.insertAdjacentHTML('beforeend',statCard('页面标题',d.title,true));
+      stats.insertAdjacentHTML('beforeend',statCard('正文字数',d.wordCount+' 字',false));
+      stats.insertAdjacentHTML('beforeend',statCard('正文段落',d.paragraphCount+' 段',false));
+      list.innerHTML='';
+      exbox.classList.remove('hidden');
+      extitle.textContent='正文试读';
+      extext.textContent=fullText.slice(0,1200)+(fullText.length>1200?'…':'');
+      exmore.textContent='共 '+d.wordCount+' 字，点“复制全文”可取完整提取文本。';
+    }
+    res.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  copyall.onclick=function(){if(fullText)copyText(fullText,this);};
+  goEl.onclick=run;
+  urlEl.addEventListener('keydown',function(e){if(e.key==='Enter')run();});
+})();
+</script>
+</body>
+</html>
