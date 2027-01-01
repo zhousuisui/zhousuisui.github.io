@@ -31,11 +31,12 @@
        font-size:14px;background:linear-gradient(95deg,var(--acc),var(--acc2));font-family:inherit;transition:.15s}
   .btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(91,140,255,.35)}
   .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.small{height:38px;padding:0 16px;font-size:13px}
   .hint{margin-top:12px;font-size:12px;color:#6a7590;line-height:1.8}
   #log{margin-top:12px;font-family:var(--mono);font-size:12.5px;color:#9fb0d6;white-space:pre-wrap;
        word-break:break-all;max-height:200px;overflow:auto}
   .ok{color:var(--green)}.err{color:var(--red)}.warn{color:var(--amber)}.cmd{color:#7fa6ff}
-  .hidden{display:none}
+  .hidden{display:none!important}
   .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   .tag{font-size:11px;padding:2px 10px;border-radius:999px;color:var(--green);
        border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.1);white-space:nowrap}
@@ -57,16 +58,30 @@
   .item .sub b{color:#a9bbf5;font-weight:500}
   .item .url{font-size:11px;color:#6a7590;font-family:var(--mono);margin-top:2px;word-break:break-all}
   .copy{height:32px;padding:0 12px;font-size:12px;border-radius:8px;flex:none;cursor:pointer;
-        background:rgba(91,140,255,.16);border:1px solid rgba(91,140,255,.35);color:#bcd0ff}
+        background:rgba(91,140,255,.16);border:1px solid rgba(91,140,255,.35);color:#bcd0ff;font-family:inherit}
   .copy:hover{background:rgba(91,140,255,.28)}
+  .copy:disabled{opacity:.45;cursor:wait}
   .excerpt{margin-top:16px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   .excerpt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
   .excerpt h4{font-size:13px;color:#c9d4ee}
-  .excerpt p{font-size:13.5px;color:#c2cee8;line-height:1.9;white-space:pre-wrap}
+  .excerpt p{font-size:13.5px;color:#c2cee8;line-height:1.9;white-space:pre-wrap;word-break:break-word}
   .more{margin-top:8px;font-size:12px;color:#6a7590}
+  .chapbox{margin-top:16px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .chaphead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .chaphead h4{font-size:13px;color:#c9d4ee}
+  .chaphead span{font-size:12px;color:var(--muted)}
+  .chaplist{max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+  .chap{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.03)}
+  .chap:hover{background:rgba(91,140,255,.1)}
+  .chap .cno{width:34px;flex:none;text-align:right;font-size:11px;color:#6a7590;font-family:var(--mono)}
+  .chap .ctitle{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chap .badge{font-size:10px;padding:1px 8px;border-radius:999px;flex:none}
+  .chap .badge.free{color:var(--green);border:1px solid rgba(61,220,151,.4);background:rgba(61,220,151,.08)}
+  .chap .badge.lock{color:var(--amber);border:1px solid rgba(255,184,77,.35);background:rgba(255,184,77,.06)}
+  .chap .chbtn{height:28px;padding:0 10px;font-size:11px}
   footer{margin-top:22px;text-align:center;font-size:12px;color:#5d6884;line-height:1.8}
   footer a{color:#7fa6ff;text-decoration:none}
-  @media(max-width:600px){h1{font-size:22px}#url,.btn{width:100%}.item{flex-wrap:wrap}.copy{width:100%}}
+  @media(max-width:600px){h1{font-size:22px}#url,.btn{width:100%}.item{flex-wrap:wrap}.copy{width:auto}}
 </style>
 </head>
 <body>
@@ -74,16 +89,16 @@
   <header>
     <div class="badge">真实抓取 · 服务端解析</div>
     <h1>网页资源嗅探</h1>
-    <p>输入视频页或小说页网址，解析页面里的视频地址（m3u8 / mp4，含真实时长）或正文内容</p>
+    <p>输入视频页或小说页网址，解析页面里的视频地址（m3u8 / mp4，含真实时长）或正文内容，支持番茄小说整本目录与 TXT 下载</p>
   </header>
 
   <section class="panel">
     <div class="ptitle">目标地址</div>
     <div class="row">
-      <input id="url" type="text" placeholder="粘贴视频页 / 小说页 / m3u8 地址" autocomplete="off">
+      <input id="url" type="text" placeholder="粘贴视频页 / 小说页 / 番茄小说链接 / m3u8 地址" autocomplete="off">
       <button id="go" class="btn">开始嗅探</button>
     </div>
-    <div class="hint">请求由 tiancha.asia 的服务端发起（api.tiancha.asia），不受浏览器跨域限制；页面内容靠 JS 动态加载的站点可能解析不到资源，会如实报错。</div>
+    <div class="hint">请求由 tiancha.asia 的服务端发起（api.tiancha.asia）。番茄小说：粘贴书籍链接（fanqienovel.com/page/…）可看到目录并下载可读章节 TXT；免费章节抓全文，锁定章节只有试读片段。仅供学习交流，请支持正版。</div>
   </section>
 
   <section class="panel">
@@ -97,11 +112,19 @@
       <div class="tag" id="rtag">真实抓取结果</div>
     </div>
     <div class="stats" id="stats"></div>
+    <div class="row hidden" id="actions" style="margin-top:-4px;margin-bottom:14px"></div>
     <div class="list" id="list"></div>
+    <div class="chapbox hidden" id="chapbox">
+      <div class="chaphead"><h4>章节目录</h4><span id="chapnote"></span></div>
+      <div class="chaplist" id="chaplist"></div>
+    </div>
     <div class="excerpt hidden" id="exbox">
       <div class="excerpt-head">
         <h4 id="extitle">正文</h4>
-        <button class="copy" id="copyall">复制全文</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="copy hidden" id="dlbtn">下载 TXT</button>
+          <button class="copy" id="copyall">复制全文</button>
+        </div>
       </div>
       <p id="extext"></p>
       <div class="more" id="exmore"></div>
@@ -116,8 +139,9 @@
   var $=function(id){return document.getElementById(id);};
   var urlEl=$('url'),goEl=$('go'),logEl=$('log'),res=$('res'),rtitle=$('rtitle'),rtag=$('rtag'),
       stats=$('stats'),list=$('list'),exbox=$('exbox'),extitle=$('extitle'),
-      extext=$('extext'),exmore=$('exmore'),copyall=$('copyall');
-  var running=false,fullText='';
+      extext=$('extext'),exmore=$('exmore'),copyall=$('copyall'),dlbtn=$('dlbtn'),
+      actions=$('actions'),chapbox=$('chapbox'),chapnote=$('chapnote'),chaplist=$('chaplist');
+  var running=false,fullText='',lastTitle='',dlHandler=null;
 
   function log(html,cls){
     var t=new Date(),p=function(n){return n<10?'0'+n:''+n;};
@@ -142,22 +166,46 @@
   function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';
     document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(a);}
 
+  function fetchSniff(u){
+    return fetch('https://api.tiancha.asia/api/sniff?url='+encodeURIComponent(u)).then(function(r){return r.json();});
+  }
+  function downloadTxt(filename,text){
+    var blob=new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download=filename;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1500);
+  }
+  function safeName(s){return String(s||'下载').replace(/[\\/:*?"<>|\r\n]+/g,'_').slice(0,60);}
+
+  function resetBlocks(){
+    stats.innerHTML='';list.innerHTML='';actions.innerHTML='';actions.classList.add('hidden');
+    chapbox.classList.add('hidden');chaplist.innerHTML='';exbox.classList.add('hidden');
+    fullText='';dlbtn.classList.add('hidden');dlHandler=null;copyall.textContent='复制全文';
+  }
+
   function run(){
     if(running) return;
     var raw=urlEl.value.trim();
     if(!raw){urlEl.focus();return;}
     running=true; goEl.disabled=true; goEl.textContent='嗅探中…';
     res.classList.add('hidden'); logEl.innerHTML='';
+    resetBlocks();
     log('目标：'+esc(raw),'cmd');
     log('请求服务端抓取并解析，稍等…','cmd');
 
-    fetch('https://api.tiancha.asia/api/sniff?url='+encodeURIComponent(raw))
-      .then(function(r){return r.json();})
+    fetchSniff(raw)
       .then(function(d){
         if(!d.ok){ log('失败：'+esc(d.error||'未知错误'),'err'); return; }
         log('抓取成功 · 耗时 '+d.elapsed+'s','ok');
-        log('页面标题：'+esc(d.title||'(无)'));
-        log('视频地址 '+d.media.length+' 条 · 正文 '+d.wordCount+' 字 / '+d.paragraphCount+' 段');
+        if(d.kind==='fanqie-book'){
+          log('番茄书籍《'+esc(d.bookName)+'》 · '+d.chapterTotal+' 章（免费可读 '+d.freeCount+' 章）','ok');
+        }else if(d.kind==='fanqie-chapter'){
+          log('番茄章节《'+esc(d.title)+'》 · '+d.wordCount+' 字'+(d.locked?'（锁定，仅试读）':''),'ok');
+        }else{
+          log('页面标题：'+esc(d.title||'(无)'));
+          log('视频地址 '+(d.media?d.media.length:0)+' 条 · 正文 '+d.wordCount+' 字 / '+d.paragraphCount+' 段');
+        }
         render(d);
       })
       .catch(function(e){ log('请求出错：'+esc(e.message||e),'err'); })
@@ -166,52 +214,162 @@
 
   function render(d){
     res.classList.remove('hidden');
-    rtag.className='tag';
-    rtag.textContent='真实抓取结果';
-    stats.innerHTML='';
-    if(d.kind==='video'){
-      rtitle.textContent='视频资源提取结果';
-      stats.insertAdjacentHTML('beforeend',statCard('目标站点',d.host||'',true));
-      stats.insertAdjacentHTML('beforeend',statCard('页面标题',d.title,true));
-      stats.insertAdjacentHTML('beforeend',statCard('识别到视频地址',d.media.length+' 条',false));
-      if(d.media[0]&&d.media[0].durationText)
-        stats.insertAdjacentHTML('beforeend',statCard('首个资源时长',d.media[0].durationText,false));
-      list.innerHTML='';
-      d.media.forEach(function(m,i){
-        var name='媒体流 '+(i+1);
-        try{var p=new URL(m.url).pathname.split('/').filter(Boolean);
-            if(p.length)name=decodeURIComponent(p[p.length-1]);}catch(e){}
-        var parts=['<b>'+esc(m.type)+'</b>'];
-        if(m.durationText) parts.push('时长 <b>'+esc(m.durationText)+'</b>');
-        if(m.streams&&m.streams.length) parts.push('清晰度：'+esc(m.streams.join(' / ')));
-        if(m.segments) parts.push('共 '+m.segments+' 个分片');
-        if(m.parseError) parts.push('时长解析失败：'+esc(m.parseError));
-        var div=document.createElement('div');div.className='item';
-        div.innerHTML='<div class="ic">🎬</div><div class="meta"><div class="name">'+esc(name)+
-          '</div><div class="sub">'+parts.join(' · ')+'</div><div class="url">'+esc(m.url)+'</div></div>'+
-          '<button class="copy">复制链接</button>';
-        div.querySelector('.copy').onclick=function(){copyText(m.url,this);};
-        list.appendChild(div);
-      });
-      exbox.classList.add('hidden');
-    } else {
-      rtitle.textContent='小说 / 正文提取结果';
-      if(d.kind==='page'){ rtag.className='tag warn'; rtag.textContent='未识别到视频，仅提取了正文'; }
-      fullText=d.text||'';
-      stats.insertAdjacentHTML('beforeend',statCard('目标站点',d.host||'',true));
-      stats.insertAdjacentHTML('beforeend',statCard('页面标题',d.title,true));
-      stats.insertAdjacentHTML('beforeend',statCard('正文字数',d.wordCount+' 字',false));
-      stats.insertAdjacentHTML('beforeend',statCard('正文段落',d.paragraphCount+' 段',false));
-      list.innerHTML='';
-      exbox.classList.remove('hidden');
-      extitle.textContent='正文试读';
-      extext.textContent=fullText.slice(0,1200)+(fullText.length>1200?'…':'');
-      exmore.textContent='共 '+d.wordCount+' 字，点“复制全文”可取完整提取文本。';
-    }
+    resetBlocks();
+    rtag.className='tag'; rtag.textContent='真实抓取结果';
+    lastTitle=d.title||'';
+    if(d.kind==='fanqie-book'){ renderFqBook(d); }
+    else if(d.kind==='fanqie-chapter'){ renderFqChapter(d); }
+    else if(d.kind==='video'){ renderVideo(d); }
+    else { renderText(d); }
     res.scrollIntoView({behavior:'smooth',block:'start'});
   }
 
+  function renderFqBook(d){
+    rtitle.textContent='《'+d.bookName+'》';
+    rtag.textContent='番茄小说 · 目录已解析';
+    stats.insertAdjacentHTML('beforeend',statCard('作者',d.author||'—',true));
+    stats.insertAdjacentHTML('beforeend',statCard('章节总数',d.chapterTotal+' 章',false));
+    stats.insertAdjacentHTML('beforeend',statCard('免费可读',d.freeCount+' 章',false));
+    stats.insertAdjacentHTML('beforeend',statCard('总字数',d.wordNumber?(d.wordNumber/10000).toFixed(1)+' 万字':'—',false));
+    actions.classList.remove('hidden');
+    actions.innerHTML='<button class="btn small" id="dlall">下载可读章节 TXT（'+d.freeCount+' 章）</button>'+
+      '<span class="hint" style="margin:0;align-self:center">免费章节抓全文；锁定章节只有试读片段，会标注但不影响下载。</span>';
+    chapbox.classList.remove('hidden');
+    chapnote.textContent='共 '+d.chapterTotal+' 章 · 免费 '+d.freeCount+' 章';
+    var html='';
+    d.chapters.forEach(function(c,i){
+      html+='<div class="chap"><span class="cno">'+(i+1)+'</span><span class="ctitle" title="'+esc(c.title)+'">'+esc(c.title)+'</span>'+
+        (c.free?'<span class="badge free">免费</span>':'<span class="badge lock">锁定</span>')+
+        '<button class="copy chbtn" data-i="'+i+'">'+(c.free?'查看 / 下载':'试读')+'</button></div>';
+    });
+    chaplist.innerHTML=html;
+    Array.prototype.forEach.call(chaplist.querySelectorAll('.chbtn'),function(btn){
+      btn.onclick=function(){ openChapter(d,d.chapters[+btn.getAttribute('data-i')],btn); };
+    });
+    $('dlall').onclick=function(){ downloadBook(d,this); };
+
+    exbox.classList.remove('hidden');
+    extitle.textContent='书籍简介';
+    extext.textContent=d.intro||'（无简介）';
+    exmore.textContent='简介 '+(d.wordCount||0)+' 字';
+    fullText=d.intro||'';
+  }
+
+  function openChapter(d,ch,btn){
+    if(!ch) return;
+    var old=btn.textContent; btn.disabled=true; btn.textContent='抓取中…';
+    log('抓取《'+esc(ch.title)+'》…','cmd');
+    fetchSniff('https://fanqienovel.com/reader/'+ch.id)
+      .then(function(r){
+        if(!r.ok) throw new Error(r.error||'抓取失败');
+        exbox.classList.remove('hidden');
+        extitle.textContent=(r.title||ch.title)+(r.locked?'（试读片段）':'');
+        extext.textContent=r.text||'（无正文）';
+        exmore.textContent=r.locked ? ('锁定章节：仅抓到试读 '+r.wordCount+' 字，完整内容需在番茄小说内阅读')
+          : ('共 '+r.wordCount+' 字 / '+r.paragraphCount+' 段');
+        fullText=(r.title||ch.title)+'\n\n'+(r.text||'');
+        dlbtn.classList.remove('hidden');
+        dlHandler=function(){ downloadTxt(safeName((r.bookName||d.bookName||'小说')+'_'+(r.title||ch.title))+'.txt',fullText); };
+        log('《'+esc(ch.title)+'》'+ (r.locked?'仅试读 ':'成功 ')+r.wordCount+' 字'+(r.locked?'':' ✅'),r.locked?'warn':'ok');
+        exbox.scrollIntoView({behavior:'smooth',block:'nearest'});
+      })
+      .catch(function(e){ log('章节抓取失败：'+esc(e.message||e),'err'); })
+      .then(function(){ btn.disabled=false; btn.textContent=old; });
+  }
+
+  function downloadBook(d,btn){
+    var list=d.chapters.filter(function(c){return c.free;});
+    if(!list.length){ log('这本书没有可免费导出的章节','warn'); return; }
+    if(btn.disabled) return;
+    btn.disabled=true;
+    var parts=['《'+(d.bookName||'')+'》','作者：'+(d.author||'佚名'),'',(d.intro||''),'','====================',''];
+    var i=0,okN=0;
+    function finish(){
+      var text=parts.join('\n');
+      var fname=safeName(d.bookName||'番茄小说')+'_免费章节.txt';
+      downloadTxt(fname,text);
+      log('已生成 '+esc(fname)+'（'+okN+' 章 / '+text.length+' 字符），浏览器开始下载','ok');
+      btn.disabled=false; btn.textContent='下载可读章节 TXT（'+list.length+' 章）';
+    }
+    function step(){
+      if(i>=list.length){ finish(); return; }
+      var c=list[i];
+      btn.textContent='抓取中 '+(i+1)+'/'+list.length+'：'+c.title;
+      fetchSniff('https://fanqienovel.com/reader/'+c.id)
+        .then(function(r){
+          if(r&&r.ok&&r.text){
+            parts.push(c.title||r.title); parts.push(r.text); parts.push(''); parts.push('');
+            okN++; log('  ['+(i+1)+'/'+list.length+'] '+esc(c.title)+' ✓ '+r.wordCount+' 字','ok');
+          }else{
+            log('  ['+(i+1)+'/'+list.length+'] '+esc(c.title)+' 失败：'+esc((r&&r.error)||'无正文'),'err');
+          }
+        })
+        .catch(function(e){ log('  ['+(i+1)+'/'+list.length+'] '+esc(c.title)+' 出错：'+esc(e.message||e),'err'); })
+        .then(function(){ i++; setTimeout(step,260); });
+    }
+    step();
+  }
+
+  function renderFqChapter(d){
+    rtitle.textContent=d.title||'番茄章节';
+    if(d.locked){ rtag.className='tag warn'; rtag.textContent='锁定章节 · 仅试读'; }
+    else { rtag.textContent='番茄小说 · 正文已解码'; }
+    stats.insertAdjacentHTML('beforeend',statCard('所属书籍',d.bookName||'—',true));
+    stats.insertAdjacentHTML('beforeend',statCard('本章字数',d.wordCount+' 字',false));
+    stats.insertAdjacentHTML('beforeend',statCard('段落',d.paragraphCount+' 段',false));
+    exbox.classList.remove('hidden');
+    extitle.textContent=(d.title||'正文')+(d.locked?'（试读片段）':'');
+    extext.textContent=d.text||'（无正文）';
+    exmore.textContent=d.locked ? '该章为锁定（付费）章节，网页只提供试读片段' : '完整正文已抓取并解码';
+    fullText=(d.title||'章节')+'\n\n'+(d.text||'');
+    dlbtn.classList.remove('hidden');
+    dlHandler=function(){ downloadTxt(safeName((d.bookName||'小说')+'_'+(d.title||'章节'))+'.txt',fullText); };
+  }
+
+  function renderVideo(d){
+    rtitle.textContent='视频资源提取结果';
+    stats.insertAdjacentHTML('beforeend',statCard('目标站点',d.host||'',true));
+    stats.insertAdjacentHTML('beforeend',statCard('页面标题',d.title,true));
+    stats.insertAdjacentHTML('beforeend',statCard('识别到视频地址',d.media.length+' 条',false));
+    if(d.media[0]&&d.media[0].durationText)
+      stats.insertAdjacentHTML('beforeend',statCard('首个资源时长',d.media[0].durationText,false));
+    list.innerHTML='';
+    d.media.forEach(function(m,i){
+      var name='媒体流 '+(i+1);
+      try{var p=new URL(m.url).pathname.split('/').filter(Boolean);
+          if(p.length)name=decodeURIComponent(p[p.length-1]);}catch(e){}
+      var parts=['<b>'+esc(m.type)+'</b>'];
+      if(m.durationText) parts.push('时长 <b>'+esc(m.durationText)+'</b>');
+      if(m.streams&&m.streams.length) parts.push('清晰度：'+esc(m.streams.join(' / ')));
+      if(m.segments) parts.push('共 '+m.segments+' 个分片');
+      if(m.parseError) parts.push('时长解析失败：'+esc(m.parseError));
+      var div=document.createElement('div');div.className='item';
+      div.innerHTML='<div class="ic">🎬</div><div class="meta"><div class="name">'+esc(name)+
+        '</div><div class="sub">'+parts.join(' · ')+'</div><div class="url">'+esc(m.url)+'</div></div>'+
+        '<button class="copy">复制链接</button>';
+      div.querySelector('.copy').onclick=function(){copyText(m.url,this);};
+      list.appendChild(div);
+    });
+  }
+
+  function renderText(d){
+    rtitle.textContent='小说 / 正文提取结果';
+    if(d.kind==='page'){ rtag.className='tag warn'; rtag.textContent='未识别到视频，仅提取了正文'; }
+    fullText=d.text||'';
+    stats.insertAdjacentHTML('beforeend',statCard('目标站点',d.host||'',true));
+    stats.insertAdjacentHTML('beforeend',statCard('页面标题',d.title,true));
+    stats.insertAdjacentHTML('beforeend',statCard('正文字数',d.wordCount+' 字',false));
+    stats.insertAdjacentHTML('beforeend',statCard('正文段落',d.paragraphCount+' 段',false));
+    exbox.classList.remove('hidden');
+    extitle.textContent='正文试读';
+    extext.textContent=fullText.slice(0,1200)+(fullText.length>1200?'…':'');
+    exmore.textContent='共 '+d.wordCount+' 字，点“复制全文”可取完整提取文本。';
+    dlbtn.classList.remove('hidden');
+    dlHandler=function(){ downloadTxt(safeName(d.title||'网页正文')+'.txt',fullText); };
+  }
+
   copyall.onclick=function(){if(fullText)copyText(fullText,this);};
+  dlbtn.onclick=function(){if(dlHandler)dlHandler();};
   goEl.onclick=run;
   urlEl.addEventListener('keydown',function(e){if(e.key==='Enter')run();});
 })();
